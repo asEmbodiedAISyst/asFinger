@@ -40,12 +40,12 @@ export const PARAMS: Record<string, ParamMeta> = {
   v_n: { label: { en: 'TCP vertical position in the image', zh: 'TCP 在画面中的纵向位置' }, min: -0.9, max: 0.9, step: 0.001, section: 'aim', slider: true, advanced: true, hint: { en: '−1 bottom edge, 0 centre, +1 top edge; golden ratio = −0.236', zh: '-1 底边，0 中心，+1 顶边；黄金分割 = -0.236' } },
   distance: { label: { en: 'Lens to TCP distance', zh: '镜头到 TCP 距离' }, unit: 'mm', min: 60, max: 320, step: 0.5, section: 'aim', slider: true, advanced: true, hint: { en: 'Keep it above the minimum focus distance', zh: '不要小于最近对焦距离' } },
 
-  beam_w: { label: { en: 'Beam width', zh: '横梁宽度' }, unit: 'mm', min: 6, max: 20, step: 0.5, section: 'link' },
-  spine_w: { label: { en: 'Spine width', zh: '支撑条宽度' }, unit: 'mm', min: 15, max: 60, step: 0.5, section: 'link' },
-  plate_t: { label: { en: 'Plate thickness', zh: '板厚' }, unit: 'mm', min: 5, max: 16, step: 0.5, section: 'link' },
+  beam_w: { label: { en: 'Beam width', zh: '横梁宽度' }, unit: 'mm', min: 6, max: 20, step: 0.5, section: 'link', advanced: true },
+  spine_w: { label: { en: 'Spine width', zh: '支撑条宽度' }, unit: 'mm', min: 15, max: 60, step: 0.5, section: 'link', advanced: true },
+  plate_t: { label: { en: 'Plate thickness', zh: '板厚' }, unit: 'mm', min: 5, max: 16, step: 0.5, section: 'link', advanced: true },
   spine_top: { label: { en: 'Spine start', zh: '支撑条起点' }, unit: 'mm', min: -60, max: 0, step: 0.5, section: 'link', advanced: true },
   spine_overlap: { label: { en: 'Spine overlap into the clip', zh: '支撑条伸入卡扣' }, unit: 'mm', min: 0, max: 3, step: 0.1, section: 'link', advanced: true },
-  spine_back: { label: { en: 'Reinforce the holder joint', zh: '加固支撑板连接处' }, min: 0, max: 1, step: 1, section: 'link', hint: { en: '1 = continue the spine up the back of the holder into the X ribs, so the thin back plate at the joint is not bent; 0 = old butt joint', zh: '1 = 支撑条沿支撑板背面延伸到十字加强筋上，连接处不再只靠几毫米的背板受力；0 = 旧的对接方式' } },
+  spine_back: { label: { en: 'Reinforce the holder joint', zh: '加固支撑板连接处' }, min: 0, max: 1, step: 1, section: 'link', advanced: true, hint: { en: '1 = continue the spine up the back of the holder into the X ribs, so the thin back plate at the joint is not bent; 0 = old butt joint', zh: '1 = 支撑条沿支撑板背面延伸到十字加强筋上，连接处不再只靠几毫米的背板受力；0 = 旧的对接方式' } },
   spine_back_to: { label: { en: 'Reinforcement tip (X-rib crossing)', zh: '加固端点（十字筋交叉点）' }, unit: 'mm', min: -30, max: 30, step: 0.05, section: 'link', advanced: true, hint: { en: 'Along the holder plate from the MagSafe centre; the V end of the reinforcement points here', zh: '沿支撑板、从 MagSafe 中心量起；加固部分的 V 形尖端在这里' } },
   spine_back_ang: { label: { en: 'X-rib arm angle', zh: '十字筋臂角度' }, unit: '°', min: 10, max: 80, step: 0.1, section: 'link', advanced: true, hint: { en: 'Angle between each lower arm of the X ribs and the spine; the reinforcement is cut along both arms', zh: '十字筋下方两条臂与支撑条轴线的夹角；加固部分沿这两条臂切成 V 形' } },
   spine_back_w: { label: { en: 'Reinforcement width', zh: '加固宽度' }, unit: 'mm', min: 10, max: 60, step: 0.5, section: 'link', advanced: true },
@@ -56,7 +56,7 @@ export const PARAMS: Record<string, ParamMeta> = {
   beam_web_h: { label: { en: 'Web height', zh: '腹板高度' }, unit: 'mm', min: 0, max: 40, step: 0.5, section: 'link', advanced: true },
   beam_web_to: { label: { en: 'Web end Y', zh: '腹板终点 Y' }, unit: 'mm', min: -20, max: 20, step: 0.5, section: 'link', advanced: true },
 
-  back_to_mount: { label: { en: 'Phone back to mount plate', zh: '手机背面到支撑板' }, unit: 'mm', min: 0, max: 10, step: 0.1, section: 'mount', hint: { en: 'Case thickness + clearance', zh: '手机壳厚度 + 间隙' } },
+  back_to_mount: { label: { en: 'Phone back to mount plate', zh: '手机背面到支撑板' }, unit: 'mm', min: 0, max: 10, step: 0.1, section: 'mount', advanced: true, hint: { en: 'Case thickness + clearance', zh: '手机壳厚度 + 间隙' } },
 
   base_R: { label: { en: 'Base radius', zh: '底座半径' }, unit: 'mm', min: 10, max: 60, step: 0.1, section: 'flange', owner: 'carrier' },
   base_t: { label: { en: 'Base thickness', zh: '底座厚度' }, unit: 'mm', min: 6, max: 16, step: 0.5, section: 'link', advanced: true },
