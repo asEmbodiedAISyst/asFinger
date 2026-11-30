@@ -29,6 +29,8 @@ import { CenterPanel, SelectionBar, type Insets } from './CenterPanel';
 import { InfoPanel } from './InfoPanel';
 import { ParamsPanel, type Exporter, type Preset } from './ParamsPanel';
 import { Ico, Logo } from './icons';
+import { GuidePanel, GuideTour, type GuideSignal } from './Guide';
+import { GUIDE, type GuideEvent } from '../data/guide';
 import type { SceneContent } from './scene';
 import { LangContext, LANGS, LANG_LABEL, PRODUCT, langPath, makeT, tx, type Lang } from '../i18n';
 import { THEMES, getTheme, setTheme, type Theme } from '../theme';
@@ -92,6 +94,11 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
   useEffect(() => setThemeState(getTheme()), []);
   const pickTheme = useCallback((th: Theme) => { setTheme(th); setThemeState(th); }, []);
   const engine = useRef<Engine | null>(null);
+  // the guide: closed, the large panel, or the interactive card; `signal` tells the card what the user just did
+  const [guide, setGuide] = useState<'closed' | 'panel' | 'tour'>('closed');
+  const [guideStep, setGuideStep] = useState(0);
+  const [signal, setSignal] = useState<GuideSignal | null>(null);
+  const emit = useCallback((kind: GuideEvent, detail?: string) => setSignal((e) => ({ n: (e?.n ?? 0) + 1, kind, detail })), []);
 
   useEffect(() => save({ selection, edits, active, solo, inspect: inspectOpen, split }), [selection, edits, active, solo, inspectOpen, split]);
 
@@ -102,14 +109,14 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
       if (!el) return;
       const box = el.getBoundingClientRect();
       const rect = (q: string) => el.querySelector(q)?.getBoundingClientRect();
-      const L = rect('.left'), R = rect('.right'), T = rect('.topbar'), B = rect('.vp-bottom');
+      const L = rect('.left'), R = rect('.right'), T = rect('.topbar'), B = rect('.tour') ?? rect('.vp-bottom');
       const n = { l: L ? L.right - box.left : 0, r: R ? box.right - R.left : 0, t: T ? T.bottom - box.top : 0, b: B ? box.bottom - B.top : 0 };
       setInsets((o) => (o.l === n.l && o.r === n.r && o.t === n.t && o.b === n.b ? o : n));
     };
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [configOpen, inspectOpen, active]);
+  }, [configOpen, inspectOpen, active, guide]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setConfigOpen(false); };
@@ -191,7 +198,8 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
 
   const onChange = useCallback((k: string, v: number | undefined) => {
     setEdits((e) => { const n = { ...e }; if (v === undefined) delete n[k]; else n[k] = v; return n; });
-  }, []);
+    emit('edit', k);
+  }, [emit]);
 
   // Picking a carrier also picks its usual adapter; a new carrier or adapter starts from its own defaults again.
   const onSelect = useCallback((g: string, id: string) => {
@@ -203,30 +211,34 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
     });
     if (g === 'carrier' || g === 'adapter' || g === 'pusher') setEdits((e) => { const { mount_rot, beam_x, ...rest } = e; return rest; });
     setActive(g); setSolo(false);
-  }, []);
+    emit('select', g);
+  }, [emit]);
 
   // A switch under a selected card (e.g. the sensor of a tip): kept in the selection as `<group>.<key>`.
   const onVariant = useCallback((g: string, key: string, id: string) => {
     setSelection((s) => ({ ...s, [`${g}.${key}`]: id }));
     setActive(g); setSolo(false);
-  }, []);
+    emit('select', g);
+  }, [emit]);
 
   // Config rail: look at that group in the assembly and show its cards; the same button again closes them.
   const onPick = useCallback((g: string) => {
     setConfigOpen((o) => !(o && active === g && !solo));
     setActive(g); setSolo(false);
-  }, [active, solo]);
+    emit('pick', g);
+  }, [active, solo, emit]);
   // Selection bar: that part alone; the same chip again goes back to the assembly, still looking at it.
   const onSolo = useCallback((g: string) => {
     setSolo(!(solo && active === g));
     setActive(g); setConfigOpen(false);
-  }, [active, solo]);
-  const onOverall = useCallback(() => { setActive('overall'); setSolo(false); setConfigOpen(false); }, []);
+    emit('solo', g);
+  }, [active, solo, emit]);
+  const onOverall = useCallback(() => { setActive('overall'); setSolo(false); setConfigOpen(false); emit('solo'); }, [emit]);
 
   const presets: Preset[] | undefined = useMemo(() => custom && direct
     ? Object.values(FLANGES).map((f) => ({ label: tx(f.label, lang), sets: f.sets }))
     : undefined, [custom, direct, lang]);
-  const onApplyPreset = useCallback((pr: Preset) => setEdits((e) => ({ ...e, ...pr.sets })), []);
+  const onApplyPreset = useCallback((pr: Preset) => { setEdits((e) => ({ ...e, ...pr.sets })); emit('edit'); }, [emit]);
 
   const exporters: Exporter[] = useMemo(() => {
     if (!config) return [];
@@ -239,6 +251,7 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
 
   const onExport = useCallback(async (e: Exporter) => {
     if (!result || !engine.current) return;
+    emit('export', e.kind);
     // the phone joins the name only when it is not the default one, so the usual downloads keep their names
     const phoneTag = camera && camera.id !== DEFAULT_SELECTION.camera ? `_${camera.id}` : '';
     const tag = `${carrier?.id ?? 'custom'}_${adapter?.id ?? 'none'}${phoneTag}`;
@@ -253,7 +266,7 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
       download(`${s.file.replace(/\.stl$/, '')}_${tag}.stl`, s.bytes, 'model/stl');
     } catch (err: any) { setError(t('exportFailed') + (err?.message || err)); }
     setExporting(null);
-  }, [result, carrier, adapter, camera, t]);
+  }, [result, carrier, adapter, camera, t, emit]);
 
   const sel = GROUPS.map((g) => ({ group: g, item: item(g.id, selection[g.id]) }));
   const group = active === 'overall' ? null : GROUPS.find((g) => g.id === active) ?? null;
@@ -283,9 +296,10 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
 
   return (
     <LangContext.Provider value={lang}>
-    <div ref={rootRef} className="editor" style={{ '--free-r': `${insets.r}px` } as React.CSSProperties}>
+    <div ref={rootRef} className="editor" style={{ '--free-l': `${insets.l}px`, '--free-r': `${insets.r}px` } as React.CSSProperties}>
       <CenterPanel content={content} insets={insets} status={status} alerts={alerts}
-        resetKey={resetKey} onResetView={() => setResetKey((k) => k + 1)} edited={nEdits} onResetParams={() => setEdits({})} />
+        resetKey={resetKey} onResetView={() => setResetKey((k) => k + 1)} edited={nEdits} onResetParams={() => setEdits({})}
+        onGuide={() => setGuide((g) => (g === 'panel' ? 'closed' : 'panel'))} guideOn={guide !== 'closed'} onInteract={emit} />
       <header className="topbar">
         <div className="topbar-side">
           <div className="brand-pill float">
@@ -352,6 +366,14 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
           </section>
         )}
       </aside>
+      )}
+      {guide === 'panel' && (
+        <GuidePanel step={guideStep} onStep={setGuideStep} onClose={() => setGuide('closed')} onEvent={emit}
+          onStart={() => { setGuide('tour'); if (guideStep === GUIDE.length - 1) setGuideStep(0); /* from the last page: start at the top */ }} />
+      )}
+      {guide === 'tour' && (
+        <GuideTour step={guideStep} onStep={setGuideStep} signal={signal} onEvent={emit}
+          onExit={() => { setGuide('closed'); setGuideStep(0); }} onPanel={() => setGuide('panel')} />
       )}
       <div className="narrow-note">{t('narrow')}</div>
     </div>

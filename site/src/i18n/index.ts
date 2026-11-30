@@ -14,6 +14,8 @@ export const PRODUCT: Record<Lang, string> = { en: 'asFinger', zh: 'asFinger' };
 export const EDITOR_NAME: Record<Lang, string> = { en: 'asFinger editor', zh: 'asFinger 编辑器' };
 /** The Python package and command (`python -m asfinger`); a code name, not translated. */
 export const PY_PACKAGE = 'asfinger';
+/** The public repository: source, issues (the editor's guide links to its issue tracker). */
+export const REPO_URL = 'https://github.com/asEmbodiedAISyst/asFinger';
 
 export type Txt = string | { en: string; zh: string };
 export const tx = (v: Txt | undefined, lang: Lang): string => (v == null ? '' : typeof v === 'string' ? v : v[lang] ?? v.en);
@@ -138,6 +140,28 @@ const UI = {
   startFrom: { en: 'Start from', zh: '从标准开始' },
   noteCustom: { en: 'No carrier · custom flange drawn from the base parameters, frame F_robot', zh: '无载体 · 按底座参数画出的自定义法兰，标出 F_robot' },
   goPusher: { en: 'Edit pusher parameters', zh: '去调推杆参数' },
+  // guide
+  guide: { en: 'Guide', zh: '使用指南' },
+  guideTitle: { en: 'How to use the editor', zh: '编辑器使用指南' },
+  guideOverview: { en: 'Overview', zh: '概览' },
+  guideBasics: { en: 'Basic steps', zh: '基本步骤' },
+  guideStart: { en: 'Start the interactive guide', zh: '开始交互式指南' },
+  guideStartHint: { en: 'A small card walks you through the steps in the editor and goes on when a step is done', zh: '缩小成一张小卡片，在编辑器里带你一步步操作，完成一步自动提示下一步' },
+  guideNext: { en: 'Next', zh: '下一步' },
+  guideBack: { en: 'Back', zh: '上一步' },
+  guideSkip: { en: 'Skip', zh: '跳过' },
+  guideFinish: { en: 'Finish', zh: '完成' },
+  guideStepDone: { en: 'Done', zh: '完成' },
+  guideFull: { en: 'Open the full guide', zh: '展开完整指南' },
+  guideExit: { en: 'Leave the guide', zh: '退出指南' },
+  guideGroupsLeft: { en: '{n} of {total} opened', zh: '已点开 {n} / {total}' },
+  guideLayout: { en: 'Layout of the editor; the area for this step is highlighted', zh: '编辑器布局示意，高亮的是这一步用到的区域' },
+  copyLink: { en: 'Copy link', zh: '复制链接' },
+  copied: { en: 'Link copied', zh: '链接已复制' },
+  reportIssue: { en: 'Report an issue', zh: '反馈问题' },
+  areaConfig: { en: 'Config', zh: 'Config 配置区' },
+  areaView: { en: 'View', zh: 'View 预览区' },
+  areaInspect: { en: 'Inspect', zh: 'Inspect 查看区' },
 } satisfies Record<string, { en: string; zh: string }>;
 
 export type UIKey = keyof typeof UI;

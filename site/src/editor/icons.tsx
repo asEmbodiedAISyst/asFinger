@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import type { Icon } from '../data/catalog';
 import { PRODUCT } from '../i18n';
 
-const P: Record<Icon | 'chevron' | 'panel' | 'overall' | 'reset' | 'download' | 'warn' | 'link' | 'sliders' | 'close' | 'theme-system' | 'theme-light' | 'theme-dark', ReactElement> = {
+const P: Record<Icon | 'chevron' | 'panel' | 'overall' | 'reset' | 'download' | 'warn' | 'link' | 'sliders' | 'close' | 'theme-system' | 'theme-light' | 'theme-dark' | 'guide' | 'check' | 'copy' | 'issue' | 'play' | 'expand', ReactElement> = {
   arm6: (<>
     <path d="M10 40h16" /><path d="M14 40v-5h8v5" /><path d="M18 35V25" /><circle cx="18" cy="23" r="2.5" />
     <path d="M20 21.5 31 13" /><circle cx="33" cy="11.5" r="2.5" /><path d="M34.5 13.5 37 22" /><path d="M33.5 22h7" /><path d="M37 22v4" />
@@ -85,6 +85,12 @@ const P: Record<Icon | 'chevron' | 'panel' | 'overall' | 'reset' | 'download' | 
   'theme-system': (<><rect x="8" y="10" width="32" height="22" rx="3" /><path d="M24 32v7" /><path d="M16 39h16" /></>),
   'theme-light': (<><circle cx="24" cy="24" r="7" /><path d="M24 8v4M24 36v4M8 24h4M36 24h4M12.7 12.7l2.8 2.8M32.5 32.5l2.8 2.8M12.7 35.3l2.8-2.8M32.5 15.5l2.8-2.8" /></>),
   'theme-dark': <path d="M38 27.5A15 15 0 1 1 20.5 10a11.5 11.5 0 0 0 17.5 17.5z" />,
+  guide: (<><circle cx="24" cy="24" r="16" /><path d="M19 19.5a5 5 0 1 1 7 4.6c-1.3.6-2 1.6-2 3v1.4" /><path d="M24 33.5v.5" /></>),
+  check: <path d="M11 25l8 8 18-18" />,
+  copy: (<><rect x="16" y="16" width="22" height="24" rx="3" /><path d="M32 16v-4a3 3 0 0 0-3-3H13a3 3 0 0 0-3 3v19a3 3 0 0 0 3 3h3" /></>),
+  issue: (<><circle cx="24" cy="24" r="16" /><path d="M24 16v10" /><path d="M24 31.5v.5" /></>),
+  play: <path d="M17 12v24l19-12z" />,
+  expand: (<><path d="M28 10h10v10" /><path d="M38 10 27 21" /><path d="M20 38H10V28" /><path d="M10 38l11-11" /></>),
   link: (<><path d="M20 14h-6a4 4 0 0 0-4 4v16a4 4 0 0 0 4 4h16a4 4 0 0 0 4-4v-6" /><path d="M26 10h12v12" /><path d="M38 10 22 26" /></>),
 };
 
