@@ -52,8 +52,10 @@ export function ParamsPanel(p: Props) {
     const m = meta(k);
     // carrier-owned values are editable on a custom flange, unless the adapter fixes them
     const locked = isLocked(k, p.fixed, p.customFlange);
-    const sec = locked ? 'owned' : m.section;
-    if (m.advanced && !advanced && !locked) continue;
+    // a derived value stays in its own section, read-only, and is hidden with the other advanced values
+    const derived = !!m.derived && !(k in p.fixed);
+    const sec = locked && !derived ? 'owned' : m.section;
+    if (m.advanced && !advanced && (!locked || derived)) continue;
     bySection.set(sec, [...(bySection.get(sec) ?? []), k]);
   }
   const nEdits = Object.keys(p.edits).length;
@@ -80,14 +82,16 @@ export function ParamsPanel(p: Props) {
           const m = meta(k);
           const fixedBy = p.fixed[k];
           const src = p.config.params[k];
-          const v = fixedBy ? fixedBy.value : (typeof p.edits[k] === 'number' ? (p.edits[k] as number) : vals[k]);
-          const changed = k in p.edits;
+          const derived = !!m.derived && !fixedBy;
+          const v = fixedBy ? fixedBy.value : (!derived && typeof p.edits[k] === 'number' ? (p.edits[k] as number) : vals[k]);
+          const changed = k in p.edits && !derived;
           const expr = !changed && typeof src === 'string';
+          const roK = ro || derived;
           return (
-            <div key={k} className={'param' + (changed ? ' changed' : '') + (ro ? ' ro' : '')}>
+            <div key={k} className={'param' + (changed ? ' changed' : '') + (roK ? ' ro' : '')}>
               <div className="param-top">
                 <label title={k}>{tx(m.label)}<code>{k}</code></label>
-                {ro ? <span className="ro-val">{Number.isFinite(v) ? +(+v).toFixed(3) : '—'} {m.unit}</span> : (
+                {roK ? <span className="ro-val">{Number.isFinite(v) ? +(+v).toFixed(3) : '—'} {m.unit}</span> : (
                   <span className="param-val">
                     <NumberField value={v} step={m.step} onCommit={(x) => p.onChange(k, x)} />
                     <span className="unit">{m.unit}</span>
@@ -95,11 +99,11 @@ export function ParamsPanel(p: Props) {
                   </span>
                 )}
               </div>
-              {!ro && m.slider && m.min !== undefined && m.max !== undefined && (
+              {!roK && m.slider && m.min !== undefined && m.max !== undefined && (
                 <input type="range" min={m.min} max={m.max} step={m.step ?? 0.1} value={Number.isFinite(v) ? v : m.min}
                   onChange={(e) => p.onChange(k, Number(e.target.value))} />
               )}
-              {(m.hint || expr || ro) && (
+              {(m.hint || expr || roK) && (
                 <div className="param-hint">
                   {ro && t('decidedBy', { who: fixedBy ? fixedBy.by : tx(GROUPS.find((g) => g.id === m.owner)?.title) || '—' })}
                   {ro && (m.hint || expr) ? ' · ' : ''}

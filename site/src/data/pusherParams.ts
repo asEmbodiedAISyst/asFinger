@@ -3,11 +3,12 @@
 // (for the rod: its length and tilt) and uses the config values for the rest.
 // `owner` = which group decides the value (then it is read-only in the pusher panel, in section 'owned').
 // Carrier-owned values (the hole pattern of the pusher base) become editable when the carrier is "Custom flange".
+// `derived` = computed from other parameters by its expression in the config; shown read-only in its own section.
 import type { Txt } from '../i18n';
 
 export interface ParamMeta {
   label: Txt; unit?: string; min?: number; max?: number; step?: number; hint?: Txt;
-  section: SectionId; owner?: 'carrier' | 'adapter' | 'camera' | 'tip'; advanced?: boolean; slider?: boolean;
+  section: SectionId; owner?: 'carrier' | 'adapter' | 'camera' | 'tip'; advanced?: boolean; slider?: boolean; derived?: boolean;
 }
 
 export type SectionId = 'install' | 'rod' | 'flange' | 'aim' | 'link' | 'mount' | 'owned' | 'other';
@@ -34,7 +35,10 @@ export const PARAMS: Record<string, ParamMeta> = {
   bar_w: { label: { en: 'Bar width', zh: '杆宽' }, unit: 'mm', min: 14, max: 30, step: 0.5, section: 'rod', slider: true, advanced: true, hint: { en: 'Across the Pad bar (the width of the finger pad; the e-skin is 20 wide)', zh: '指腹推杆横向的宽度（也是指腹的宽度；电子皮肤宽 20）' } },
   bar_t: { label: { en: 'Bar thickness', zh: '杆厚' }, unit: 'mm', min: 14, max: 30, step: 0.5, section: 'rod', slider: true, advanced: true, hint: { en: 'Pad bar, in the plane of the tilt', zh: '指腹推杆在倾斜平面内的厚度' } },
   rod_tilt: { label: { en: 'Rod tilt', zh: '杆倾角' }, unit: '°', min: 0, max: 60, step: 0.5, section: 'rod', slider: true, hint: { en: 'Relative to the flange axis', zh: '相对法兰轴线' } },
-  rod_x: { label: { en: 'Rod root offset', zh: '杆根偏移' }, unit: 'mm', min: -15, max: 20, step: 0.1, section: 'rod', advanced: true, hint: { en: 'Distance along X from the base centre to the rod root centre', zh: '杆根中心到底座中心沿 X 的距离' } },
+  rod_x: { label: { en: 'Rod root offset', zh: '杆根偏移' }, unit: 'mm', section: 'rod', advanced: true, derived: true, hint: { en: 'Distance along X from the base centre to the rod root on the tool face. It follows the tilt, so that the rod axis always passes through the centre of the base mounting face (F_mount).', zh: '在工具侧端面上，杆根中心到底座中心沿 X 的距离。它随杆倾角变化，让杆轴始终经过底座安装面的中心（F_mount）。' } },
+  tcp_ang: { label: { en: 'TCP position on the tip arc', zh: 'TCP 在指尖圆弧上的位置' }, unit: '°', min: 0, max: 90, step: 1, section: 'rod', advanced: true, hint: { en: 'Pad: from the tangent point on the underside (0) to the end face (90); 45 = middle of the arc', zh: '指腹推杆：从下侧面的切点（0）到端面（90）；45 = 圆弧中点' } },
+  tcp_s: { label: { en: 'TCP along the bar', zh: 'TCP 沿杆方向的位置' }, unit: 'mm', section: 'rod', advanced: true, derived: true, hint: { en: 'From the tool face; follows the rod length', zh: '从工具侧端面量起；跟着杆长变化' } },
+  tcp_v: { label: { en: 'TCP across the bar', zh: 'TCP 垂直于杆的偏移' }, unit: 'mm', section: 'rod', advanced: true, derived: true },
 
   phone_flange_angle: { label: { en: 'Phone mount angle', zh: '手机安装面角度' }, unit: '°', min: 20, max: 90, step: 0.1, section: 'aim', slider: true, hint: { en: 'Angle between the optical axis and the flange axis', zh: '光轴与法兰轴线的夹角' } },
   v_n: { label: { en: 'TCP vertical position in the image', zh: 'TCP 在画面中的纵向位置' }, min: -0.9, max: 0.9, step: 0.001, section: 'aim', slider: true, advanced: true, hint: { en: '−1 bottom edge, 0 centre, +1 top edge; golden ratio = −0.236', zh: '-1 底边，0 中心，+1 顶边；黄金分割 = -0.236' } },
@@ -115,6 +119,6 @@ export function paramMeta(k: string): ParamMeta {
 
 /** Who may edit a parameter: nobody when a group owns it, except the carrier's flange values on a custom flange. */
 export function isLocked(k: string, fixed: Record<string, unknown>, customFlange: boolean): boolean {
-  const owner = paramMeta(k).owner;
-  return k in fixed || (!!owner && !(owner === 'carrier' && customFlange));
+  const { owner, derived } = paramMeta(k);
+  return k in fixed || !!derived || (!!owner && !(owner === 'carrier' && customFlange));
 }

@@ -61,7 +61,7 @@ Parameters that another group decides are read-only. They appear in the section 
 - Select a group or a card. The camera moves to that component and outlines it. Inspect then shows its data.
 - A chip in the selection bar shows one component alone. Click the chip again, or "Full assembly", to go back.
 - "Reset view" returns to the start view.
-- The frames are drawn with X red, Y green and Z blue.
+- The frames are drawn with X red, Y green and Z blue. The full assembly shows `F_robot`, `F_mount` (the centre of the base mounting face), `T_tcp` and `C_cv`. The adapter view shows the robot-side face (`F_robot`, the same as `F_adapter`), the tool-side face (`F_adapter_tool`) and `F_mount`. See [Frames](frames.md).
 - A solid shown in red is an overlap that an interference rule found.
 
 ## Inspect: parameters and checks
@@ -89,6 +89,7 @@ To build the exported config on your computer, put it in a folder `configs/` tha
 - **Printed and tested: one combination.** Only the round rod for the iPhone 17 Pro on the reBot Arm RS is printed and used on a real arm. The "Fused connector" adapter is not printed yet.
 - **Values to verify.** Some data in the information panel is marked "to verify". It does not come from an official drawing, or a program read it from the drawing and nobody has checked it yet. Examine it before you depend on it.
 - **Other phones are not printed.** The holder and the case gap (`back_to_mount`) were made for an iPhone 17 Pro in its case. For another phone, check the case thickness before you print (`back_to_mount`, an advanced value).
+- **The printed pusher has its rod root 2.12 mm further out.** On the pusher printed on 2026-11-08, `rod_x` is 7.89 mm. The configs now put the rod axis through the centre of the base mounting face (`rod_x` = 5.77 mm at 30°), so the default TCP is 2.12 mm nearer to the flange axis than on the printed part. See [Frames](frames.md#the-rod-axis-passes-through-the-centre-of-the-mounting-face).
 - **The printed pusher is older than the phone data.** The pusher printed on 2026-11-08 was solved with a camera glass height of 1.88 mm and the holder under the display centre. With the phone data of 2026-11-27, the default config moves the holder by 3.7 mm so that the camera looks at the TCP as intended.
 - **The Pad pusher is the tactile finger, moved onto the current holder.** Its bar, fingertip, TPU tip and sensor parts are those of the tactile finger. The holder follows the phone data of 2026-11-27, as for the round rod, and the joint between the holder beam and the spine is shaped like the round rod's.
 - **The G1 wrist adapter is not printed yet.** The view draws its mesh. The G1 is shown standing, with the right arm raised so that the wrist faces the way the arm flanges do.
