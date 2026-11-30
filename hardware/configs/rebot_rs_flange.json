@@ -95,6 +95,7 @@
     "spine_w": 30,
     "plate_t": 10,
     "spine_top": -33.5,
+    "spine_L": 54.778,
     "spine_overlap": 0.5,
     "spine_back": 1,
     "spine_back_to": 2.25,
@@ -126,7 +127,6 @@
     "back_to_mount": 3.25,
     "feq": 24,
     "feq_tele": 100,
-    "phone_flange_angle": 55.14,
     "v_n": "1 - 2*0.618",
     "distance": 163.3,
     "beam_x": 0
@@ -273,25 +273,39 @@
         "type": "coplanar_look_at",
         "target": "T_tcp",
         "axis_frame": "R_rod",
+        "plane_angle_from": {
+          "point": {
+            "frame": "S_mount",
+            "pos": [
+              "-spine_L",
+              0,
+              "-plate_t/2"
+            ]
+          },
+          "on": {
+            "frame": "F_tool",
+            "axis": "x",
+            "value": "beam_x"
+          }
+        },
         "camera": "C_main",
-        "plane_angle_deg": "phone_flange_angle",
         "v_n": "v_n",
         "distance_mm": "distance",
         "image_up": "away_from_flange"
       },
       "result": {
         "pos": [
-          -45.256239,
+          -45.25617,
           -41.395,
-          58.853146
+          58.853049
         ],
         "quat": [
-          0.46283196,
+          0.46283165,
           -0.0,
-          -0.88644604,
+          -0.8864462,
           -0.0
         ],
-        "solve_hash": "fad82642722b"
+        "solve_hash": "b53e3d59db2f"
       }
     },
     "B_back": {
@@ -492,22 +506,12 @@
       "pos_from": {
         "frame": "S_mount",
         "pos": [
-          0,
+          "-spine_L",
           0,
           "-plate_t/2"
-        ],
-        "dir": [
-          -1,
-          0,
-          0
-        ],
-        "until": {
-          "frame": "F_tool",
-          "axis": "x",
-          "value": "beam_x"
-        }
+        ]
       },
-      "desc": "Where the spine (running down the support plane from S_mount) reaches the beam's vertical mid-plane x = beam_x; axes parallel to F_tool."
+      "desc": "Joint of the spine and the beam: spine_L down the support plane from S_mount. The phone solve puts it on the beam's vertical mid-plane x = beam_x, so its height is the beam height (solved). Axes parallel to F_tool."
     },
     "J_bend": {
       "parent": "F_tool",
@@ -1661,10 +1665,48 @@
   "checks": [
     {
       "frame": "J_foot",
+      "in": "F_tool",
       "axis": "z",
       "min": "plate_t",
-      "msg": "手机太低，支撑条会穿到法兰面以下：调大 phone_flange_angle 或 distance，或缩短 rod_L 时一起调",
-      "msg_en": "Phone too low: the spine would pass below the flange face. Increase phone_flange_angle or distance (adjust them together when shortening rod_L)."
+      "msg": "竖梁太矮：支撑条和竖梁的连接点低于底座上表面。其它参数不变时，可以用的范围是",
+      "msg_en": "Beam too short: the joint of the spine and the beam is below the top of the base. With the other values as they are, these ranges work:",
+      "limits": {
+        "rod_L": [
+          80,
+          300
+        ],
+        "distance": [
+          60,
+          320
+        ],
+        "spine_L": [
+          10,
+          150
+        ]
+      }
+    },
+    {
+      "solve": "P_phone",
+      "limits": {
+        "rod_L": [
+          80,
+          300
+        ],
+        "rod_tilt": [
+          0,
+          60
+        ],
+        "distance": [
+          60,
+          320
+        ],
+        "spine_L": [
+          10,
+          150
+        ]
+      },
+      "msg": "手机角度无解：在 90° 以内，长度为 spine_L 的支撑条接不到竖梁上。其它参数不变时，可以求解的范围是",
+      "msg_en": "No phone angle up to 90° puts the end of the spine (spine_L) on the beam. With the other values as they are, these ranges can be solved:"
     }
   ],
   "interference": [
@@ -1672,8 +1714,8 @@
       "id": "phone_vs_body",
       "a": "phone",
       "b": "tool_body",
-      "msg": "推杆本体穿过了手机：减小 rod_tilt，或调大 phone_flange_angle / distance",
-      "msg_en": "The pusher body passes through the phone: reduce rod_tilt, or increase phone_flange_angle / distance"
+      "msg": "推杆本体穿过了手机：加长 rod_L，或调整 rod_tilt / distance",
+      "msg_en": "The pusher body passes through the phone: lengthen rod_L, or change rod_tilt / distance"
     },
     {
       "id": "phone_vs_holder",
@@ -1692,8 +1734,8 @@
           "tip"
         ]
       },
-      "msg": "杆穿过了手机卡扣：减小 rod_tilt，或调大 phone_flange_angle / distance",
-      "msg_en": "The rod passes through the phone holder: reduce rod_tilt, or increase phone_flange_angle / distance"
+      "msg": "杆穿过了手机卡扣：加长 rod_L，或调整 rod_tilt / distance",
+      "msg_en": "The rod passes through the phone holder: lengthen rod_L, or change rod_tilt / distance"
     },
     {
       "id": "sight_to_tip",
@@ -1980,7 +2022,8 @@
     "beam_web_t": "Thickness of the web between the holder beam and the rod root. It passes between the two flange screws at x = +-6.75 (heads and key need x beyond 3.75, so 6 is the most that fits).",
     "beam_web_h": "Height of that web above the tool face.",
     "beam_web_to": "F_tool y where the web ends: the rod axis plus its radius, so it runs into the whole rod root.",
-    "rod_x": "Rod root offset on the tool face (F_tool x). Follows the tilt: the rod axis always passes through the origin of F_mount, the centre of the face the pusher base is mounted with. Not an input."
+    "rod_x": "Rod root offset on the tool face (F_tool x). Follows the tilt: the rod axis always passes through the origin of F_mount, the centre of the face the pusher base is mounted with. Not an input.",
+    "spine_L": "Length of the spine along the support plane, from the MagSafe centre (S_mount) to the joint with the beam (J_foot). Fixed; the solver turns the phone so that this joint lies on the beam mid-plane x = beam_x, and the beam height follows."
   },
   "shapes": {
     "connector_b": {

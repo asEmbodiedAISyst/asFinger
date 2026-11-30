@@ -20,7 +20,7 @@
 import type React from 'react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { GROUPS, DEFAULT_SELECTION, item, fits, variantOf } from '../data/catalog';
-import { isLocked } from '../data/pusherParams';
+import { isLocked, paramMeta, SLIDER_RANGES } from '../data/pusherParams';
 import { FLANGES } from '../data/flanges';
 import { Engine } from '../engine/client';
 import type { ParamValue, SolveResult } from '../engine/types';
@@ -196,6 +196,20 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
     return () => { live = false; };
   }, [engineState, config, params, options, lang]);
 
+  // Where each slider can be solved (frames only), drawn on its track. Computed once the edits settle, so dragging
+  // a slider is not slowed down; a newer solve makes the worker skip it.
+  const [ranges, setRanges] = useState<Record<string, [number, number][]>>({});
+  useEffect(() => {
+    if (engineState !== 'ready' || !config || !engine.current || !result) return;
+    const specs = SLIDER_RANGES.filter((k) => k in config.params && !isLocked(k, fixed, custom))
+      .map((k) => { const m = paramMeta(k); return [k, m.min!, m.max!] as [string, number, number]; });
+    let live = true;
+    const tm = setTimeout(() => {
+      engine.current?.ranges(config, params, options, specs).then((r) => { if (live && r) setRanges(r); }, () => {});
+    }, 450);
+    return () => { live = false; clearTimeout(tm); };
+  }, [engineState, config, params, options, result, fixed, custom]);
+
   const onChange = useCallback((k: string, v: number | undefined) => {
     setEdits((e) => { const n = { ...e }; if (v === undefined) delete n[k]; else n[k] = v; return n; });
     emit('edit', k);
@@ -356,7 +370,7 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
             }} />
         )}
         {showParams ? (
-          <ParamsPanel config={config} result={result} edits={edits} fixed={fixed} customFlange={custom} onChange={onChange} presets={presets} onApplyPreset={onApplyPreset}
+          <ParamsPanel config={config} result={result} ranges={ranges} edits={edits} fixed={fixed} customFlange={custom} onChange={onChange} presets={presets} onApplyPreset={onApplyPreset}
             onResetAll={() => setEdits({})} exporters={exporters} onExport={onExport} exporting={exporting} error={error} />
         ) : (
           <section className="params empty">

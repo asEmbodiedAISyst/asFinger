@@ -143,17 +143,39 @@ def _camera_intrinsics(cfg, cam, P):
     }
 
 
+def _chain_tf(frames, P, ancestor, name):
+    """Pose of `name` relative to `ancestor` from the fixed offsets along the parent chain (no solved frames)."""
+    T = G.Tf()
+    n = name
+    while n != ancestor:
+        fr = frames.get(n)
+        if fr is None or fr.get('parent') is None:
+            raise ValueError(f'{name} is not below {ancestor}')
+        if 'solve' in fr or 'pos_from' in fr or 'z_from' in fr:
+            raise ValueError(f'{n}: a frame between {ancestor} and {name} must be a fixed offset')
+        T = local_tf(fr, P) * T
+        n = fr['parent']
+    return T
+
+
 def solve_coplanar_look_at(name, fr, cfg, P, world):
     """Pose of a phone frame such that
       * the camera optical axis lies in the plane spanned by the parent's Z axis (flange axis) and the rod axis
         (Z of `axis_frame`), through the rod axis;
-      * the phone plane makes `plane_angle_deg` with the parent's XY plane (flange face),
+      * the phone plane makes the plane angle with the parent's XY plane (flange face),
         i.e. the optical axis makes that angle with the flange axis, tilted toward the rod side when positive;
       * the image is landscape-or-portrait as fixed by the camera's pose in the phone frame,
         with image-up in that plane (`image_up`: toward_flange | away_from_flange);
       * the target frame origin projects to normalized image coordinate (0, v_n);
       * the lens is `distance_mm` from the target.
-    Returns the frame's pose relative to its parent and the inputs used (for hashing / reporting).
+    The plane angle is either given (`plane_angle_deg`) or solved (`plane_angle_from`): then it is the angle at which
+    a point fixed on the phone reaches a plane of an already resolved frame,
+        "plane_angle_from": {"point": {"frame": "S_mount", "pos": ["-spine_L", 0, "-plate_t/2"]},
+                             "on": {"frame": "F_tool", "axis": "x", "value": "beam_x"}}
+    `point.frame` is the solved frame or a fixed offset below it. The angle is searched between the rod direction and
+    90 deg, the side where the camera looks back at the target from beside the rod; the root there is unique for the
+    holder geometry. Without a root, the angle nearest to one is used and the report says `plane_ok: False`.
+    Returns the frame's pose relative to its parent, the inputs used (for hashing) and a report.
     """
     sv = fr['solve']
     frames = cfg['frames']
@@ -167,7 +189,6 @@ def solve_coplanar_look_at(name, fr, cfg, P, world):
         raise ValueError(f'solve of {name}: camera {cam} must be a direct child of {name}')
     T_PC = local_tf(frames[cam], P)
     K = _camera_intrinsics(cfg, cam, P)
-    beta = evaluate(sv['plane_angle_deg'], P)
     v_n = evaluate(sv.get('v_n', 0), P)
     dist = evaluate(sv['distance_mm'], P)
     up_rule = sv.get('image_up', 'toward_flange')
@@ -179,25 +200,25 @@ def solve_coplanar_look_at(name, fr, cfg, P, world):
         az = math.radians(evaluate(sv.get('plane_azimuth_deg', 0), P))
         n = [-math.sin(az), math.cos(az), 0.0]
     n = G.unit(n)
-    a = G.mv(G.axang(n, beta), z)  # viewing direction
     h = G.mul(r, -1) if up_rule == 'toward_flange' else r
-    yc = G.sub(h, G.mul(a, G.dot(h, a)))
-    if G.norm(yc) < 1e-9:
-        raise ValueError(f'solve of {name}: viewing direction is parallel to the rod, image up undefined')
-    yc = G.unit(yc)
-    zc = G.mul(a, -1)
-    xc = G.cross(yc, zc)
-    R_C = G.cols(xc, yc, zc)
     d_cam = G.unit([0.0, v_n * K['tanY'], -1.0])
-    d = G.mv(R_C, d_cam)
-    c = G.sub(tgt.p, G.mul(d, dist))
-    T_parC = G.Tf(R_C, c)
-    T_parP = T_parC * T_PC.inv()
+
+    def pose(beta):
+        a = G.mv(G.axang(n, beta), z)  # viewing direction
+        yc = G.sub(h, G.mul(a, G.dot(h, a)))
+        if G.norm(yc) < 1e-9:
+            raise ValueError(f'solve of {name}: viewing direction is parallel to the rod, image up undefined')
+        yc = G.unit(yc)
+        zc = G.mul(a, -1)
+        xc = G.cross(yc, zc)
+        R_C = G.cols(xc, yc, zc)
+        c = G.sub(tgt.p, G.mul(G.mv(R_C, d_cam), dist))
+        return G.Tf(R_C, c) * T_PC.inv(), a
+
     inputs = {
         'type': 'coplanar_look_at',
         'target': sv['target'],
         'camera': cam,
-        'plane_angle_deg': beta,
         'v_n': v_n,
         'distance_mm': dist,
         'image_up': up_rule,
@@ -206,10 +227,52 @@ def solve_coplanar_look_at(name, fr, cfg, P, world):
         'T_PC': T_PC.to_json(4),
         'fovy_deg': round(K['fovy_deg'], 6),
     }
-    report = {
-        'axis_to_rod_deg': math.degrees(math.acos(max(-1, min(1, G.dot(a, r))))),
-        'min_focus_ok': None if K['min_focus_mm'] is None else dist >= K['min_focus_mm'],
-    }
+    report = {}
+    if 'plane_angle_from' in sv:
+        spec = sv['plane_angle_from']
+        pt = spec['point']
+        T_Pq = _chain_tf(frames, P, name, pt['frame'])
+        q_P = T_Pq.pt(ev_vec(pt.get('pos', [0, 0, 0]), P))
+        on = spec['on']
+        T_on = T_par_w * world[on['frame']]
+        ax = on.get('axis', 'x')
+        nrm = G.col(T_on.R, 'xyz'.index(ax))
+        val = evaluate(on['value'], P)
+
+        def g(beta):
+            T, _ = pose(beta)
+            return G.dot(nrm, G.sub(T.pt(q_P), T_on.p)) - val
+
+        # the camera sees the target from beside the rod: angles between the rod direction and 90 deg
+        rod_deg = math.degrees(math.acos(max(-1.0, min(1.0, G.dot(r, z)))))
+        lo, hi = rod_deg + 1e-3, 90.0 - 1e-6
+        glo, ghi = g(lo), g(hi)
+        if glo * ghi <= 0:
+            for _ in range(80):
+                mid = (lo + hi) / 2
+                gm = g(mid)
+                if (gm <= 0) == (glo <= 0):
+                    lo, glo = mid, gm
+                else:
+                    hi = mid
+            beta, ok = (lo + hi) / 2, True
+        else:
+            beta, ok = (lo, False) if abs(glo) < abs(ghi) else (hi, False)
+        inputs['plane_angle_from'] = {
+            'point': [round(x, 6) for x in q_P],
+            'on': T_on.to_json(4),
+            'axis': ax,
+            'value': val,
+        }
+        report.update(plane_angle_deg=beta, plane_ok=ok, plane_miss_mm=0.0 if ok else g(beta))
+    else:
+        beta = evaluate(sv['plane_angle_deg'], P)
+        inputs['plane_angle_deg'] = beta
+    T_parP, a = pose(beta)
+    report.update(
+        axis_to_rod_deg=math.degrees(math.acos(max(-1, min(1, G.dot(a, r))))),
+        min_focus_ok=None if K['min_focus_mm'] is None else dist >= K['min_focus_mm'],
+    )
     return T_parP, inputs, report
 
 

@@ -42,6 +42,12 @@ export class Engine {
     });
   }
 
+  /** Feasible ranges of some parameters, frames only (no solids). Runs only when no solve is waiting; null if skipped. */
+  ranges(config: any, params: Record<string, ParamValue>, options: Record<string, boolean>, specs: [string, number, number][]): Promise<Record<string, [number, number][]> | null> {
+    if (this.busy || this.queued) return Promise.resolve(null);
+    return this.call({ type: 'ranges', config, params, options, specs });
+  }
+
   stl(kind: 'set' | 'part', name: string): Promise<{ file: string; bytes: ArrayBuffer; volume: number; bodies: number }> {
     return this.call({ type: 'stl', kind, name });
   }

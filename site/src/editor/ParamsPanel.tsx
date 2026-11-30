@@ -1,7 +1,8 @@
 // Right column, bottom: the pusher parameters. Values come from the config; edits are kept separately so
 // "Reset" is always exact. Parameters fixed by another group (carrier, adapter, camera, tip) are shown read-only.
 import { useEffect, useState } from 'react';
-import { SECTIONS, paramMeta as meta, isLocked } from '../data/pusherParams';
+import { SECTIONS, SOLVED, paramMeta as meta, isLocked } from '../data/pusherParams';
+import { inFrame } from './InfoPanel';
 import { GROUPS } from '../data/catalog';
 import { useI18n } from '../i18n';
 import type { ParamValue, SolveResult } from '../engine/types';
@@ -21,6 +22,19 @@ function NumberField({ value, onCommit, step, disabled }: { value: number; onCom
   );
 }
 
+/** Strip under a slider: the solvable ranges in one colour, the rest in another. */
+function trackGradient(iv: [number, number][], lo: number, hi: number): string {
+  const pc = (x: number) => `${(((x - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+  const stops: string[] = [];
+  let at = lo;
+  for (const [a, b] of iv) {
+    stops.push(`var(--track-bad) ${pc(at)} ${pc(a)}`, `var(--track-ok) ${pc(a)} ${pc(b)}`);
+    at = b;
+  }
+  stops.push(`var(--track-bad) ${pc(at)} 100%`);
+  return `linear-gradient(to right, ${stops.join(', ')})`;
+}
+
 export interface Preset { label: string; sets: Record<string, number> }
 
 export interface Exporter { kind: 'config' | 'set' | 'part'; name: string; label: string; hint: string }
@@ -28,6 +42,7 @@ export interface Exporter { kind: 'config' | 'set' | 'part'; name: string; label
 interface Props {
   config: any | null;
   result: SolveResult | null;
+  ranges?: Record<string, [number, number][]>;            // where each slider can be solved (frames only)
   edits: Record<string, ParamValue>;
   fixed: Record<string, { value: number; by: string }>;   // params decided by another group
   customFlange: boolean;                                  // the carrier's flange values are editable
@@ -58,6 +73,16 @@ export function ParamsPanel(p: Props) {
     if (m.advanced && !advanced && (!locked || derived)) continue;
     bySection.set(sec, [...(bySection.get(sec) ?? []), k]);
   }
+  // values the solver finds, shown read-only in their section
+  const F = p.result?.resolved.frames;
+  const solvedVal: Record<string, number | undefined> = {
+    phone_flange_angle: F?.P_phone?.plane_angle_deg,
+    beam_h: F?.J_foot && F?.F_tool ? inFrame(F.J_foot.world.pos, F.F_tool.world)[2] : undefined,
+  };
+  for (const s of SOLVED) {
+    if (solvedVal[s.key] === undefined || (s.advanced && !advanced)) continue;
+    bySection.set(s.section, [`@${s.key}`, ...(bySection.get(s.section) ?? [])]);
+  }
   const nEdits = Object.keys(p.edits).length;
   const checks = p.result?.checks ?? [];
   const blocked = checks.length > 0 || !!p.error;
@@ -79,6 +104,19 @@ export function ParamsPanel(p: Props) {
         if (!ks?.length) return null;
         const ro = sec === 'owned';
         const body = ks.map((k) => {
+          const sv = k.startsWith('@') ? SOLVED.find((s) => s.key === k.slice(1)) : undefined;
+          if (sv) {
+            const x = solvedVal[sv.key];
+            return (
+              <div key={k} className="param ro solved">
+                <div className="param-top">
+                  <label title={sv.key}>{tx(sv.label)}<code>{sv.key}</code></label>
+                  <span className="ro-val">{x !== undefined && Number.isFinite(x) ? +x.toFixed(2) : '—'} {sv.unit}</span>
+                </div>
+                <div className="param-hint">{tx(sv.hint)}</div>
+              </div>
+            );
+          }
           const m = meta(k);
           const fixedBy = p.fixed[k];
           const src = p.config.params[k];
@@ -102,6 +140,10 @@ export function ParamsPanel(p: Props) {
               {!roK && m.slider && m.min !== undefined && m.max !== undefined && (
                 <input type="range" min={m.min} max={m.max} step={m.step ?? 0.1} value={Number.isFinite(v) ? v : m.min}
                   onChange={(e) => p.onChange(k, Number(e.target.value))} />
+              )}
+              {!roK && m.slider && m.min !== undefined && m.max !== undefined && p.ranges?.[k] && (
+                <div className="feasible" style={{ background: trackGradient(p.ranges[k], m.min, m.max) }}
+                  title={t('feasibleHint', { r: p.ranges[k].map(([a, b]) => `${+a.toFixed(1)} … ${+b.toFixed(1)}`).join(', ') || '—' })} />
               )}
               {(m.hint || expr || roK) && (
                 <div className="param-hint">

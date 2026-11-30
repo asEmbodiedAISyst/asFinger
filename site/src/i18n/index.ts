@@ -86,6 +86,7 @@ const UI = {
   verify: { en: 'to verify', zh: '待核实' },
   volume: { en: 'Volume · {name}', zh: '体积 · {name}' },
   mass: { en: 'Est. mass (PLA, 100% infill)', zh: '估计质量（PLA，100% 填充）' },
+  feasibleHint: { en: 'Green: the model can be solved here (frames and checks, no overlap test): {r}', zh: '绿色：这里可以求解（坐标系和检查，不含干涉检查）：{r}' },
   mountInFlange: { en: 'Base mounting face centre F_mount (robot flange F_robot)', zh: '底座安装面中心 F_mount（机械臂法兰 F_robot）' },
   tcpInMount: { en: 'TCP (pusher base F_mount)', zh: 'TCP（推杆底座 F_mount）' },
   tcpInFlange: { en: 'TCP (robot flange F_robot)', zh: 'TCP（机械臂法兰 F_robot）' },

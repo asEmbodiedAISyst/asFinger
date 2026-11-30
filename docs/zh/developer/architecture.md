@@ -24,7 +24,7 @@ build.py            写出 resolved.json、print/*.stl、meshes/*.stl、ipush_to
 | --- | --- | --- |
 | `geom.py` | 向量、旋转矩阵、四元数和变换类 `Tf`。 | 标准库 |
 | `expr.py` | 用 `ast` 模块安全地计算参数表达式。 | 标准库 |
-| `frames.py` | 坐标系树、旋转的几种写法、`pos_from`、`z_from`、求解器 `coplanar_look_at`、判断结果是否过期的哈希。 | `geom`、`expr` |
+| `frames.py` | 坐标系树、旋转的几种写法、`pos_from`、`z_from`、求解器 `coplanar_look_at`（平面角给定或求解）、判断结果是否过期的哈希。 | `geom`、`expr` |
 | `options.py` | 选项关掉后，配置被裁剪出来的视图。 | 标准库 |
 | `csg.py` | 形状树：解算、碰撞用的基本形状、输出 JSON。 | `geom`、`expr`、`frames` |
 | `interference.py` | 干涉规则：决定哪些解算后的形状树要求交。 | `geom`、`expr`、`csg` |

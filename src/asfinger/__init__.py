@@ -20,6 +20,11 @@ from .options import effective_cfg, option_values
 
 __all__ = ['Model', 'PRODUCT_NAME', 'geom']
 
+
+def _fmt_intervals(iv):
+    return ' or '.join(f'{a:.1f} .. {b:.1f}' for a, b in iv)
+
+
 # The name shown to people (preview title, command line). File and frame names inside the outputs do not use it.
 PRODUCT_NAME = 'asFinger'
 
@@ -154,21 +159,116 @@ class Model:
 
     def check(self, R=None, lang=None):
         """Evaluate the config's "checks" (geometric sanity limits). Returns a list of messages; empty = OK.
-            "checks": [{"frame": "J_foot", "axis": "z", "min": "plate_t", "msg": "...", "msg_en": "..."}]
+            "checks": [{"frame": "J_foot", "in": "F_tool", "axis": "z", "min": "plate_t", "msg": "...", "msg_en": "..."},
+                       {"solve": "P_phone", "limits": {"rod_L": [80, 300]}, "msg": "...", "msg_en": "..."}]
+        A frame check limits one coordinate of the frame, in the root frame or in the frame `in`. A solve check fails
+        when the solver of that frame found no exact solution. When a check with `limits` (name: [lowest, highest] to
+        search) fails, its message also gives the ranges of those parameters where the model can be solved and passes
+        the frame checks, the other values as they are.
         `lang` picks "msg_<lang>" when the check has one (the web editor passes "en" or "zh"); default is "msg"."""
         from .expr import evaluate
 
         R = R or self.resolve()
         out = []
         for c in R['cfg'].get('checks', []):
+            msg = (lang and c.get(f'msg_{lang}')) or c.get('msg', 'check failed')
+            if 'solve' in c:
+                if R['info'].get(c['solve'], {}).get('plane_ok', True):
+                    continue
+                out.append(self._with_limits(msg, c))
+                continue
+            if c['frame'] not in R['world']:
+                continue
             T = R['world'][c['frame']]
+            if 'in' in c:
+                T = R['world'][c['in']].inv() * T
             v = T.p['xyz'.index(c.get('axis', 'z'))]
             lo = evaluate(c['min'], R['P']) if 'min' in c else None
             hi = evaluate(c['max'], R['P']) if 'max' in c else None
             if (lo is not None and v < lo) or (hi is not None and v > hi):
                 rng = f'{"" if lo is None else round(lo, 2)} .. {"" if hi is None else round(hi, 2)}'
-                msg = (lang and c.get(f'msg_{lang}')) or c.get('msg', 'check failed')
-                out.append(f'{msg} ({c["frame"]}.{c.get("axis", "z")} = {v:.2f}, allowed {rng})')
+                where = f' in {c["in"]}' if 'in' in c else ''
+                tail = f'({c["frame"]}.{c.get("axis", "z")}{where} = {v:.2f}, allowed {rng})'
+                out.append(self._with_limits(msg, c, tail))
+        return out
+
+    def _with_limits(self, msg, c, tail=''):
+        """The message of a failed check, then the ranges of the parameters in its `limits` that would pass (a parameter
+        with no such range is left out), then `tail`."""
+        parts = []
+        for k, (lo, hi) in c.get('limits', {}).items():
+            if k in self.cfg['params']:
+                iv = self.intervals(k, lo, hi)
+                if iv:
+                    parts.append(f'{k} {_fmt_intervals(iv)}')
+        return ' '.join(x for x in (msg, '; '.join(parts), tail) if x)
+
+    def feasible(self, **params):
+        """True when the frames can be solved exactly and every frame check passes, with `params` changed.
+        Frames only: no solids, so the interference rules are not part of it. The model itself is not changed."""
+        return self._feasibility()(params)
+
+    def _feasibility(self):
+        """A function params -> feasible, sharing one copy of the evaluated config between calls."""
+        v = copy.deepcopy({k: x for k, x in self.view().items() if k in ('frames', 'cameras', 'checks')})
+        checks = [c for c in v.get('checks', []) if 'solve' not in c]
+        base = dict(self.cfg['params'])
+
+        def ok(params):
+            for k in params:
+                if k not in base:
+                    raise KeyError(f'unknown parameter {k}')
+            try:
+                P = resolve_params({**base, **params})
+                world, _, info = resolve_frames(v, P, resolve=True, log=lambda *a: None)
+            except (ValueError, ZeroDivisionError):
+                return False
+            if not all(i.get('plane_ok', True) for i in info.values()):
+                return False
+            R = {'P': P, 'world': world}
+            return not any(self._frame_check_fails(c, R) for c in checks)
+
+        return ok
+
+    def _frame_check_fails(self, c, R):
+        from .expr import evaluate
+
+        if c['frame'] not in R['world']:
+            return False
+        T = R['world'][c['frame']]
+        if 'in' in c:
+            T = R['world'][c['in']].inv() * T
+        v = T.p['xyz'.index(c.get('axis', 'z'))]
+        lo = evaluate(c['min'], R['P']) if 'min' in c else None
+        hi = evaluate(c['max'], R['P']) if 'max' in c else None
+        return (lo is not None and v < lo) or (hi is not None and v > hi)
+
+    def intervals(self, name, lo, hi, n=28, tol=None):
+        """The ranges of parameter `name` within [lo, hi] where `feasible` holds, the other parameters as they are.
+        Sampled at n + 1 points, each border refined by bisection to `tol` (default (hi - lo) / 1000)."""
+        f = self._feasibility()
+        tol = tol or (hi - lo) / 1000
+        xs = [lo + (hi - lo) * i / n for i in range(n + 1)]
+        ok = [f({name: x}) for x in xs]
+
+        def edge(a, b, fa):  # border between a (feasible == fa) and b (not fa)
+            while abs(b - a) > tol:
+                mid = (a + b) / 2
+                if f({name: mid}) == fa:
+                    a = mid
+                else:
+                    b = mid
+            return a if fa else b
+
+        out, start = [], (xs[0] if ok[0] else None)
+        for i in range(1, len(xs)):
+            if ok[i] and not ok[i - 1]:
+                start = edge(xs[i - 1], xs[i], False)
+            if not ok[i] and ok[i - 1]:
+                out.append((start, edge(xs[i - 1], xs[i], True)))
+                start = None
+        if start is not None:
+            out.append((start, xs[-1]))
         return out
 
     def interference(self, R=None, lang=None, level='error'):

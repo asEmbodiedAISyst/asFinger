@@ -40,13 +40,13 @@ export const PARAMS: Record<string, ParamMeta> = {
   tcp_s: { label: { en: 'TCP along the bar', zh: 'TCP 沿杆方向的位置' }, unit: 'mm', section: 'rod', advanced: true, derived: true, hint: { en: 'From the tool face; follows the rod length', zh: '从工具侧端面量起；跟着杆长变化' } },
   tcp_v: { label: { en: 'TCP across the bar', zh: 'TCP 垂直于杆的偏移' }, unit: 'mm', section: 'rod', advanced: true, derived: true },
 
-  phone_flange_angle: { label: { en: 'Phone mount angle', zh: '手机安装面角度' }, unit: '°', min: 20, max: 90, step: 0.1, section: 'aim', slider: true, hint: { en: 'Angle between the optical axis and the flange axis', zh: '光轴与法兰轴线的夹角' } },
   v_n: { label: { en: 'TCP vertical position in the image', zh: 'TCP 在画面中的纵向位置' }, min: -0.9, max: 0.9, step: 0.001, section: 'aim', slider: true, advanced: true, hint: { en: '−1 bottom edge, 0 centre, +1 top edge; golden ratio = −0.236', zh: '-1 底边，0 中心，+1 顶边；黄金分割 = -0.236' } },
   distance: { label: { en: 'Lens to TCP distance', zh: '镜头到 TCP 距离' }, unit: 'mm', min: 60, max: 320, step: 0.5, section: 'aim', slider: true, advanced: true, hint: { en: 'Keep it above the minimum focus distance', zh: '不要小于最近对焦距离' } },
 
   beam_w: { label: { en: 'Beam width', zh: '横梁宽度' }, unit: 'mm', min: 6, max: 20, step: 0.5, section: 'link', advanced: true },
   spine_w: { label: { en: 'Spine width', zh: '支撑条宽度' }, unit: 'mm', min: 15, max: 60, step: 0.5, section: 'link', advanced: true },
   plate_t: { label: { en: 'Plate thickness', zh: '板厚' }, unit: 'mm', min: 5, max: 16, step: 0.5, section: 'link', advanced: true },
+  spine_L: { label: { en: 'Spine length', zh: '支撑条长度' }, unit: 'mm', min: 10, max: 150, step: 0.5, section: 'link', slider: true, advanced: true, hint: { en: 'Along the support plane, from the MagSafe centre to the joint with the beam (J_foot). Fixed: the phone angle and the beam height are solved so that the spine ends on the beam.', zh: '沿支撑板方向，从 MagSafe 中心量到和竖梁的连接点（J_foot）。这个长度固定，手机角度和竖梁高度据此求解，让支撑条正好接在竖梁上。' } },
   spine_top: { label: { en: 'Spine start', zh: '支撑条起点' }, unit: 'mm', min: -60, max: 0, step: 0.5, section: 'link', advanced: true },
   spine_overlap: { label: { en: 'Spine overlap into the clip', zh: '支撑条伸入卡扣' }, unit: 'mm', min: 0, max: 3, step: 0.1, section: 'link', advanced: true },
   spine_back: { label: { en: 'Reinforce the holder joint', zh: '加固支撑板连接处' }, min: 0, max: 1, step: 1, section: 'link', advanced: true, hint: { en: '1 = continue the spine up the back of the holder into the X ribs, so the thin back plate at the joint is not bent; 0 = old butt joint', zh: '1 = 支撑条沿支撑板背面延伸到十字加强筋上，连接处不再只靠几毫米的背板受力；0 = 旧的对接方式' } },
@@ -109,6 +109,18 @@ export const PARAMS: Record<string, ParamMeta> = {
   tip_split: { label: { en: 'Fingertip as a separate body', zh: '指尖单独成体' }, section: 'owned', owner: 'tip', hint: { en: '1 = the TPU tip (a second body for a second material), 0 = printed with the bar', zh: '1 = TPU 指尖（第二个实体，用第二种材料），0 = 和杆一起打印' } },
   rod_embed: { label: { en: 'Rod root embed depth', zh: '杆根埋入深度' }, unit: 'mm', section: 'other', advanced: true },
 };
+
+/** Sliders whose track shows where the model can be solved (see Model.intervals); each needs min and max. */
+export const SLIDER_RANGES = ['rod_L', 'rod_tilt', 'distance', 'v_n', 'spine_L'];
+
+/** Values the solver finds (not parameters of the config): shown read-only among the parameters. */
+export interface SolvedMeta { key: string; label: Txt; unit: string; section: SectionId; advanced?: boolean; hint: Txt }
+export const SOLVED: SolvedMeta[] = [
+  { key: 'phone_flange_angle', label: { en: 'Phone mount angle', zh: '手机安装面角度' }, unit: '°', section: 'aim',
+    hint: { en: 'Solved: angle between the optical axis and the flange axis at which the spine (spine_L) ends on the beam while the camera looks at the TCP', zh: '求解得到：光轴与法兰轴线的夹角。在这个角度下，相机看向 TCP，同时长度为 spine_L 的支撑条正好接在竖梁上' } },
+  { key: 'beam_h', label: { en: 'Beam height', zh: '竖梁高度' }, unit: 'mm', section: 'link', advanced: true,
+    hint: { en: 'Solved: height of the spine–beam joint (J_foot) above the tool face of the base', zh: '求解得到：支撑条和竖梁的连接点（J_foot）在底座工具侧端面以上的高度' } },
+];
 
 /** Presentation of a parameter; ones not listed fall back to "Other" (the gripper connector's own dimensions to the adapter). */
 export function paramMeta(k: string): ParamMeta {

@@ -38,7 +38,7 @@ A frame can take its origin from a point in another frame. The point can slide a
                         "until": {"frame": "F_tool", "axis": "x", "value": "beam_x"}}}
 ```
 
-This frame starts at a point below `S_mount` and moves along −X of `S_mount` until the X coordinate in `F_tool` equals `beam_x`. `"use": "xy"` takes only those coordinates from the point and the others from `pos`.
+This frame starts at a point below `S_mount` and moves along −X of `S_mount` until the X coordinate in `F_tool` equals `beam_x`. `"use": "xy"` takes only those coordinates from the point and the others from `pos`. Without `dir` and `until`, the origin is the point itself. The default configs give `J_foot` this way, `spine_L` down the support plane from `S_mount`: `"pos_from": {"frame": "S_mount", "pos": ["-spine_L", 0, "-plate_t/2"]}`.
 
 ### An orientation from directions
 
@@ -57,24 +57,36 @@ A solved frame has a design intent (`solve`) instead of a fixed pose. A solver c
 ```json
 "P_phone": {"parent": "F_tool",
             "solve": {"type": "coplanar_look_at", "target": "T_tcp", "axis_frame": "R_rod", "camera": "C_main",
-                      "plane_angle_deg": "phone_flange_angle", "v_n": "v_n", "distance_mm": "distance",
-                      "image_up": "away_from_flange"},
+                      "plane_angle_from": {"point": {"frame": "S_mount", "pos": ["-spine_L", 0, "-plate_t/2"]},
+                                           "on": {"frame": "F_tool", "axis": "x", "value": "beam_x"}},
+                      "v_n": "v_n", "distance_mm": "distance", "image_up": "away_from_flange"},
             "result": {"pos": [...], "quat": [...], "solve_hash": "18a43136b678"}}
 ```
 
 There is one solver, `coplanar_look_at`. It puts the phone so that:
 
 - the optical axis of `camera` lies in the plane of the flange axis and the rod axis;
-- the optical axis makes the angle `plane_angle_deg` with the flange axis;
+- the optical axis makes a given angle with the flange axis (`plane_angle_deg`), or an angle that the solver finds (`plane_angle_from`, see below);
 - `target` appears at the horizontal centre of the image, at the height `v_n` (−1 is the bottom edge, 0 the centre, +1 the top edge);
 - the lens is `distance_mm` from `target`;
 - the top of the image points to the flange or away from it (`image_up`: `toward_flange` or `away_from_flange`).
 
 `camera` must be a direct child frame of the solved frame.
 
+### The phone angle is solved from the spine length
+
+In the default configs the phone angle is not an input. `plane_angle_from` gives a point fixed on the phone and a plane: the solver turns the phone until the point is on the plane. In the default configs the point is the lower end of the spine, `spine_L` down the support plane from the MagSafe centre `S_mount`, and the plane is the vertical mid-plane of the beam (`x = beam_x` in `F_tool`). So:
+
+- **Inputs:** `rod_L`, `rod_tilt`, `mount_rot`, `v_n`, `distance` and the spine length `spine_L`.
+- **Solved:** the phone angle (the editor shows it as "Phone mount angle"), and with it the height of the beam (`J_foot` above the tool face). The editor shows that as "Beam height".
+
+The spine keeps its length and the beam stands on the base at every rod length and tilt; only the angle of the support and the height of the beam change. The solver searches the angle between the rod direction and 90°. There, a longer rod or a larger tilt gives a larger angle, so there is one solution. The default configs give 55.14°, as before.
+
+When no angle up to 90° puts the spine on the beam (a long rod with a large tilt), or when the beam would be lower than `plate_t` above the tool face (a short rod), a check fails. Its message gives the ranges of `rod_L`, `rod_tilt`, `distance` and `spine_L` that work with the other values as they are. The editor also colours the track of these sliders: green where the model can be solved, red where it cannot. That colour comes from the frames and the checks only. It does not include the interference rules.
+
 A build always uses the stored `result`. The generator compares a hash of the solver inputs with the stored hash. If they differ, the result is stale, and the generator prints a warning. It does not replace the result.
 
-> **Stale results give wrong geometry.** With a stale result, the phone, its holder and the checks use the old pose, but the rod uses the new parameters. Use `--resolve` after each change of a parameter that the solver uses: the rod, the tip, the camera position and the three parameters `phone_flange_angle`, `v_n` and `distance`.
+> **Stale results give wrong geometry.** With a stale result, the phone, its holder and the checks use the old pose, but the rod uses the new parameters. Use `--resolve` after each change of a parameter that the solver uses: the rod, the tip, the camera position, `spine_L`, `beam_x`, `v_n` and `distance`.
 
 `--resolve` runs the solvers again. Without `--set` and `--option`, it also writes the new results into the config file. The web editor always solves again.
 

@@ -104,7 +104,9 @@ def effective_cfg(cfg):
     v['parts'] = parts
     names = {p['name'] for p in parts}
     v['cameras'] = {c: s for c, s in cfg.get('cameras', {}).items() if c not in gone}
-    v['checks'] = [c for c in cfg.get('checks', []) if c['frame'] not in gone]
+    v['checks'] = [
+        c for c in cfg.get('checks', []) if c.get('frame', c.get('solve')) not in gone and c.get('in') not in gone
+    ]
     v['references'] = [r for r in cfg.get('references', []) if r['frame'] not in gone]
     v['print_sets'] = {k: [m for m in ms if m in names] for k, ms in cfg.get('print_sets', {}).items()}
     v['print_sets'] = {k: ms for k, ms in v['print_sets'].items() if ms}
