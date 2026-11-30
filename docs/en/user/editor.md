@@ -66,7 +66,7 @@ Parameters that another group decides are read-only. They appear in the section 
 
 ## Inspect: parameters and checks
 
-The parameter list starts with the values that most people change, for example the rod length, the rod tilt, the mounting angle and the phone mount angle. The TCP position in the image and the lens to TCP distance keep their defaults and are advanced values. Tick "Advanced" to see the others. "Reset" restores the values of the config.
+The parameter list starts with the values that most people change, for example the rod length, the rod tilt, the mounting angle and the phone mount angle. The TCP position in the image, the lens to TCP distance, the connector values and the phone mount values keep their defaults and are advanced values. Tick "Advanced" to see the others. "Reset" restores the values of the config.
 
 The editor solves the model again after each change, so the phone pose is always up to date. It then runs the checks and the interference rules of the config (see [Checks and interference rules](checks.md)). A failed test appears as a message, and the overlap is shown in red.
 
@@ -88,7 +88,7 @@ To build the exported config on your computer, put it in a folder `configs/` tha
 
 - **Printed and tested: one combination.** Only the round rod for the iPhone 17 Pro on the reBot Arm RS is printed and used on a real arm. The "Fused connector" adapter is not printed yet.
 - **Values to verify.** Some data in the information panel is marked "to verify". It does not come from an official drawing, or a program read it from the drawing and nobody has checked it yet. Examine it before you depend on it.
-- **Other phones are not printed.** The holder and the case gap (`back_to_mount`) were made for an iPhone 17 Pro in its case. For another phone, check the case thickness before you print.
+- **Other phones are not printed.** The holder and the case gap (`back_to_mount`) were made for an iPhone 17 Pro in its case. For another phone, check the case thickness before you print (`back_to_mount`, an advanced value).
 - **The printed pusher is older than the phone data.** The pusher printed on 2026-11-08 was solved with a camera glass height of 1.88 mm and the holder under the display centre. With the phone data of 2026-11-27, the default config moves the holder by 3.7 mm so that the camera looks at the TCP as intended.
 - **The Pad pusher is the tactile finger, moved onto the current holder.** Its bar, fingertip, TPU tip and sensor parts are those of the tactile finger. The holder follows the phone data of 2026-11-27, as for the round rod, and the joint between the holder beam and the spine is shaped like the round rod's.
 - **The G1 wrist adapter is not printed yet.** The view draws its mesh. The G1 is shown standing, with the right arm raised so that the wrist faces the way the arm flanges do.
