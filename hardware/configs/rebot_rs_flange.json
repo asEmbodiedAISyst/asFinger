@@ -82,7 +82,7 @@
     "cup_screw_z": 3,
     "cup_screw_rot": 60,
     "rod_D": 15,
-    "rod_x": 7.89,
+    "rod_x": "base_t*tand(rod_tilt)",
     "rod_tilt": 30,
     "rod_L": 176.9,
     "rod_embed": "rod_D/2*tand(rod_tilt) + 1",
@@ -172,12 +172,32 @@
     "F_adapter": {
       "parent": "F_robot",
       "module": "adapter",
-      "desc": "Flange adapter frame = F_robot: the gripper connector sits on the rotor as in the official assembly (rotor screws at +-30 deg from +-X, radial screws at 60/180/300 deg)."
+      "desc": "Robot-side face centre of the flange adapter = F_robot: the gripper connector sits on the rotor as in the official assembly (rotor screws at +-30 deg from +-X, radial screws at 60/180/300 deg)."
+    },
+    "F_adapter_tool": {
+      "parent": "F_adapter",
+      "pos": [
+        0,
+        0,
+        "adapter_h"
+      ],
+      "module": "adapter",
+      "desc": "Tool-side face centre of the flange adapter: the face the pusher base sits on, adapter_h above F_robot. Axes as F_adapter (not turned by mount_rot); F_mount has the same origin."
     },
     "F_g1_adapter": {
       "parent": "F_robot",
       "module": "g1_adapter",
-      "desc": "G1 wrist adapter frame = F_robot = the G1 wrist end interface (URDF: wrist_yaw_link + 41.5 mm along X): +Z out of the wrist, +X along the wrist yaw axis. The plug is in -Z, the flange face at z = 16."
+      "desc": "Robot-side face centre of the G1 wrist adapter = F_robot = the G1 wrist end interface (URDF: wrist_yaw_link + 41.5 mm along X): +Z out of the wrist, +X along the wrist yaw axis. The plug is in -Z."
+    },
+    "F_g1_adapter_tool": {
+      "parent": "F_g1_adapter",
+      "pos": [
+        0,
+        0,
+        "adapter_h"
+      ],
+      "module": "g1_adapter",
+      "desc": "Tool-side face centre of the G1 wrist adapter: the flange face that the pusher base sits on, adapter_h (16) above F_robot. Axes as F_g1_adapter (not turned by mount_rot); F_mount has the same origin."
     },
     "F_mount": {
       "parent": "F_robot",
@@ -195,7 +215,7 @@
         "deg": "mount_rot"
       },
       "module": "base",
-      "desc": "Face the pusher base sits on (the adapter's tool face, or the robot flange without an adapter). +Z from robot to tool, +X toward the rod tilt; turned by mount_rot about the flange axis."
+      "desc": "Mounting face centre of the pusher base: the face the base sits on (the adapter tool-side face, or the robot flange without an adapter). The rod axis passes through this origin at every tilt. +Z from robot to tool, +X toward the rod tilt; turned by mount_rot about the flange axis."
     },
     "F_tool": {
       "parent": "F_mount",
@@ -223,7 +243,7 @@
         "deg": "rod_tilt"
       },
       "module": "rod",
-      "desc": "Rod axis at the adapter face; +Z along the rod toward the tip."
+      "desc": "Rod axis at the tool face (rod_x from the base centre; the axis passes through the F_mount origin); +Z along the rod toward the tip."
     },
     "T_tip": {
       "parent": "R_rod",
@@ -261,7 +281,7 @@
       },
       "result": {
         "pos": [
-          -43.139741,
+          -45.256239,
           -41.395,
           58.853146
         ],
@@ -271,7 +291,7 @@
           -0.88644604,
           -0.0
         ],
-        "solve_hash": "6d6526fb9c83"
+        "solve_hash": "fad82642722b"
       }
     },
     "B_back": {
@@ -1959,7 +1979,8 @@
     "beam_w": "Thickness of the holder beam. 14 (was 10); it can be this wide because the beam starts behind the flange screws (beam_y_in).",
     "beam_web_t": "Thickness of the web between the holder beam and the rod root. It passes between the two flange screws at x = +-6.75 (heads and key need x beyond 3.75, so 6 is the most that fits).",
     "beam_web_h": "Height of that web above the tool face.",
-    "beam_web_to": "F_tool y where the web ends: the rod axis plus its radius, so it runs into the whole rod root."
+    "beam_web_to": "F_tool y where the web ends: the rod axis plus its radius, so it runs into the whole rod root.",
+    "rod_x": "Rod root offset on the tool face (F_tool x). Follows the tilt: the rod axis always passes through the origin of F_mount, the centre of the face the pusher base is mounted with. Not an input."
   },
   "shapes": {
     "connector_b": {

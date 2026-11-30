@@ -26,8 +26,10 @@ def close(a, b, tol):
 def test_frames_match_fusion():
     w, _, info = Model.load(CFG).frames()
     w = in_mount(w)
-    # measured in Fusion (iphone17supporter+tool sketches), converted to the pusher's mount face
-    assert close(w['T_tip'].p, [96.33, 0, 163.18], 0.1), w['T_tip'].p
+    # The Fusion model (iphone17supporter+tool sketches) has T_tip at (96.33, 0, 163.18) in the mount face, with the rod
+    # root at x = 7.89 on the tool face. The config puts the rod axis through the F_mount origin instead
+    # (rod_x = base_t*tan(rod_tilt) = 5.77), so the tip is 2.12 mm nearer to the flange axis than in that model.
+    assert close(w['T_tip'].p, [96.33 - 2.116, 0, 163.18], 0.1), w['T_tip'].p
     assert close(G.col(w['R_rod'].R, 2), [0.5, 0, 0.866], 1e-3)
     # optical axis coplanar with the rod and the flange axis, and 55.14 deg from the flange axis
     a = G.mul(G.col(w['C_main'].R, 2), -1)
@@ -64,8 +66,9 @@ def test_flange_chain():
     P = m.params()
     assert close(w['F_mount'].p, [0, 0, 9.0], 1e-9) and P['adapter_h'] == 9.0
     assert close(G.col(w['F_mount'].R, 0), [-1, 0, 0], 1e-9)  # mount_rot = 180
-    # the reBot sim mounts the tool on link6 at z = 9 mm turned 180 deg about Z: TCP in the link6 frame
-    assert close(w['T_tcp'].p, [-100.09, 0, 178.70], 0.01), w['T_tcp'].p
+    # TCP in the robot flange frame (link6 of the reBot): F_mount 9 mm up, turned 180 deg about Z. The pusher printed on
+    # 2026-11-08 (calibration/tool_ip17pro_print.yaml) has its rod root 2.12 mm further out, at x = -100.09.
+    assert close(w['T_tcp'].p, [-97.974, 0, 178.695], 0.01), w['T_tcp'].p
     # mount_rot turns the whole pusher about the flange axis and nothing else
     w2, _, _ = Model.load(CFG).set(mount_rot=30).frames()
     a, b = in_mount(w), in_mount(w2)
@@ -116,6 +119,54 @@ def test_adapter_modes():
     bad = Model.load(DIRECT).set(mount_rot=180, beam_x=0)  # the default layout straight on the rotor
     ids = [x.split('(')[-1].split(':')[0] for x in bad.interference(bad.resolve(resolve=True))]
     assert 'screw_access' in ids, ids
+
+
+CONFIGS = [
+    os.path.join(ROOT, 'configs', f)
+    for f in ('iphone17pro_default.json', 'rebot_rs_flange.json', 'square_rod.json', 'pad_finger.json')
+]
+
+
+def test_rod_axis_passes_through_the_mount_face_centre():
+    """At every tilt the rod axis passes through the origin of F_mount, the centre of the base mounting face."""
+    for cfg in CONFIGS:
+        for tilt in (10, 20, 30, 45):
+            m = Model.load(cfg).set(rod_tilt=tilt)
+            w = in_mount(m.frames(resolve=True)[0])
+            p, z = w['R_rod'].p, G.col(w['R_rod'].R, 2)
+            k = -p[2] / z[2]  # where the axis meets the plane z = 0 of F_mount
+            assert close([p[0] + k * z[0], p[1] + k * z[1]], [0, 0], 1e-9), (cfg, tilt)
+            assert abs(math.degrees(math.acos(z[2])) - tilt) < 1e-9
+
+
+def test_rod_length_moves_the_tcp_and_the_phone():
+    """A longer rod moves T_tcp along the rod; the phone is solved again and keeps looking at it."""
+    for cfg in CONFIGS:
+        a = Model.load(cfg)
+        wa, _, _ = a.frames(resolve=True)
+        b = Model.load(cfg).set(rod_L=a.params()['rod_L'] + 20)
+        wb, _, info = b.frames(resolve=True)
+        d = G.sub(wb['T_tcp'].p, wa['T_tcp'].p)
+        assert close(d, G.mul(G.col(wa['R_rod'].R, 2), 20), 1e-9), (cfg, d)
+        assert G.norm(G.sub(wb['C_main'].p, wa['C_main'].p)) > 10, cfg
+        assert not info['P_phone']['stale']
+
+
+def test_adapter_face_frames():
+    """F_adapter / F_adapter_tool: the robot-side and tool-side face centres of the adapter; F_mount shares the second."""
+    m = Model.load(CFG)
+    w, _, _ = m.frames()
+    h = m.params()['adapter_h']
+    assert close(w['F_adapter'].p, [0, 0, 0], 1e-12) and close(w['F_adapter_tool'].p, [0, 0, h], 1e-12)
+    assert close(w['F_adapter_tool'].quat(), w['F_robot'].quat(), 1e-12)  # not turned by mount_rot
+    assert close(w['F_adapter_tool'].p, w['F_mount'].p, 1e-12)
+    wd, _, _ = Model.load(DIRECT).frames()
+    assert 'F_adapter_tool' not in wd and 'F_g1_adapter_tool' not in wd
+    g1 = Model.load(CFG).set_options(adapter=False, g1_adapter=True).set(adapter_h=16)
+    wg, _, _ = g1.frames()
+    assert 'F_adapter_tool' not in wg
+    assert close(wg['F_g1_adapter'].p, [0, 0, 0], 1e-12) and close(wg['F_g1_adapter_tool'].p, [0, 0, 16], 1e-12)
+    assert close(wg['F_g1_adapter_tool'].p, wg['F_mount'].p, 1e-12)
 
 
 def test_direct_config_is_the_default_plus_listed_changes():

@@ -84,8 +84,9 @@ The default config `iphone17pro_default.json` has this tree:
 
 ```text
 F_robot                 the robot flange, as the robot defines it (root)
-├── F_adapter           the mount adapter (same pose as F_robot)
-└── F_mount             the face that the pusher base sits on
+├── F_adapter           the robot-side face centre of the mount adapter (same pose as F_robot)
+│   └── F_adapter_tool  the tool-side face centre of the mount adapter
+└── F_mount             the centre of the face that the pusher base sits on
     └── F_tool          the tool side of the base plate
         ├── R_rod       the rod axis, +Z to the tip
         │   └── T_tip   the centre of the rod end face
@@ -101,7 +102,10 @@ F_robot                 the robot flange, as the robot defines it (root)
 | Frame | Definition |
 | --- | --- |
 | `F_robot` | Origin on the flange face, +Z out of the flange. For the reBot Arm B601-RS it is the `link6` frame of the Seeed URDF (the joint-6 rotor face). |
-| `F_mount` | `adapter_h` above `F_robot` along Z, turned by `mount_rot` about Z. +X points to the side that the rod leans to. Without an adapter, `adapter_h` is 0. |
+| `F_adapter` | The centre of the robot-side face of the mount adapter. It has the same pose as `F_robot`. |
+| `F_adapter_tool` | The centre of the tool-side face of the mount adapter: `adapter_h` above `F_robot` along Z, with the axes of `F_adapter`. The G1 wrist adapter has the same pair of frames, `F_g1_adapter` and `F_g1_adapter_tool`. Without an adapter, these frames are not in the model. |
+| `F_mount` | The centre of the face that the pusher base is mounted with. It is `adapter_h` above `F_robot` along Z, turned by `mount_rot` about Z. +X points to the side that the rod leans to. It has the same origin as the tool-side face of the adapter. Without an adapter, `adapter_h` is 0 and its origin is the centre of the robot flange face. |
+| `R_rod` | The rod axis, on the tool side of the base plate at `rod_x`, turned by `rod_tilt` about Y. The axis passes through the origin of `F_mount` at each tilt (see below). |
 | `T_tcp` | The apex of the hemisphere tip. +Z is the rod direction. |
 | `P_phone` | The `device` frame of [iMuninn](https://imuninn.projects.weijinqi.com/en/parameter-definition/): the centre of the display area, on the outer face of the front glass. +X points to the right edge, +Y to the top (the camera end), +Z out of the screen. |
 | `C_main` | The main camera in the MuJoCo convention: it looks along −Z, +X is image right, +Y is image up. The phone is in landscape. |
@@ -109,7 +113,15 @@ F_robot                 the robot flange, as the robot defines it (root)
 
 The screw holes of the pusher base are cut in `F_robot`. When you change `mount_rot`, the holes stay on the pattern of the flange or the adapter, and the pusher turns above them.
 
-Use `asfinger frames <config>` or `Model.root_to('T_tcp')` to get the numbers. In the default config, `T_tcp` is at (−100.09, 0, 178.70) mm in `F_robot`.
+### The rod axis passes through the centre of the mounting face
+
+The rod axis always passes through the origin of `F_mount`, the centre of the face that the pusher base is mounted with. For this, `rod_x` is not an input: it is `base_t·tan(rod_tilt)`, and a change of `rod_tilt` turns the rod about that point. Without an adapter, this point is also the centre of the robot flange face. With an adapter, it is the centre of the tool-side face of the adapter, `adapter_h` above the robot flange.
+
+A change of `rod_L` moves the tip along the rod. Then the solver puts the phone again so that the camera looks at the new TCP.
+
+Use `asfinger frames <config>` or `Model.root_to('T_tcp')` to get the numbers. In the default config, `T_tcp` is at (−97.97, 0, 178.70) mm in `F_robot`.
+
+> **The printed pusher is different.** On the pusher printed on 2026-11-08, `rod_x` is 7.89 mm, so its rod axis passes 2.12 mm away from the centre of the mounting face, and its `T_tcp` is at (−100.09, 0, 178.70) mm. The tool file of the arm (`calibration/tool_ip17pro_print.yaml`) and [the as-built frames](robot-calibration.md#the-frames-of-the-pusher-as-built) give that printed pusher.
 
 ### Known limits of the phone frames
 

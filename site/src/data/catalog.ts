@@ -245,7 +245,7 @@ export const GROUPS: Group[] = [
           { label: { en: 'Fingertip', zh: '指尖' }, value: { en: 'Quarter cylinder R15 from the side face round to the flat end face: the finger pad. T_tcp is the middle of the arc (45°).', zh: '从侧面到平端面的 R15 四分之一圆柱，就是指腹。T_tcp 在圆弧中点（45°）。' } },
           { label: { en: 'Print', zh: '打印' }, value: { en: 'One piece with the standard tip. With the TPU tip the fingertip is a second body for a second material.', zh: '配标准末端时一体打印。配 TPU 指尖时指尖是第二个实体，用第二种材料打印。' } },
           { label: { en: 'Holder support', zh: '支架支撑' }, value: { en: 'Beam on the flange axis, 14 wide, tied to the bar root by a web that passes between two flange screws', zh: '横梁在法兰轴线上，宽 14，用一道腹板连到杆根，腹板从两颗法兰螺钉之间穿过' } },
-          { label: 'TCP', value: { en: 'Where the round rod has its TCP, so the phone pose is the same', zh: '和圆杆推杆的 TCP 在同一位置，所以手机位姿不变' } },
+          { label: 'TCP', value: { en: 'Middle of the tip arc; it follows the bar end when the rod length or tilt changes. As on the round rod, the bar axis passes through the centre of the base mounting face.', zh: '指尖圆弧中点；改杆长或倾角时跟着杆端走。和圆杆推杆一样，杆轴经过底座安装面的中心。' } },
           { label: { en: 'Origin', zh: '来源' }, value: { en: 'The tactile finger of 2026-11-24 without its sensor', zh: '2026-11-24 的触觉指尖去掉传感器' } },
         ],
       },
@@ -265,7 +265,7 @@ export const GROUPS: Group[] = [
         info: [
           { label: { en: 'Rod', zh: '杆' }, value: { en: '10 × 10 mm square, flat end; same place, angle (30°) and length as the round rod', zh: '10 × 10 mm 方杆，平头；位置、角度（30°）和长度都和圆杆相同' } },
           { label: 'TCP', value: { en: 'Centre of the flat end face (T_tcp = T_tip)', zh: '平头端面中心（T_tcp = T_tip）' } },
-          { label: { en: 'Source', zh: '来源' }, value: { en: 'Measured on the first printed tool, modelled in Fusion (iPhone17_DataTool); the rod end agrees with that model to 0.02 mm', zh: '按最早打印的那一版测得，Fusion 模型 iPhone17_DataTool；杆端和该模型相差 0.02 mm' } },
+          { label: { en: 'Source', zh: '来源' }, value: { en: 'Measured on the first printed tool, modelled in Fusion (iPhone17_DataTool). That model has the rod root 2.1 mm further out; here the rod axis passes through the centre of the base mounting face, as on the round rod.', zh: '按最早打印的那一版测得，Fusion 模型 iPhone17_DataTool。那个模型里杆根再往外 2.1 mm；这里和圆杆一样，杆轴经过底座安装面的中心。' } },
           { label: { en: 'Holder', zh: '手机支架' }, value: { en: 'As on the Round pusher, with the same support (beam, web and back reinforcement)', zh: '和圆杆推杆相同，支撑也一样（横梁、腹板和背部加强）' } },
         ],
       },

@@ -54,6 +54,7 @@ function live(result: SolveResult | null, t: ReturnType<typeof makeT>) {
   const rows: InfoRow[] = printed.map((m) => ({ label: t('volume', { name: m.name }), value: `${fmt(m.volume / 1000)} cm³` }));
   rows.push({ label: t('mass'), value: `${fmt((vol / 1000) * PLA)} g` });
   const Fm = R.frames.F_mount?.world;
+  if (Fm) rows.push({ label: t('mountInFlange'), value: `${vec(Fm.pos)} mm` });
   if (R.frames.T_tcp && Fm) rows.push({ label: t('tcpInMount'), value: `${vec(inFrame(R.frames.T_tcp.world.pos, Fm))} mm` });
   if (R.frames.T_tcp) rows.push({ label: t('tcpInFlange'), value: `${vec(R.frames.T_tcp.world.pos)} mm` });
   if (R.frames.C_main) rows.push({ label: t('camInFlange'), value: `${vec(R.frames.C_main.world.pos)} mm` });

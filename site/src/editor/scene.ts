@@ -420,9 +420,14 @@ export class SceneView {
       for (const m of meshes) if (m.role === 'hardware') this.root.add(this.partMesh(m));
       const body = byName('tool_body'); if (body) this.root.add(this.partMesh(body, { opacity: 0.3 }));
       this.root.add(this.overlapMeshes(c));
-      // the two frames can share an origin (no adapter), so the second label sits further out
-      addFrames(['F_robot'], 34);
-      const Mm = F('F_mount'); if (Mm) this.root.add(this.frame('F_mount', Mm, 26, true, 0.6));
+      // The adapter's two faces: robot side = F_robot (F_adapter), tool side = F_adapter_tool; F_mount (the pusher base
+      // face) has the same centre as the tool side, turned by the mounting angle. Frames that share an origin get
+      // their labels at different distances so that they do not overlap.
+      const side = ['F_adapter', 'F_g1_adapter'].find((n) => R.frames[n]);
+      this.root.add(this.frame(side ? `F_robot = ${side}` : 'F_robot', F('F_robot') ?? new THREE.Matrix4(), 34));
+      const top = ['F_adapter_tool', 'F_g1_adapter_tool'].find((n) => R.frames[n]);
+      const Mtop = top ? F(top) : null; if (top && Mtop) this.root.add(this.frame(top, Mtop, 30, true, 0.35));
+      const Mm = F('F_mount'); if (Mm) this.root.add(this.frame('F_mount', Mm, 26, true, 0.75));
       const h = R.params.adapter_h ?? 0;
       focus = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(0, 0, h / 2 + 8), new THREE.Vector3(120, 120, 60));
       this.grid.visible = false;
@@ -489,6 +494,8 @@ export class SceneView {
         for (const m of meshes) tool.add(obj[m.name] = this.partMesh(m, m.role === 'reference' ? { color: '#3c4048' } : {}));
         tool.add(this.overlapMeshes(c));
         addFrames(['T_tcp', 'C_cv'], 35, tool);
+        // the base mounting face: the rod axis passes through its centre (same centre as F_robot without an adapter)
+        const Mm = F('F_mount'); if (Mm) tool.add(this.frame('F_mount', Mm, 30, true, 0.7));
         tool.add(this.frustum(R, 'C_main', R.params.distance ?? 160));
         this.root.add(tool);
         this.root.add(this.frame('F_robot', flange, 45, false));

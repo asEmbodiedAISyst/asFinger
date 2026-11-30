@@ -84,8 +84,9 @@
 
 ```text
 F_robot                 机械臂法兰，按机械臂自己的定义（根）
-├── F_adapter           安装转接件（位姿和 F_robot 相同）
-└── F_mount             推杆底座的安装面
+├── F_adapter           安装转接件机械臂一侧端面的中心（位姿和 F_robot 相同）
+│   └── F_adapter_tool  安装转接件工具一侧端面的中心
+└── F_mount             推杆底座安装面的中心
     └── F_tool          底座板朝工具一侧的面
         ├── R_rod       杆的轴线，+Z 指向末端
         │   └── T_tip   杆端面的中心
@@ -101,7 +102,10 @@ F_robot                 机械臂法兰，按机械臂自己的定义（根）
 | 坐标系 | 定义 |
 | --- | --- |
 | `F_robot` | 原点在法兰面上，+Z 指向法兰外。对 reBot Arm B601-RS 来说，它就是 Seeed URDF 里的 `link6`（第 6 关节的转子端面）。 |
-| `F_mount` | 在 `F_robot` 上方 `adapter_h` 处（沿 Z），再绕 Z 转 `mount_rot`。+X 指向杆倾斜的那一侧。不用转接件时 `adapter_h` 为 0。 |
+| `F_adapter` | 安装转接件机械臂一侧端面的中心，位姿和 `F_robot` 相同。 |
+| `F_adapter_tool` | 安装转接件工具一侧端面的中心：在 `F_robot` 上方 `adapter_h` 处（沿 Z），坐标轴和 `F_adapter` 相同。G1 腕部转接件也有这样一对坐标系：`F_g1_adapter` 和 `F_g1_adapter_tool`。不用转接件时，模型里没有这两个坐标系。 |
+| `F_mount` | 推杆底座安装面的中心。在 `F_robot` 上方 `adapter_h` 处（沿 Z），再绕 Z 转 `mount_rot`。+X 指向杆倾斜的那一侧。它和转接件工具一侧端面同一个原点。不用转接件时 `adapter_h` 为 0，原点就是机械臂法兰端面的中心。 |
+| `R_rod` | 杆的轴线，在底座板朝工具一侧的面上、`rod_x` 处，再绕 Y 转 `rod_tilt`。不管倾角多少，轴线都经过 `F_mount` 的原点（见下文）。 |
 | `T_tcp` | 半球形末端的顶点。+Z 是杆的方向。 |
 | `P_phone` | 即 [iMuninn](https://imuninn.projects.weijinqi.com/parameter-definition/) 的 `device` 坐标系：显示区的中心，在前玻璃外表面上。+X 指向右边缘，+Y 指向顶部（有相机的那一端），+Z 指向屏幕外。 |
 | `C_main` | 主摄，MuJoCo 约定：看向 −Z，+X 是画面右方，+Y 是画面上方。手机是横屏。 |
@@ -109,7 +113,15 @@ F_robot                 机械臂法兰，按机械臂自己的定义（根）
 
 推杆底座上的螺钉孔是在 `F_robot` 里切的。改 `mount_rot` 时，孔始终对着法兰或转接件的孔位，转的是孔上面的推杆。
 
-具体数值用 `asfinger frames <配置>` 或 `Model.root_to('T_tcp')` 得到。默认配置里，`T_tcp` 在 `F_robot` 里的位置是 (−100.09, 0, 178.70) mm。
+### 杆轴经过安装面的中心
+
+杆轴始终经过 `F_mount` 的原点，也就是推杆底座安装面的中心。所以 `rod_x` 不是输入，而是 `base_t·tan(rod_tilt)`；改 `rod_tilt` 时，杆绕这个点转。不用转接件时，这个点也是机械臂法兰端面的中心；用转接件时，它是转接件工具一侧端面的中心，比机械臂法兰高 `adapter_h`。
+
+改 `rod_L` 时，末端沿杆移动，求解器随后重新摆放手机，让相机看向新的 TCP。
+
+具体数值用 `asfinger frames <配置>` 或 `Model.root_to('T_tcp')` 得到。默认配置里，`T_tcp` 在 `F_robot` 里的位置是 (−97.97, 0, 178.70) mm。
+
+> **打印出来的推杆不一样。** 2026-11-08 打印的推杆 `rod_x` 是 7.89 mm，杆轴离安装面中心 2.12 mm，`T_tcp` 在 (−100.09, 0, 178.70) mm。机械臂用的工具文件（`calibration/tool_ip17pro_print.yaml`）和[实物坐标系表](robot-calibration.md#推杆实物的坐标系)描述的是这个打印件。
 
 ### 手机坐标系的已知局限
 

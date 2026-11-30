@@ -1,7 +1,7 @@
 {
   "name": "pad_finger",
   "version": 0,
-  "description": "Pad pusher: a 22 x 22 square bar whose tip is a quarter cylinder (R15), the finger pad of the tactile finger, printed in one piece by default. tip_split = 1 makes the fingertip a separate body for TPU (tip_tpu); the option tactile adds the 48 x 48 e-skin recess, the FPC groove and the readout PCB pocket with its cover. rod_L and rod_x are solved so that T_tcp (middle of the tip arc) is where the round rod has its TCP. The holder beam stands on the flange axis and is tied to the bar root by a web (beam_web) that passes between two flange screws. Everything else as iphone17pro_default. Units: mm, deg.",
+  "description": "Pad pusher: a 22 x 22 square bar whose tip is a quarter cylinder (R15), the finger pad of the tactile finger, printed in one piece by default. tip_split = 1 makes the fingertip a separate body for TPU (tip_tpu); the option tactile adds the 48 x 48 e-skin recess, the FPC groove and the readout PCB pocket with its cover. As on the round rod, the bar axis passes through the centre of the base mounting face (F_mount) at every tilt; T_tcp (middle of the tip arc) follows the bar end. The holder beam stands on the flange axis and is tied to the bar root by a web (beam_web) that passes between two flange screws. Everything else as iphone17pro_default. Units: mm, deg.",
   "root": "F_robot",
   "options": {
     "adapter": {
@@ -89,9 +89,9 @@
     "cup_screw_seat_r": 21.9,
     "cup_screw_z": 3,
     "cup_screw_rot": 60,
-    "rod_x": "tcp_x - sind(rod_tilt)*tcp_s - cosd(rod_tilt)*tcp_v",
+    "rod_x": "base_t*tand(rod_tilt)",
     "rod_tilt": 30,
-    "rod_L": "tcp_s + tip_R - tip_R*sind(tcp_ang)",
+    "rod_L": 192.6,
     "rod_embed": "bar_t/2*tand(rod_tilt) + 1",
     "tip_R": 15,
     "beam_w": 14,
@@ -137,10 +137,8 @@
     "bar_w": 22,
     "bar_t": 22,
     "tcp_ang": 45,
-    "tcp_x": 100.09,
-    "tcp_z": 159.6951,
     "tcp_v": "bar_t/2 - tip_R + tip_R*cosd(tcp_ang)",
-    "tcp_s": "(tcp_z + sind(rod_tilt)*tcp_v)/cosd(rod_tilt)",
+    "tcp_s": "rod_L - tip_R + tip_R*sind(tcp_ang)",
     "under_u0": "bar_t/2*tand(rod_tilt)",
     "arc_u": "rod_L - tip_R",
     "neck_w": 16,
@@ -242,12 +240,32 @@
     "F_adapter": {
       "parent": "F_robot",
       "module": "adapter",
-      "desc": "Flange adapter frame = F_robot: the gripper connector sits on the rotor as in the official assembly (rotor screws at +-30 deg from +-X, radial screws at 60/180/300 deg)."
+      "desc": "Robot-side face centre of the flange adapter = F_robot: the gripper connector sits on the rotor as in the official assembly (rotor screws at +-30 deg from +-X, radial screws at 60/180/300 deg)."
+    },
+    "F_adapter_tool": {
+      "parent": "F_adapter",
+      "pos": [
+        0,
+        0,
+        "adapter_h"
+      ],
+      "module": "adapter",
+      "desc": "Tool-side face centre of the flange adapter: the face the pusher base sits on, adapter_h above F_robot. Axes as F_adapter (not turned by mount_rot); F_mount has the same origin."
     },
     "F_g1_adapter": {
       "parent": "F_robot",
       "module": "g1_adapter",
-      "desc": "G1 wrist adapter frame = F_robot = the G1 wrist end interface (URDF: wrist_yaw_link + 41.5 mm along X): +Z out of the wrist, +X along the wrist yaw axis. The plug is in -Z, the flange face at z = 16."
+      "desc": "Robot-side face centre of the G1 wrist adapter = F_robot = the G1 wrist end interface (URDF: wrist_yaw_link + 41.5 mm along X): +Z out of the wrist, +X along the wrist yaw axis. The plug is in -Z."
+    },
+    "F_g1_adapter_tool": {
+      "parent": "F_g1_adapter",
+      "pos": [
+        0,
+        0,
+        "adapter_h"
+      ],
+      "module": "g1_adapter",
+      "desc": "Tool-side face centre of the G1 wrist adapter: the flange face that the pusher base sits on, adapter_h (16) above F_robot. Axes as F_g1_adapter (not turned by mount_rot); F_mount has the same origin."
     },
     "F_mount": {
       "parent": "F_robot",
@@ -265,7 +283,7 @@
         "deg": "mount_rot"
       },
       "module": "base",
-      "desc": "Face the pusher base sits on (the adapter's tool face, or the robot flange without an adapter). +Z from robot to tool, +X toward the rod tilt; turned by mount_rot about the flange axis."
+      "desc": "Mounting face centre of the pusher base: the face the base sits on (the adapter tool-side face, or the robot flange without an adapter). The rod axis passes through this origin at every tilt. +Z from robot to tool, +X toward the rod tilt; turned by mount_rot about the flange axis."
     },
     "F_tool": {
       "parent": "F_mount",
@@ -399,9 +417,9 @@
       },
       "result": {
         "pos": [
-          -43.139741,
+          -37.631453,
           -41.395,
-          58.853162
+          58.846459
         ],
         "quat": [
           0.46283196,
@@ -409,7 +427,7 @@
           -0.88644604,
           -0.0
         ],
-        "solve_hash": "77a570af757a"
+        "solve_hash": "7eacb675b435"
       }
     },
     "B_back": {
@@ -3162,10 +3180,8 @@
     "bar_t": "Bar thickness in the tilt plane. The underside (+X of R_rod, turned away from the phone) carries the sensor, the FPC and the PCB.",
     "tip_R": "Radius of the quarter-cylinder tip (axis across the bar, at the lower corner). 15 gives an arc of 23.56 mm = pad length; bar_t - tip_R is left as a flat end face.",
     "tcp_ang": "Where T_tcp sits on the tip arc, measured from the tangent point on the underside (0) to the end face (90). 45 = middle of the arc = centre of the active area in placement 1.",
-    "tcp_x": "T_tcp target in F_tool, x. With tcp_z it is the TCP of the round rod (rod_x 7.89, rod_L 176.9, tip_R 7.5), so camera, calibration and sim frames carry over. Replace rod_L / rod_x by numbers to drop this.",
-    "tcp_z": "T_tcp target in F_tool, z (see tcp_x).",
-    "rod_L": "Bar length along its axis from the tool face to the end face. Solved from tcp_x / tcp_z.",
-    "rod_x": "Bar axis at the tool face. Solved from tcp_x / tcp_z.",
+    "rod_L": "Bar length along its axis from the tool face to the end face. T_tcp follows the bar end.",
+    "rod_x": "Rod root offset on the tool face (F_tool x). Follows the tilt: the rod axis always passes through the origin of F_mount, the centre of the face the pusher base is mounted with. Not an input.",
     "neck_w": "Bar width near the base. 16 keeps the four M3 counterbores and a straight driver clear.",
     "neck_L": "Length of the narrow part along the bar axis (then a 45 deg chamfer up to bar_w).",
     "beam_y_in": "Inner end of the holder beam (F_tool y). -15.5 = just clear of the two flange screws on that side (heads and key reach to y = -14.7); the beam is tied to the rod root by beam_web.",
@@ -3189,7 +3205,8 @@
     "beam_w": "Thickness of the holder beam. 14 (was 10); it can be this wide because the beam starts behind the flange screws (beam_y_in).",
     "beam_web_t": "Thickness of the web between the holder beam and the rod root. It passes between the two flange screws at x = +-6.75 (heads and key need x beyond 3.75, so 6 is the most that fits).",
     "beam_web_h": "Height of that web above the tool face.",
-    "beam_web_to": "F_tool y where the web ends: 0.5 mm inside the side face of the bar neck."
+    "beam_web_to": "F_tool y where the web ends: 0.5 mm inside the side face of the bar neck.",
+    "tcp_s": "T_tcp along the bar from the tool face: rod_L less the part of the arc beyond tcp_ang."
   },
   "shapes": {
     "connector_b": {

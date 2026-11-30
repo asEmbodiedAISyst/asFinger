@@ -1,5 +1,6 @@
-"""Checks of the Pad pusher (pad_finger.json): same TCP as the round rod, the TPU tip and the sensor switch. Run: uv run pytest"""
+"""Checks of the Pad pusher (pad_finger.json): the TCP on the bar end, the TPU tip and the sensor switch. Run: uv run pytest"""
 
+import math
 import os
 import tempfile
 
@@ -7,7 +8,6 @@ from asfinger import Model
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'hardware')
 PAD = os.path.join(ROOT, 'configs', 'pad_finger.json')
-ROUND = os.path.join(ROOT, 'configs', 'iphone17pro_default.json')
 SENSOR_PARTS = {'pcb_cover', 'pcb', 'usb_plug'}
 
 
@@ -19,10 +19,16 @@ def parts(m):
     return {p['name'] for p in m.resolve(resolve=True)['parts']}
 
 
-def test_tcp_and_phone_where_the_round_rod_has_them():
-    pad, rnd = Model.load(PAD).resolve(), Model.load(ROUND).resolve()
-    for f in ('T_tcp', 'P_phone', 'C_main', 'S_mount'):
-        assert close(pad['world'][f].p, rnd['world'][f].p, 0.01), f
+def test_tcp_on_the_tip_arc_at_the_bar_end():
+    """T_tcp is the point of the tip arc at tcp_ang, measured from the bar end: it follows rod_L and rod_tilt."""
+    for kw in ({}, {'rod_L': 210}, {'rod_tilt': 20}, {'tcp_ang': 30}):
+        m = Model.load(PAD).set(**kw)
+        P = m.params()
+        w, _, _ = m.frames(resolve=True)
+        local = w['R_rod'].inv() * w['T_tcp']
+        R_, a = P['tip_R'], math.radians(P['tcp_ang'])
+        expect = [P['bar_t'] / 2 - R_ + R_ * math.cos(a), 0, P['rod_L'] - R_ + R_ * math.sin(a)]
+        assert close(local.p, expect, 1e-9), (kw, local.p)
 
 
 def test_one_piece_without_sensor_by_default():
