@@ -112,7 +112,8 @@ uv sync --group robot --python 3.12 && uv run --group robot pytest tests/robot
 
 1. 修改 `site/src/i18n/index.ts` 里对应的条目，中英文都改。
 2. 目录条目和参数标签在 `site/src/data/catalog.ts` 或 `pusherParams.ts` 里改。
-3. 运行 `cd site && npm run build`。
+3. 使用指南的文字在 `site/src/data/guide.ts` 里改。
+4. 运行 `cd site && npm run build`。
 
 ### 发布一个版本
 

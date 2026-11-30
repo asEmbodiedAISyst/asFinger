@@ -1,11 +1,16 @@
 ---
 import '../styles/global.css';
-import { LANGS, DEFAULT_LANG, langPath, type Lang } from '../i18n';
+import { LANGS, DEFAULT_LANG, PRODUCT, langPath, type Lang } from '../i18n';
+import { SOCIAL_CARD, socialCard } from '../social';
 import { THEME_STORE } from '../theme';
 interface Props { title: string; description?: string; bodyClass?: string; lang?: Lang; path?: string }
 const { title, description = '', bodyClass, lang = DEFAULT_LANG, path = '' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const abs = (p: string) => new URL(p, Astro.site ?? 'https://asembodiedaisyst.github.io').href;
+// Social card: what a link preview shows (Open Graph for most apps, the twitter: tags for X). The image is made by
+// scripts/social-card.mjs; one per language.
+const card = socialCard(lang);
+const url = abs(langPath(lang, path));
 ---
 <!doctype html>
 <html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
@@ -23,6 +28,23 @@ const abs = (p: string) => new URL(p, Astro.site ?? 'https://asembodiedaisyst.gi
     <link rel="canonical" href={abs(langPath(lang, path))} />
     {LANGS.map((l) => <link rel="alternate" hreflang={l === 'zh' ? 'zh-CN' : l} href={abs(langPath(l, path))} />)}
     <link rel="alternate" hreflang="x-default" href={abs(langPath(DEFAULT_LANG, path))} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={PRODUCT[lang]} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:locale" content={card.locale} />
+    {LANGS.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={socialCard(l).locale} />)}
+    <meta property="og:image" content={abs(`${base}/${card.image}`)} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(SOCIAL_CARD.width)} />
+    <meta property="og:image:height" content={String(SOCIAL_CARD.height)} />
+    <meta property="og:image:alt" content={card.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={abs(`${base}/${card.image}`)} />
+    <meta name="twitter:image:alt" content={card.alt} />
   </head>
   <body class={bodyClass}>
     <slot />

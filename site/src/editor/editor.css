@@ -207,3 +207,79 @@ details.section summary { cursor: pointer; font-size: var(--fs-xs); text-transfo
 .vp-alerts { position: absolute; z-index: 1; left: var(--float-gap); bottom: calc(var(--float-gap) + 34px); max-width: min(560px, calc(100% - var(--free-r, 0px) - 2 * var(--float-gap)));
   display: flex; flex-direction: column; gap: var(--space-2); pointer-events: none; }
 .vp-alerts .alert { margin: 0; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid currentColor; box-shadow: var(--shadow); }
+
+/* ---------- guide: the button at the bottom left, the large panel and the interactive card (Guide.tsx) */
+.vp-bottom .guide-btn { font-weight: 600; color: var(--ink); }
+.vp-bottom .guide-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+.guide-panel { width: min(900px, calc(100vw - 48px)); height: min(680px, calc(100vh - 48px)); padding: 0; border: 1px solid var(--line);
+  border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); overflow: hidden; }
+.guide-panel[open] { display: flex; flex-direction: column; animation: float-in .16s ease-out; }
+.guide-panel::backdrop { background: color-mix(in srgb, var(--ink) 28%, transparent); }
+.guide-head { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--line); color: var(--accent); }
+.guide-head h2 { flex: 1; margin: 0; font-size: var(--fs-xl); color: var(--ink); }
+.guide-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px 1fr; }
+.guide-nav { overflow-y: auto; padding: var(--space-4) var(--space-3); border-right: 1px solid var(--line); background: var(--paper); }
+.guide-nav h3 { margin: var(--space-3) var(--space-2) var(--space-2); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+.guide-nav h3:first-child { margin-top: 0; }
+.guide-nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.guide-step { width: 100%; display: flex; align-items: center; gap: var(--space-2); padding: 7px var(--space-2); border: 1px solid transparent;
+  border-radius: var(--radius-sm); background: transparent; color: var(--ink-2); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
+.guide-step:hover { background: var(--surface-2); color: var(--ink); }
+.guide-step.on { background: var(--surface); border-color: var(--line); color: var(--ink); font-weight: 600; box-shadow: var(--shadow); }
+.guide-n { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--surface); font-size: var(--fs-xs); font-weight: 700; color: var(--ink-2); }
+.guide-step.on .guide-n { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.guide-page { overflow-y: auto; padding: var(--space-5) var(--space-6) var(--space-5) var(--space-5); font-size: var(--fs-lg); line-height: 1.6; }
+.guide-page h3 { margin: 2px 0 var(--space-3); font-size: 22px; }
+.guide-page p, .guide-page ul { margin: 0 0 var(--space-3); color: var(--ink-2); }
+.guide-page ul { padding-left: 20px; }
+.guide-page li { margin-bottom: 4px; }
+.guide-page code { font: .9em var(--font-mono); background: var(--surface-2); padding: 1px 4px; border-radius: 4px; color: var(--ink); }
+.layout-sketch { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 0 var(--space-4); }
+.mm-frame { fill: var(--viewport-bg); stroke: var(--line); }
+.mm-area, .mm-pill { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.mm-area.on { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.mm-dot { fill: var(--surface-2); }
+.mm-area.on ~ .mm-dot { fill: var(--surface-2); }
+.mm-view { fill: none; stroke: none; }
+.mm-view.on { fill: color-mix(in srgb, var(--accent) 8%, transparent); stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
+.mm-tool rect { fill: var(--part-printed); }
+.mm-tool path { stroke: var(--part-printed); stroke-width: 3; stroke-linecap: round; fill: none; }
+.mm-labels text { font: 700 12px var(--font-sans); fill: var(--accent); text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.guide-share { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.guide-share a.btn { color: var(--ink); text-decoration: none; }
+.guide-foot { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--line); }
+.guide-foot .btn.primary { height: 32px; padding: 0 14px; font-weight: 600; }
+.guide-start-hint { max-width: 300px; text-align: right; line-height: 1.35; }
+
+/* interactive guide: a small card at the bottom of the View, and outlines round what the step is about */
+.tour { position: absolute; z-index: 4; bottom: calc(var(--float-gap) + 40px); width: 400px;
+  left: calc(var(--free-l, 0px) + (100% - var(--free-l, 0px) - var(--free-r, 0px)) / 2); transform: translateX(-50%);
+  padding: 0 var(--space-3) var(--space-2); overflow: hidden; animation: float-in .16s ease-out; }
+.tour-progress { display: flex; gap: 3px; margin: 0 calc(-1 * var(--space-3)) var(--space-2); }
+.tour-progress i { flex: 1; height: 3px; background: var(--surface-2); }
+.tour-progress i.past { background: var(--accent); }
+.tour-progress i.now { background: color-mix(in srgb, var(--accent) 45%, var(--surface-2)); }
+.tour-head { display: flex; align-items: center; gap: var(--space-2); }
+.tour-head .icon-btn { width: 26px; height: 26px; }
+.tour-n { flex: none; display: inline-flex; align-items: baseline; justify-content: center; min-width: 38px; padding: 2px 6px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: var(--fs-md); }
+.tour-n small { font-size: 10px; opacity: .8; font-weight: 600; }
+.tour-name { flex: 1; min-width: 0; font-size: var(--fs-lg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tour-task { display: flex; align-items: center; gap: 5px; margin: var(--space-1) 0 var(--space-2); font-size: var(--fs-sm); color: var(--ink-2); min-height: 18px; }
+.tour.done .tour-task { color: var(--ok); font-weight: 600; }
+.tour-groups { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: var(--space-2); }
+.tour-groups span { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; border: 1px dashed var(--line); border-radius: 999px; font-size: var(--fs-xs); color: var(--ink-3); }
+.tour-groups span.ok { border-style: solid; border-color: var(--ok); color: var(--ok); }
+.tour .guide-share { margin: 0 0 var(--space-2); }
+.tour-foot { display: flex; align-items: center; gap: var(--space-2); }
+.guide-rings { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+.guide-ring { position: fixed; border: 2px solid var(--accent); border-radius: calc(var(--radius) + 4px);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); animation: ring-pulse 1.6s ease-in-out infinite; transition: all .2s ease-out; }
+.guide-ring-label { position: absolute; left: 8px; top: -11px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+  font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
+.guide-ring.center .guide-ring-label { left: 50%; transform: translateX(-50%); }   /* the View's label: clear of Config's at the top left */
+@keyframes ring-pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 6%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .guide-ring, .tour, .guide-panel[open] { animation: none; transition: none; } }

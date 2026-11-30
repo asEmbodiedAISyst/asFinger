@@ -7,6 +7,7 @@ import { SceneView, ARM_MODELS, type SceneContent } from './scene';
 import { Ico } from './icons';
 import { useI18n, type UIKey } from '../i18n';
 import { onThemeChange } from '../theme';
+import type { GuideEvent } from '../data/guide';
 
 const VIEW_NOTE: Record<SceneContent['view'], UIKey> = {
   carrier: 'noteCarrier', adapter: 'noteAdapter', pusher: 'notePusher', tip: 'noteTip', camera: 'noteCamera', overall: 'noteOverall',
@@ -69,6 +70,9 @@ interface Props {
   onResetView: () => void;
   edited: number;                // parameters changed from the defaults; said in the view because Inspect may be closed
   onResetParams: () => void;
+  onGuide: () => void;           // the "Guide" button at the bottom left
+  guideOn: boolean;
+  onInteract: (k: GuideEvent) => void;   // the user turned or zoomed the view (for the interactive guide)
 }
 
 export function CenterPanel(p: Props) {
@@ -82,7 +86,18 @@ export function CenterPanel(p: Props) {
   // what a part shown alone is drawn with; the assembly needs no caption
   const note = [solo ? (custom ? t('noteCustom') : arm ? t('noteArm', { src: arm.short, pose: arm.pose }) : t(VIEW_NOTE[c.view])) : '', turned].filter(Boolean).join(' · ');
   return (
-    <main className="stage">
+    <main className="stage"
+      onPointerDown={(e) => {
+        if (!(e.target instanceof HTMLCanvasElement)) return;
+        const x0 = e.clientX, y0 = e.clientY, el = e.currentTarget;
+        const move = (ev: PointerEvent) => {
+          if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 12) return;
+          p.onInteract('orbit'); el.removeEventListener('pointermove', move);
+        };
+        el.addEventListener('pointermove', move);
+        el.addEventListener('pointerup', () => el.removeEventListener('pointermove', move), { once: true });
+      }}
+      onWheel={(e) => { if (e.target instanceof HTMLCanvasElement) p.onInteract('zoom'); }}>
       <Viewport content={c} resetKey={p.resetKey} insets={p.insets} />
       {p.alerts.length > 0 && (
         <div className="vp-alerts" role="status">
@@ -90,6 +105,9 @@ export function CenterPanel(p: Props) {
         </div>
       )}
       <div className="vp-bottom">
+        <button className={'btn sm guide-btn' + (p.guideOn ? ' on' : '')} onClick={p.onGuide} aria-haspopup="dialog" title={t('guideTitle')}>
+          <Ico name="guide" size={15} />{t('guide')}
+        </button>
         <span className={'status ' + p.status.kind}>{p.status.text}</span>
         {p.edited > 0 && (
           <button className="btn sm edited" onClick={p.onResetParams} title={t('resetAllHint')}>

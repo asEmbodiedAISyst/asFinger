@@ -39,6 +39,7 @@ export default defineConfig({
         { label: 'Glossary', translations: { 'zh-CN': '术语表' }, slug: 'docs/glossary' },
       ],
       customCss: ['./src/styles/docs.css'],
+      routeMiddleware: './src/routeData.ts',   // the social card image (src/social.ts)
     }),
     react(),
   ],

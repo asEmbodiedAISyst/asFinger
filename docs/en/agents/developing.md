@@ -112,7 +112,8 @@ uv sync --group robot --python 3.12 && uv run --group robot pytest tests/robot
 
 1. Change the entry in `site/src/i18n/index.ts`, in English and in Chinese.
 2. For catalog items and parameter labels, change `site/src/data/catalog.ts` or `pusherParams.ts`.
-3. Run `cd site && npm run build`.
+3. For the guide, change `site/src/data/guide.ts`.
+4. Run `cd site && npm run build`.
 
 ### Release a version
 

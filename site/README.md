@@ -54,6 +54,18 @@ sidebar sections are in `astro.config.mjs`. The colours of the documentation pag
 - `src/data/pusherParams.ts` gives each pusher parameter a label, unit, range, section and owner.
 - The user's selection and edits are kept in the browser's localStorage only.
 
+## Guide and social cards
+
+- The guide (button "Guide" at the bottom left of the editor) is `src/editor/Guide.tsx`; its seven steps, their
+  text and what finishes each step in the interactive guide are in `src/data/guide.ts`. `Editor.tsx` sends the
+  guide what the user does (`emit`: a group opened, a card picked, the view turned, a parameter changed, a file
+  exported).
+- The social card is the picture a link preview shows. `src/social.ts` names the image of each language;
+  `layouts/Base.astro` (landing page, editor) and `src/routeData.ts` (Starlight route middleware, documentation)
+  put the Open Graph and `twitter:` tags into the head. The images `public/social/card-<lang>.png` (1200 × 630) are
+  committed; `node scripts/social-card.mjs [preview URL]` makes them again from a running `npm run preview` (it
+  needs Playwright, which is not a dependency of the site).
+
 ## Layout names
 
 The 3D view fills the window and everything else floats over it. Three names are used in discussion:
