@@ -94,7 +94,7 @@ top of the phone, z out of the screen) and `cam_main_optical` (`C_cv`: OpenCV, x
 the view). The config keeps its own frame names; `FRAME_LABEL` in `scene.ts` maps them.
 
 Parameters marked `advanced` in `src/data/pusherParams.ts` are hidden until "Advanced" is ticked; for the rod only
-its length and tilt are shown at first.
+its length and tilt are shown at first, and of the camera aim only the phone mount angle.
 
 ## Languages
 

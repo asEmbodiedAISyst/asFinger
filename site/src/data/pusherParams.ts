@@ -37,8 +37,8 @@ export const PARAMS: Record<string, ParamMeta> = {
   rod_x: { label: { en: 'Rod root offset', zh: '杆根偏移' }, unit: 'mm', min: -15, max: 20, step: 0.1, section: 'rod', advanced: true, hint: { en: 'Distance along X from the base centre to the rod root centre', zh: '杆根中心到底座中心沿 X 的距离' } },
 
   phone_flange_angle: { label: { en: 'Phone mount angle', zh: '手机安装面角度' }, unit: '°', min: 20, max: 90, step: 0.1, section: 'aim', slider: true, hint: { en: 'Angle between the optical axis and the flange axis', zh: '光轴与法兰轴线的夹角' } },
-  v_n: { label: { en: 'TCP vertical position in the image', zh: 'TCP 在画面中的纵向位置' }, min: -0.9, max: 0.9, step: 0.001, section: 'aim', slider: true, hint: { en: '−1 bottom edge, 0 centre, +1 top edge; golden ratio = −0.236', zh: '-1 底边，0 中心，+1 顶边；黄金分割 = -0.236' } },
-  distance: { label: { en: 'Lens to TCP distance', zh: '镜头到 TCP 距离' }, unit: 'mm', min: 60, max: 320, step: 0.5, section: 'aim', slider: true, hint: { en: 'Keep it above the minimum focus distance', zh: '不要小于最近对焦距离' } },
+  v_n: { label: { en: 'TCP vertical position in the image', zh: 'TCP 在画面中的纵向位置' }, min: -0.9, max: 0.9, step: 0.001, section: 'aim', slider: true, advanced: true, hint: { en: '−1 bottom edge, 0 centre, +1 top edge; golden ratio = −0.236', zh: '-1 底边，0 中心，+1 顶边；黄金分割 = -0.236' } },
+  distance: { label: { en: 'Lens to TCP distance', zh: '镜头到 TCP 距离' }, unit: 'mm', min: 60, max: 320, step: 0.5, section: 'aim', slider: true, advanced: true, hint: { en: 'Keep it above the minimum focus distance', zh: '不要小于最近对焦距离' } },
 
   beam_w: { label: { en: 'Beam width', zh: '横梁宽度' }, unit: 'mm', min: 6, max: 20, step: 0.5, section: 'link' },
   spine_w: { label: { en: 'Spine width', zh: '支撑条宽度' }, unit: 'mm', min: 15, max: 60, step: 0.5, section: 'link' },
