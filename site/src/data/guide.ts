@@ -75,8 +75,8 @@ export const GUIDE: GuideStep[] = [
     name: { en: 'Tune the pusher in Inspect', zh: '在 Inspect 调节推杆参数' },
     task: { en: 'Open "Parameters & info" and change a value.', zh: '打开「参数与信息」，改一个参数。' },
     body: [
-      { en: 'Open "Parameters & info" on the right. The basic pusher parameters come first: the mounting angle, the rod length and tilt, and how the camera looks at the TCP (phone mount angle, TCP position in the image, lens to TCP distance).',
-        zh: '点右侧的「参数与信息」。基本参数排在前面：安装转角、杆长和杆倾角，以及相机怎样看向 TCP（手机安装面角度、TCP 在画面中的位置、镜头到 TCP 距离）。' },
+      { en: 'Open "Parameters & info" on the right. The basic pusher parameters come first: the mounting angle, the rod length and tilt, and the phone mount angle. The TCP position in the image and the lens to TCP distance keep their defaults; they are under "Advanced".',
+        zh: '点右侧的「参数与信息」。基本参数排在前面：安装转角、杆长和杆倾角，以及手机安装面角度。TCP 在画面中的位置和镜头到 TCP 距离一般用默认值，放在「高级」里。' },
       { en: 'Drag a slider or type a value; the model updates at once. Tick "Advanced" for the other values. Values that another group decides are read-only. "Reset" returns to the defaults.',
         zh: '拖动滑块或直接输入数值，模型会立即更新。勾选「高级」显示其它参数；由其它组决定的参数只读。「恢复默认」回到默认值。' },
     ],

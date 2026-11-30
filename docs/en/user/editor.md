@@ -66,7 +66,7 @@ Parameters that another group decides are read-only. They appear in the section 
 
 ## Inspect: parameters and checks
 
-The parameter list starts with the values that most people change, for example the rod length, the rod tilt, the mounting angle and the three values that aim the camera. Tick "Advanced" to see the others. "Reset" restores the values of the config.
+The parameter list starts with the values that most people change, for example the rod length, the rod tilt, the mounting angle and the phone mount angle. The TCP position in the image and the lens to TCP distance keep their defaults and are advanced values. Tick "Advanced" to see the others. "Reset" restores the values of the config.
 
 The editor solves the model again after each change, so the phone pose is always up to date. It then runs the checks and the interference rules of the config (see [Checks and interference rules](checks.md)). A failed test appears as a message, and the overlap is shown in red.
 
