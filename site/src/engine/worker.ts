@@ -29,6 +29,19 @@ def asfinger_solve(cfg_json, params_json, options_json, lang=None):
     R = m.resolve(resolve=True)
     return json.dumps({'resolved': m.resolved_json(R), 'checks': m.check(R, lang), 'config': m.cfg})
 
+def asfinger_ranges(cfg_json, params_json, options_json, specs_json):
+    # for each [name, lo, hi]: the ranges of that parameter where the frames solve and pass the frame checks
+    m = Model(json.loads(cfg_json), '/')
+    m.log = lambda *a: None
+    m.set_options(**{k: v for k, v in json.loads(options_json).items() if k in m.cfg.get('options', {})})
+    for k, v in json.loads(params_json).items():
+        m.set(**{k: v})
+    out = {}
+    for k, lo, hi in json.loads(specs_json):
+        if k in m.cfg['params']:
+            out[k] = m.intervals(k, lo, hi, n=16, tol=(hi - lo) / 400)
+    return json.dumps(out)
+
 `;
 
 async function init() {
@@ -134,6 +147,11 @@ self.onmessage = async (e: MessageEvent) => {
       const r = await solve(e.data.config, e.data.params || {}, e.data.options || {}, e.data.lang || 'en');
       const transfer = [...r.meshes, ...r.overlaps].flatMap((m) => [m.positions.buffer, m.indices.buffer]);
       self.postMessage({ id, ok: true, result: r }, transfer as Transferable[]);
+    } else if (type === 'ranges') {
+      if (!py) throw new Error('engine not ready');
+      const out = JSON.parse(py.globals.get('asfinger_ranges')(JSON.stringify(e.data.config), JSON.stringify(e.data.params || {}),
+        JSON.stringify(e.data.options || {}), JSON.stringify(e.data.specs)));
+      self.postMessage({ id, ok: true, result: out });
     } else if (type === 'stl') {
       const r = exportSTL(e.data.kind, e.data.name);
       self.postMessage({ id, ok: true, result: r }, [r.bytes]);

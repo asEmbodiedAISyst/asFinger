@@ -172,6 +172,8 @@ details.section summary { cursor: pointer; font-size: var(--fs-xs); text-transfo
 .unit { width: 22px; font-size: var(--fs-xs); color: var(--ink-3); }
 .ro-val { font: var(--fs-sm) var(--font-mono); color: var(--ink-2); }
 .param input[type=range] { width: 100%; margin: 6px 0 0; accent-color: var(--accent); }
+/* where the slider can be solved (green) and where not (red), from Model.intervals; frames only, no solids */
+.param .feasible { height: 3px; margin: 2px 0 0; border-radius: 2px; --track-ok: color-mix(in srgb, var(--ok, #3a9d4c) 75%, transparent); --track-bad: color-mix(in srgb, var(--danger, #d64541) 65%, transparent); }
 .param-hint { font-size: var(--fs-xs); color: var(--ink-3); margin-top: 2px; }
 .param-hint code { font-size: 10px; }
 .params-alerts { margin-top: var(--space-3); }

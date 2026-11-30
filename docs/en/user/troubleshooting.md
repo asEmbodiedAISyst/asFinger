@@ -10,7 +10,7 @@ You changed a parameter that the phone solver uses, but the build used the store
 
 **`[check] ...` after a parameter change**
 
-A check failed. The message names the frame, its coordinate and the permitted range. The usual cause in the default config is a phone that sits too low after you made the rod shorter. Increase `phone_flange_angle` or `distance`.
+A check failed. The message names the frame, its coordinate and the permitted range. In the default config the usual cause is a rod that is too short (the beam would end below the top of the base) or too long for its tilt (no phone angle up to 90° fits). The message gives the ranges of `rod_L`, `rod_tilt`, `distance` and `spine_L` that work.
 
 **`[interference] ... (phone_vs_body: 8632.7 mm³)`**
 

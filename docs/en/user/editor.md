@@ -68,6 +68,8 @@ Parameters that another group decides are read-only. They appear in the section 
 
 The parameter list starts with the values that most people change, for example the rod length, the rod tilt, the mounting angle and the phone mount angle. The TCP position in the image, the lens to TCP distance, the connector values and the phone mount values keep their defaults and are advanced values. Tick "Advanced" to see the others. "Reset" restores the values of the config.
 
+The phone mount angle and the beam height are solved, not set: the spine keeps its length (`spine_L`), and the phone turns so that the spine ends on the beam while the camera looks at the TCP. They are shown read-only. The tracks of the rod length, rod tilt, distance, image position and spine length sliders are green where the model can be solved and red where it cannot. See [Frames](frames.md#the-phone-angle-is-solved-from-the-spine-length).
+
 The editor solves the model again after each change, so the phone pose is always up to date. It then runs the checks and the interference rules of the config (see [Checks and interference rules](checks.md)). A failed test appears as a message, and the overlap is shown in red.
 
 ## Export

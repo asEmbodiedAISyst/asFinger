@@ -4,16 +4,19 @@ A config can contain two types of tests. A check limits the position of a frame.
 
 ## Checks
 
-A check compares one coordinate of a frame, in the root frame, with a minimum or a maximum.
+A check compares one coordinate of a frame with a minimum or a maximum, in the root frame or in the frame `in`. A check with `solve` fails when the solver of that frame finds no exact solution.
 
 ```json
 "checks": [
-  {"frame": "J_foot", "axis": "z", "min": "plate_t",
-   "msg": "手机太低，支撑条会穿到法兰面以下", "msg_en": "Phone too low: the spine would pass below the flange face."}
+  {"frame": "J_foot", "in": "F_tool", "axis": "z", "min": "plate_t",
+   "limits": {"rod_L": [80, 300], "distance": [60, 320], "spine_L": [10, 150]},
+   "msg": "竖梁太矮：……", "msg_en": "Beam too short: ..."},
+  {"solve": "P_phone", "limits": {"rod_L": [80, 300], "rod_tilt": [0, 60]},
+   "msg": "手机角度无解：……", "msg_en": "No phone angle ..."}
 ]
 ```
 
-`axis` is `x`, `y` or `z` (default `z`). `min` and `max` are expressions. `msg` is the default message. `msg_en` is the English message.
+`axis` is `x`, `y` or `z` (default `z`). `min` and `max` are expressions. `msg` is the default message. `msg_en` is the English message. `limits` names parameters and the range to search for each: when the check fails, the message also gives the ranges of these parameters where the model can be solved and passes the frame checks, with the other values as they are. In Python, `m.intervals(name, lo, hi)` gives these ranges.
 
 `asfinger build` and `asfinger frames` print each failed check as a line that starts with `[check]`. In Python, `m.check()` returns the messages, and `m.check(lang='en')` returns the English ones.
 
@@ -67,7 +70,7 @@ A rule is skipped when one of its parts or frames is switched off by an option.
 | `screw_access` | error | No room for a hex key above a screw (only with `mount_screws = 2`). |
 | `screw_driver` | warn | A straight driver cannot reach a screw (only with `mount_screws = 2`). |
 
-The one check, on `J_foot`, fails when the phone is so low that its support would pass below the flange face.
+The default configs have two checks. The one on `J_foot` fails when the beam would be lower than `plate_t` above the tool face of the base. The one on `P_phone` fails when no phone angle up to 90° puts the spine on the beam.
 
 ## What the tests do not find
 

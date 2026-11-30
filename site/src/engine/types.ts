@@ -18,7 +18,11 @@ export interface RNode {
   sim?: string;
 }
 
-export interface ResolvedFrame { parent: string | null; desc?: string; module?: string; world: Pose; local: Pose; source?: string }
+export interface ResolvedFrame {
+  parent: string | null; desc?: string; module?: string; world: Pose; local: Pose; source?: string;
+  /** solved frames: the plane angle the solver found, and whether it is an exact solution */
+  plane_angle_deg?: number; plane_ok?: boolean;
+}
 
 export interface ResolvedPart {
   name: string; frame: string; role?: string; color?: string; density?: number; desc?: string; tree: RNode;

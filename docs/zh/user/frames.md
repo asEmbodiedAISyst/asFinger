@@ -38,7 +38,7 @@
                         "until": {"frame": "F_tool", "axis": "x", "value": "beam_x"}}}
 ```
 
-这个坐标系从 `S_mount` 下方的一个点出发，沿 `S_mount` 的 −X 方向移动，直到它在 `F_tool` 里的 X 坐标等于 `beam_x`。写 `"use": "xy"` 时只有这两个坐标取自这个点，其余的取 `pos`。
+这个坐标系从 `S_mount` 下方的一个点出发，沿 `S_mount` 的 −X 方向移动，直到它在 `F_tool` 里的 X 坐标等于 `beam_x`。写 `"use": "xy"` 时只有这两个坐标取自这个点，其余的取 `pos`。不写 `dir` 和 `until` 时，原点就是这个点本身。默认配置就是这样给出 `J_foot` 的：从 `S_mount` 沿支撑板向下 `spine_L`，即 `"pos_from": {"frame": "S_mount", "pos": ["-spine_L", 0, "-plate_t/2"]}`。
 
 ### 朝向取自几个方向
 
@@ -57,24 +57,36 @@
 ```json
 "P_phone": {"parent": "F_tool",
             "solve": {"type": "coplanar_look_at", "target": "T_tcp", "axis_frame": "R_rod", "camera": "C_main",
-                      "plane_angle_deg": "phone_flange_angle", "v_n": "v_n", "distance_mm": "distance",
-                      "image_up": "away_from_flange"},
+                      "plane_angle_from": {"point": {"frame": "S_mount", "pos": ["-spine_L", 0, "-plate_t/2"]},
+                                           "on": {"frame": "F_tool", "axis": "x", "value": "beam_x"}},
+                      "v_n": "v_n", "distance_mm": "distance", "image_up": "away_from_flange"},
             "result": {"pos": [...], "quat": [...], "solve_hash": "18a43136b678"}}
 ```
 
 目前只有一种求解器 `coplanar_look_at`。它摆放手机时满足：
 
 - `camera` 的光轴落在法兰轴线和杆轴线所在的平面内；
-- 光轴和法兰轴线的夹角是 `plane_angle_deg`；
+- 光轴和法兰轴线的夹角是给定的 `plane_angle_deg`，或者由求解器求出（`plane_angle_from`，见下文）；
 - `target` 出现在画面水平方向的正中，高度是 `v_n`（−1 是底边，0 是中心，+1 是顶边）；
 - 镜头到 `target` 的距离是 `distance_mm`；
 - 画面的上方朝向法兰或背向法兰（`image_up`：`toward_flange` 或 `away_from_flange`）。
 
 `camera` 必须是求解坐标系的直接子坐标系。
 
+### 手机角度由支撑条长度求出
+
+默认配置里手机角度不是输入。`plane_angle_from` 给出手机上一个固定的点和一个平面，求解器转动手机，直到这个点落在平面上。默认配置里，这个点是支撑条的下端：从 MagSafe 中心 `S_mount` 沿支撑板向下 `spine_L`；平面是竖梁的竖直中面（`F_tool` 里 `x = beam_x`）。所以：
+
+- **输入：** `rod_L`、`rod_tilt`、`mount_rot`、`v_n`、`distance` 和支撑条长度 `spine_L`。
+- **求解得到：** 手机角度（编辑器里显示为“手机安装面角度”），以及随之确定的竖梁高度（`J_foot` 在工具侧端面以上的高度，编辑器里显示为“竖梁高度”）。
+
+不管杆长和倾角怎么改，支撑条长度不变，竖梁始终立在底座上，变的只是支撑板的角度和竖梁的高度。求解器在杆的方向到 90° 之间找角度；在这个范围里，杆越长、倾角越大，角度就越大，所以解是唯一的。默认配置求出的仍然是 55.14°。
+
+如果 90° 以内找不到能让支撑条接上竖梁的角度（杆很长、倾角又大），或者竖梁会低于工具侧端面以上 `plate_t`（杆太短），就有一条检查不通过。提示里会给出：其它参数不变时，`rod_L`、`rod_tilt`、`distance`、`spine_L` 各自可以取的范围。编辑器还会给这几个滑条的轨道上色：绿色可以求解，红色不行。这个颜色只看坐标系和检查，不含干涉规则。
+
 生成时用的始终是存着的 `result`。生成器会把求解器输入的哈希和存着的哈希比一下。两者不同，说明结果已经过期，生成器给出警告，但不会替换结果。
 
-> **结果过期会得到错误的几何。** 这时手机、支架和检查用的是旧位姿，杆用的却是新参数。只要改了求解器用到的参数（杆、末端、相机位置，以及 `phone_flange_angle`、`v_n`、`distance` 这三个参数），就要加 `--resolve`。
+> **结果过期会得到错误的几何。** 这时手机、支架和检查用的是旧位姿，杆用的却是新参数。只要改了求解器用到的参数（杆、末端、相机位置，以及 `spine_L`、`beam_x`、`v_n`、`distance`），就要加 `--resolve`。
 
 `--resolve` 让求解器重新算一遍。不带 `--set` 和 `--option` 时，新结果还会写回配置文件。网页编辑器每次都重新求解。
 

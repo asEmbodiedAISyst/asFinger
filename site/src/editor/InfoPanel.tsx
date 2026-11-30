@@ -38,7 +38,7 @@ const fmt = (v: number, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '—');
 const vec = (p: number[]) => p.map((v) => fmt(v)).join(', ');
 
 /** Position of `p` (root frame) seen from frame `f` (root frame pose, quat [w, x, y, z]). */
-function inFrame(p: number[], f: Pose): number[] {
+export function inFrame(p: number[], f: Pose): number[] {
   const [w, x, y, z] = f.quat, d = [p[0] - f.pos[0], p[1] - f.pos[1], p[2] - f.pos[2]];
   // rotate d by the conjugate quaternion: d + 2 q × (q × d − w d), with q = −(x, y, z)
   const q = [-x, -y, -z];

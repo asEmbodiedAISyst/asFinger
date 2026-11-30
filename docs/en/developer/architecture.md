@@ -24,7 +24,7 @@ build.py            write resolved.json, print/*.stl, meshes/*.stl, ipush_tool.x
 | --- | --- | --- |
 | `geom.py` | Vectors, rotation matrices, quaternions and the transform class `Tf`. | standard library |
 | `expr.py` | Safe evaluation of parameter expressions with the `ast` module. | standard library |
-| `frames.py` | Frame tree, rotation forms, `pos_from`, `z_from`, the solver `coplanar_look_at`, the stale-result hash. | `geom`, `expr` |
+| `frames.py` | Frame tree, rotation forms, `pos_from`, `z_from`, the solver `coplanar_look_at` (with a given or a solved plane angle), the stale-result hash. | `geom`, `expr` |
 | `options.py` | The pruned view of a config when options are off. | standard library |
 | `csg.py` | Shape trees: resolution, collision leaves, JSON output. | `geom`, `expr`, `frames` |
 | `interference.py` | Interference rules: which resolved trees to intersect. | `geom`, `expr`, `csg` |

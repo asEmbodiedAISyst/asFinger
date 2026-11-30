@@ -31,10 +31,11 @@ def test_frames_match_fusion():
     # (rod_x = base_t*tan(rod_tilt) = 5.77), so the tip is 2.12 mm nearer to the flange axis than in that model.
     assert close(w['T_tip'].p, [96.33 - 2.116, 0, 163.18], 0.1), w['T_tip'].p
     assert close(G.col(w['R_rod'].R, 2), [0.5, 0, 0.866], 1e-3)
-    # optical axis coplanar with the rod and the flange axis, and 55.14 deg from the flange axis
+    # optical axis coplanar with the rod and the flange axis, and 55.14 deg from the flange axis: solved from
+    # spine_L (54.778 mm, rounded from the spine of the printed design), so to 1e-3 deg
     a = G.mul(G.col(w['C_main'].R, 2), -1)
     assert abs(a[1]) < 1e-9 and abs(w['C_main'].p[1]) < 1e-9
-    assert abs(math.degrees(math.acos(a[2])) - 55.14) < 1e-6
+    assert abs(math.degrees(math.acos(a[2])) - 55.14) < 1e-3
     # The holder sits on the phone's MagSafe centre: lateral offset = -(lens_y - magsafe_y), so the main camera stays
     # on the centre line. The printed connector (measured in Fusion at -42.0) predates the iMuninn phone data of
     # 2026-11-27 (camera glass 4.43 mm, MagSafe 2.735 mm below the display centre); its residual is only reported.
@@ -150,6 +151,39 @@ def test_rod_length_moves_the_tcp_and_the_phone():
         assert close(d, G.mul(G.col(wa['R_rod'].R, 2), 20), 1e-9), (cfg, d)
         assert G.norm(G.sub(wb['C_main'].p, wa['C_main'].p)) > 10, cfg
         assert not info['P_phone']['stale']
+
+
+def test_spine_length_fixed_and_beam_height_solved():
+    """The spine keeps its length; the phone angle and the beam height are solved so that the spine ends on the beam."""
+    cases = [(None, None), (200, 30), (180, 40), (190, 20), (176.9, 25)]
+    for cfg in CONFIGS:
+        for L, tilt in cases:
+            m = Model.load(cfg)
+            if L:
+                m.set(rod_L=L, rod_tilt=tilt)
+            R = m.resolve(resolve=True)
+            P, w, info = R['P'], R['world'], R['info']['P_phone']
+            assert info['plane_ok'], (cfg, L, tilt)
+            foot = w['F_tool'].inv() * w['J_foot']
+            assert abs(foot.p[0] - P['beam_x']) < 1e-6, (cfg, L, tilt)
+            assert foot.p[2] >= P['plate_t'], (cfg, L, tilt)
+            in_s = w['S_mount'].inv().pt(w['J_foot'].p)
+            assert close(in_s, [-P['spine_L'], 0, -P['plate_t'] / 2], 1e-6), (cfg, L, tilt)
+            pc = w['C_main'].inv().pt(w['T_tcp'].p)
+            assert abs(pc[0]) < 1e-6 and abs(G.norm(pc) - P['distance']) < 1e-6
+            assert m.check(R) == [], (cfg, L, tilt, m.check(R))
+
+
+def test_no_solution_names_the_ranges():
+    m = Model.load(CFG).set(rod_L=260, rod_tilt=45)
+    R = m.resolve(resolve=True)
+    assert R['info']['P_phone']['plane_ok'] is False
+    msgs = m.check(R, 'en')
+    assert len(msgs) == 1 and 'rod_L' in msgs[0] and 'rod_tilt' in msgs[0], msgs
+    # with the defaults, the rod length can be solved over one range around the default
+    ((lo, hi),) = Model.load(CFG).intervals('rod_L', 80, 300)
+    assert 150 < lo < 176.9 < hi < 300, (lo, hi)
+    assert Model.load(CFG).feasible(rod_L=lo + 0.5) and not Model.load(CFG).feasible(rod_L=lo - 0.5)
 
 
 def test_adapter_face_frames():
@@ -289,7 +323,7 @@ def test_telephoto_and_lidar_options():
 
 def test_editor_phones_solve_clean():
     # Every phone of the editor's camera group (site/src/data/phones.json, from iMuninn's phone data) solves with
-    # no failed check and no overlap; the main camera ends up where it is for the default phone.
+    # no failed check and no overlap. The holder is the same, so the phone angle differs a little from phone to phone.
     import json
 
     phones = json.load(
@@ -303,13 +337,12 @@ def test_editor_phones_solve_clean():
         'iphone15pro',
         'iphone14pro',
     }
-    ref = Model.load(CFG).resolve()['world']['C_main'].p
     for p in phones:
         m = Model.load(CFG).set_options(**p['options'])
         m.set(**p['sets'])
         R = m.resolve(resolve=True)
         assert m.check(R) == [] and m.interference(R) == [], p['id']
-        assert close(R['world']['C_main'].p, ref, 1e-6), p['id']
+        assert 54 < R['info']['P_phone']['plane_angle_deg'] < 57, p['id']
 
 
 def test_interference_rules():
@@ -319,9 +352,21 @@ def test_interference_rules():
         m = Model.load(CFG).set(**kw)
         return [x.split('(')[-1].split(':')[0] for x in m.interference(m.resolve(resolve=True))]
 
-    assert ids(rod_tilt=40) == ['phone_vs_body'], 'rod tilted into the phone'
+    assert ids(rod_L=150) == ['phone_vs_body'], 'rod too short: the phone comes down onto the rod root'
     assert ids(back_to_mount=0) == ['phone_vs_holder']
-    assert 'sight_to_tip' in ids(v_n=0.6, beam_y_in=0)  # the beam started at the rod root before the web
+    # With the solved phone angle the beam stays out of the line of sight. The rule is tested on the earlier form:
+    # a fixed phone angle, and the spine run down the support plane until it reaches the beam.
+    m = Model.load(CFG).set(v_n=0.6, beam_y_in=0)  # the beam started at the rod root before the web
+    sv = m.cfg['frames']['P_phone']['solve']
+    del sv['plane_angle_from']
+    sv['plane_angle_deg'] = 55.14
+    m.cfg['frames']['J_foot']['pos_from'] = {
+        'frame': 'S_mount',
+        'pos': [0, 0, '-plate_t/2'],
+        'dir': [-1, 0, 0],
+        'until': {'frame': 'F_tool', 'axis': 'x', 'value': 'beam_x'},
+    }
+    assert 'sight_to_tip' in [x.split('(')[-1].split(':')[0] for x in m.interference(m.resolve(resolve=True))]
     m = Model.load(CFG).set_options(phone=False)
     assert m.interference() == [], 'rules on switched-off parts are skipped'
 

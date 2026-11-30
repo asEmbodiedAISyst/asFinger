@@ -4,16 +4,19 @@
 
 ## 检查
 
-检查拿某个坐标系在根坐标系里的一个坐标，和下限或上限比较。
+检查拿某个坐标系的一个坐标和下限或上限比较，坐标在根坐标系里，或者在 `in` 指定的坐标系里。写 `solve` 的检查在那个坐标系的求解器找不到精确解时不通过。
 
 ```json
 "checks": [
-  {"frame": "J_foot", "axis": "z", "min": "plate_t",
-   "msg": "手机太低，支撑条会穿到法兰面以下", "msg_en": "Phone too low: the spine would pass below the flange face."}
+  {"frame": "J_foot", "in": "F_tool", "axis": "z", "min": "plate_t",
+   "limits": {"rod_L": [80, 300], "distance": [60, 320], "spine_L": [10, 150]},
+   "msg": "竖梁太矮：……", "msg_en": "Beam too short: ..."},
+  {"solve": "P_phone", "limits": {"rod_L": [80, 300], "rod_tilt": [0, 60]},
+   "msg": "手机角度无解：……", "msg_en": "No phone angle ..."}
 ]
 ```
 
-`axis` 是 `x`、`y` 或 `z`（默认 `z`）。`min` 和 `max` 是表达式。`msg` 是默认的提示信息，`msg_en` 是英文提示。
+`axis` 是 `x`、`y` 或 `z`（默认 `z`）。`min` 和 `max` 是表达式。`msg` 是默认的提示信息，`msg_en` 是英文提示。`limits` 列出一些参数和各自的搜索范围：检查不通过时，提示里还会给出其它参数不变时，这些参数在哪些范围里可以求解并通过坐标系检查。在 Python 里用 `m.intervals(name, lo, hi)` 得到这些范围。
 
 `asfinger build` 和 `asfinger frames` 把没通过的检查逐条打印出来，每行以 `[check]` 开头。在 Python 里，`m.check()` 返回提示信息，`m.check(lang='en')` 返回英文的。
 
@@ -67,7 +70,7 @@
 | `screw_access` | error | 螺钉上方放不下内六角扳手（只在 `mount_screws = 2` 时检查）。 |
 | `screw_driver` | warn | 直螺丝刀够不到某个螺钉（只在 `mount_screws = 2` 时检查）。 |
 
-唯一的一条检查针对 `J_foot`：手机位置太低、支撑结构会伸到法兰面以下时不通过。
+默认配置有两条检查。针对 `J_foot` 的一条：竖梁低于底座工具侧端面以上 `plate_t` 时不通过。针对 `P_phone` 的一条：90° 以内没有能让支撑条接上竖梁的手机角度时不通过。
 
 ## 这些测试发现不了什么
 
