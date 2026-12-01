@@ -7,7 +7,7 @@ import { PHONE_ITEMS } from './phones';
 export type { FlangeSpec } from './flanges';
 
 export type View = 'carrier' | 'adapter' | 'pusher' | 'tip' | 'camera';
-export type Icon = 'arm6' | 'arm7' | 'hand' | 'rod' | 'tip-ball' | 'tip-sensor' | 'tip-surface' | 'phone' | 'depthcam' | 'rod-arc' | 'flange' | 'adapter-none' | 'adapter-ab' | 'adapter-fused' | 'humanoid' | 'camera-none' | 'rod-square' | 'rod-pad' | 'adapter-wrist';
+export type Icon = 'arm6' | 'arm7' | 'hand' | 'rod' | 'tip-ball' | 'tip-sensor' | 'tip-surface' | 'phone' | 'depthcam' | 'rod-arc' | 'flange' | 'adapter-none' | 'adapter-ab' | 'adapter-fused' | 'humanoid' | 'camera-none' | 'rod-square' | 'rod-pad' | 'adapter-wrist' | 'adapter-universal';
 
 /** A joint drawn away from the baked pose: `deg` on the joint turns the flange frame by `flangeDeg` about its Z. */
 export interface JointTurn { name: string; deg: number; flangeDeg: number }
@@ -50,6 +50,10 @@ export interface CatalogItem {
   options?: Record<string, boolean>;
   /** adapter: carriers it fits (ids); tip: pushers it fits (ids); missing = all */
   fits?: string[];
+  /** adapter: `sets` that are angles in the robot flange frame and turn with the pusher. They are given for
+   *  mount_rot = `at`; the editor adds (mount_rot − at) to them, so the printed base is the same part at every
+   *  mounting angle (the universal base: one print for several flanges). */
+  turnsWithMount?: { at: number; keys: string[] };
   /** a switch shown under the selected card, e.g. the sensor of a tip. Each choice adds its own options and sets;
    *  the editor keeps the choice in the selection under `<group>.<key>`. */
   variant?: { key: string; label: Txt; default: string; choices: Variant[] };
@@ -187,6 +191,23 @@ export const GROUPS: Group[] = [
           { label: { en: 'Interface', zh: '接口' }, value: { en: 'The pusher base takes the hole pattern of the selected carrier (through holes with counterbores, screws from the tool side into the robot flange).', zh: '推杆底座直接用所选载体的法兰孔位（通孔 + 沉孔，螺钉从工具一侧拧进机械臂法兰）。' } },
           { label: { en: 'Good for', zh: '适用' }, value: { en: 'ISO 9409-1-50 flanges (UR, Franka): the screws sit outside the rod and are easy to reach.', zh: 'ISO 9409-1-50 法兰（UR、Franka）：螺钉在杆的外侧，容易够到。' } },
           { label: { en: 'reBot', zh: 'reBot' }, value: { en: 'Possible, but tight: the 4 × M3 holes lie under the rod root. The defaults turn the pusher 90° on the flange. The holder beam starts behind two of the screws and its web passes between them, so the screw checks pass.', zh: '可以，但很挤：4 × M3 孔就在杆根下面。默认把推杆在法兰上转 90°。支架横梁从两颗螺钉后面开始，腹板从它们之间穿过，所以螺钉检查都能通过。' } },
+        ],
+      },
+      {
+        // one base for several flanges: the reBot rectangle and a ring of M6 holes on the ISO 9409-1-50 bolt circle
+        section: 0, id: 'universal', name: { en: 'Universal flange', zh: '通用法兰' }, icon: 'adapter-universal',
+        subtitle: { en: 'No adapter · one base for reBot, UR and Franka', zh: '没有转接件 · 一个底座装 reBot、UR 和 Franka' },
+        fits: ['hand', 'rebot_rs', 'franka_fr3', 'ur5e'],
+        option: false,
+        sets: { ...FLANGES.rebot.sets, base_R: 33, adapter_h: 0, mount_screws: 2, relief_p_rot: 0, ring: 1 },
+        turnsWithMount: { at: 90, keys: ['hole_rot', 'relief_p_rot'] },
+        info: [
+          { label: { en: 'Interface', zh: '接口' }, value: { en: 'As with "None" the pusher base is bolted straight onto the flange, with screws from the tool side. The base is Ø66 and carries two hole patterns at once.', zh: '和“无”一样，推杆底座直接装在法兰上，螺钉从工具一侧拧。底座是 Ø66，上面同时有两套孔。' } },
+          { label: { en: 'reBot', zh: 'reBot' }, value: { en: '4 × M3 on the 23.4 × 13.5 rectangle of the joint-6 rotor, with the 2 mm relief for its pins', zh: '4 × M3，第 6 关节转子的 23.4 × 13.5 矩形孔位，带给转子上的销留的 2 mm 让位' } },
+          { label: { en: 'UR, Franka', zh: 'UR、Franka' }, value: { en: 'ISO 9409-1-50-4-M6: Ø6.6 holes on Ø50 with Ø11 × 5 counterbores. Four at 45° to the rod direction, and three spare ones on the axes for mounting 45° round. M6 × 12 goes 7 mm into the flange.', zh: 'ISO 9409-1-50-4-M6：Ø50 上的 Ø6.6 孔，沉孔 Ø11 × 5。四个在和杆方向成 45° 的位置，另有三个备用孔在轴线上，用来转 45° 安装。M6 × 12 拧进法兰 7 mm。' } },
+          { label: { en: 'Hole left out', zh: '没开的孔' }, value: { en: 'The fourth hole on the axes would lie under the holder beam, so it is not cut.', zh: '轴线上的第四个孔在支架横梁下面，所以不开。' } },
+          { label: { en: 'One print', zh: '同一个打印件' }, value: { en: 'Both patterns turn with the pusher, so the base is the same part on every carrier and at every mounting angle. It goes on an ISO flange every 45°, and on the reBot rotor only as drawn.', zh: '两套孔都跟着推杆转，所以换哪种载体、改多少安装转角，底座都是同一个零件。装 ISO 法兰时每 45° 都能装，装 reBot 转子时只能按图上的方向装。' } },
+          { label: { en: 'Not used here', zh: '没有用到' }, value: { en: 'The Ø31.5 centring recess and the Ø6 pin of the ISO flange: the base is flat, so that it also sits on the reBot rotor.', zh: 'ISO 法兰的 Ø31.5 止口和 Ø6 定位销：底座是平的，这样也能贴在 reBot 转子上。' } },
         ],
       },
       {

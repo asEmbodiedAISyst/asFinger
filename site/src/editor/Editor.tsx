@@ -56,6 +56,9 @@ const load = (): Saved => {
 };
 const save = (s: Saved) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch { /* private mode */ } };
 
+/** An angle in degrees, brought into [−180, 180). */
+const wrapDeg = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
+
 function download(name: string, data: BlobPart, type: string) {
   const url = URL.createObjectURL(new Blob([data], { type }));
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
@@ -153,6 +156,16 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
     return () => { live = false; };
   }, [pusher?.config]);
 
+  const defaults = useMemo(() => {
+    const d: Record<string, number> = {};
+    if (carrier?.mountRot !== undefined) d.mount_rot = carrier.mountRot;
+    if (direct) Object.assign(d, carrier?.direct?.defaults, pusher?.direct?.defaults);
+    return d;
+  }, [carrier, pusher, direct]);
+
+  // the mounting angle in use (nothing fixes it): what the user typed, else the carrier's default, else the config's
+  const mountRot = Number(edits.mount_rot ?? defaults.mount_rot ?? config?.params.mount_rot ?? 0);
+
   const fixed = useMemo(() => {
     const out: Record<string, { value: number; by: string }> = {};
     const put = (g: number, it: typeof carrier) => {
@@ -160,20 +173,16 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
     };
     if (direct && !custom) put(0, carrier);
     put(1, adapter);
+    // angles that turn with the pusher (the universal base), kept within (−180, 180]
+    const turn = adapter?.turnsWithMount;
+    if (turn) for (const k of turn.keys) if (out[k]) out[k].value = wrapDeg(out[k].value + mountRot - turn.at);
     put(GROUPS.findIndex((g) => g.id === 'tip'), tip);
     if (tipVariant?.sets) put(GROUPS.findIndex((g) => g.id === 'tip'), { ...tip!, sets: tipVariant.sets });
     put(GROUPS.findIndex((g) => g.id === 'camera'), camera);
     // a choice can fix a parameter that only some pushers have (tip_split): the others do not get it
     if (config) for (const k of Object.keys(out)) if (!(k in config.params)) delete out[k];
     return out;
-  }, [carrier, adapter, tip, tipVariant, camera, direct, custom, lang, config]);
-
-  const defaults = useMemo(() => {
-    const d: Record<string, number> = {};
-    if (carrier?.mountRot !== undefined) d.mount_rot = carrier.mountRot;
-    if (direct) Object.assign(d, carrier?.direct?.defaults, pusher?.direct?.defaults);
-    return d;
-  }, [carrier, pusher, direct]);
+  }, [carrier, adapter, tip, tipVariant, camera, direct, custom, lang, config, mountRot]);
 
   const params = useMemo(() => {
     const p: Record<string, ParamValue> = { ...defaults };

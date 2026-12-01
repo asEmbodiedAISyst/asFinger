@@ -24,7 +24,7 @@ export const SECTIONS: { id: SectionId; title: Txt }[] = [
 ];
 
 export const PARAMS: Record<string, ParamMeta> = {
-  mount_rot: { label: { en: 'Mounting angle', zh: '安装转角' }, unit: '°', min: -180, max: 180, step: 1, section: 'install', slider: true, hint: { en: 'Turn of the pusher about the flange axis: from +X of the robot flange to the side the rod leans to. The default comes from the carrier, so that every arm carries the phone on top. The holes in the base stay on the flange pattern.', zh: '推杆绕法兰轴线转过的角度：从机械臂法兰的 +X 到杆倾斜的那一侧。默认值由载体给出，让每种机械臂装上后都是手机在上。底座上的孔始终对着法兰孔位。' } },
+  mount_rot: { label: { en: 'Mounting angle', zh: '安装转角' }, unit: '°', min: -180, max: 180, step: 1, section: 'install', slider: true, hint: { en: 'Turn of the pusher about the flange axis: from +X of the robot flange to the side the rod leans to. The default comes from the carrier, so that every arm carries the phone on top. The holes in the base stay on the flange pattern. With the universal flange they turn with the pusher instead.', zh: '推杆绕法兰轴线转过的角度：从机械臂法兰的 +X 到杆倾斜的那一侧。默认值由载体给出，让每种机械臂装上后都是手机在上。底座上的孔始终对着法兰孔位。选了通用法兰时，孔跟着推杆一起转。' } },
   key_L: { label: { en: 'Hex key clearance', zh: '内六角扳手净空' }, unit: 'mm', min: 5, max: 60, step: 1, section: 'install', advanced: true, hint: { en: 'Free height needed above each screw head for the short arm of an L-key (checked, blocks export)', zh: '每个螺钉头上方要留给 L 形扳手短边的高度（做检查，不满足不能导出）' } },
   key_d: { label: { en: 'Key / driver diameter', zh: '扳手 / 螺丝刀直径' }, unit: 'mm', min: 2, max: 12, step: 0.5, section: 'install', advanced: true },
   driver_L: { label: { en: 'Straight driver length', zh: '直螺丝刀长度' }, unit: 'mm', min: 30, max: 250, step: 5, section: 'install', advanced: true, hint: { en: 'Screws a straight driver of this length cannot reach are reported as a note only', zh: '这个长度的直螺丝刀够不到的螺钉只作提示' } },
@@ -79,6 +79,13 @@ export const PARAMS: Record<string, ParamMeta> = {
   relief_p_rot: { label: { en: 'Relief: first pin angle', zh: '让位：第一个销角度' }, unit: '°', section: 'flange', owner: 'carrier', advanced: true },
   adapter_h: { label: { en: 'Adapter height', zh: '转接件高度' }, unit: 'mm', section: 'owned', owner: 'adapter', hint: { en: 'Robot flange face to pusher base face', zh: '机械臂法兰面到推杆底座安装面' } },
   mount_screws: { label: { en: 'Base screws', zh: '底座螺钉方式' }, section: 'owned', owner: 'adapter', hint: { en: '0 = none (cup printed in), 1 = from the adapter side into blind holes, 2 = from the tool side through counterbored holes', zh: '0 = 没有（杯形一体打印），1 = 从转接件一侧拧进盲孔，2 = 从工具一侧穿过沉孔' } },
+  ring: { label: { en: 'Ring of M6 holes', zh: '外圈 M6 孔' }, section: 'owned', owner: 'adapter', hint: { en: '1 = the universal base: seven Ø6.6 holes on Ø50 for an ISO 9409-1-50 flange, besides the four holes above. They turn with the pusher.', zh: '1 = 通用法兰底座：除了上面 4 个孔，Ø50 上还有 7 个 Ø6.6 的孔，用来装 ISO 9409-1-50 法兰。这些孔跟着推杆转。' } },
+  ring_pcd: { label: { en: 'Ring PCD', zh: '外圈节圆' }, unit: 'mm', section: 'owned', owner: 'adapter', advanced: true },
+  ring_hole_d: { label: { en: 'Ring screw hole', zh: '外圈螺钉孔径' }, unit: 'mm', section: 'owned', owner: 'adapter', advanced: true },
+  ring_cbore_d: { label: { en: 'Ring counterbore diameter', zh: '外圈沉孔直径' }, unit: 'mm', section: 'owned', owner: 'adapter', advanced: true },
+  ring_cbore_depth: { label: { en: 'Ring counterbore depth', zh: '外圈沉孔深度' }, unit: 'mm', section: 'owned', owner: 'adapter', advanced: true },
+  ring_head_d: { label: { en: 'Ring screw head diameter', zh: '外圈螺钉头直径' }, unit: 'mm', section: 'owned', owner: 'adapter', advanced: true },
+  ring_head_h: { label: { en: 'Ring screw head height', zh: '外圈螺钉头高度' }, unit: 'mm', section: 'owned', owner: 'adapter', advanced: true },
   hole_len: { label: { en: 'Hole length (derived)', zh: '孔长（推导）' }, unit: 'mm', section: 'owned', owner: 'adapter' },
   hole_depth: { label: { en: 'Blind hole depth', zh: '盲孔深度' }, unit: 'mm', section: 'owned', owner: 'adapter' },
   phone_W: { label: { en: 'Phone width', zh: '手机宽' }, unit: 'mm', section: 'owned', owner: 'camera' },

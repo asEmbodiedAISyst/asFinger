@@ -79,6 +79,13 @@
     "key_d": 6,
     "key_L": 25,
     "driver_L": 120,
+    "ring": 0,
+    "ring_pcd": 50,
+    "ring_hole_d": 6.6,
+    "ring_cbore_d": 11,
+    "ring_cbore_depth": 5,
+    "ring_head_d": 10,
+    "ring_head_h": 6,
     "cup_h": 9.5,
     "cup_skirt": 0.5,
     "cup_floor": 3,
@@ -1579,6 +1586,217 @@
                   "hole_pcd/2*cosd(hole_rot + 180 + hole_ang2)",
                   "hole_pcd/2*sind(hole_rot + 180 + hole_ang2)",
                   "adapter_h + base_t - cbore_depth/2 + 0.5"
+                ]
+              },
+              {
+                "name": "ring_hole_a1",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_hole_d/2",
+                  "h": "base_t + 2"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(45)",
+                  "ring_pcd/2*sind(45)",
+                  "base_t/2"
+                ],
+                "desc": "Universal base (ring = 1): clearance holes for M6 on ring_pcd, cut in F_mount. a1..a4 at 45/135/225/315 deg, b1..b3 on the axes at 0/90/180 deg; none at 270 deg, under the holder beam."
+              },
+              {
+                "name": "ring_cbore_a1",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_cbore_d/2",
+                  "h": "ring_cbore_depth + 1"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(45)",
+                  "ring_pcd/2*sind(45)",
+                  "base_t - ring_cbore_depth/2 + 0.5"
+                ]
+              },
+              {
+                "name": "ring_hole_a2",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_hole_d/2",
+                  "h": "base_t + 2"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(135)",
+                  "ring_pcd/2*sind(135)",
+                  "base_t/2"
+                ]
+              },
+              {
+                "name": "ring_cbore_a2",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_cbore_d/2",
+                  "h": "ring_cbore_depth + 1"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(135)",
+                  "ring_pcd/2*sind(135)",
+                  "base_t - ring_cbore_depth/2 + 0.5"
+                ]
+              },
+              {
+                "name": "ring_hole_a3",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_hole_d/2",
+                  "h": "base_t + 2"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(225)",
+                  "ring_pcd/2*sind(225)",
+                  "base_t/2"
+                ]
+              },
+              {
+                "name": "ring_cbore_a3",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_cbore_d/2",
+                  "h": "ring_cbore_depth + 1"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(225)",
+                  "ring_pcd/2*sind(225)",
+                  "base_t - ring_cbore_depth/2 + 0.5"
+                ]
+              },
+              {
+                "name": "ring_hole_a4",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_hole_d/2",
+                  "h": "base_t + 2"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(315)",
+                  "ring_pcd/2*sind(315)",
+                  "base_t/2"
+                ]
+              },
+              {
+                "name": "ring_cbore_a4",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_cbore_d/2",
+                  "h": "ring_cbore_depth + 1"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(315)",
+                  "ring_pcd/2*sind(315)",
+                  "base_t - ring_cbore_depth/2 + 0.5"
+                ]
+              },
+              {
+                "name": "ring_hole_b1",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_hole_d/2",
+                  "h": "base_t + 2"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(0)",
+                  "ring_pcd/2*sind(0)",
+                  "base_t/2"
+                ]
+              },
+              {
+                "name": "ring_cbore_b1",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_cbore_d/2",
+                  "h": "ring_cbore_depth + 1"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(0)",
+                  "ring_pcd/2*sind(0)",
+                  "base_t - ring_cbore_depth/2 + 0.5"
+                ]
+              },
+              {
+                "name": "ring_hole_b2",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_hole_d/2",
+                  "h": "base_t + 2"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(90)",
+                  "ring_pcd/2*sind(90)",
+                  "base_t/2"
+                ]
+              },
+              {
+                "name": "ring_cbore_b2",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_cbore_d/2",
+                  "h": "ring_cbore_depth + 1"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(90)",
+                  "ring_pcd/2*sind(90)",
+                  "base_t - ring_cbore_depth/2 + 0.5"
+                ]
+              },
+              {
+                "name": "ring_hole_b3",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_hole_d/2",
+                  "h": "base_t + 2"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(180)",
+                  "ring_pcd/2*sind(180)",
+                  "base_t/2"
+                ]
+              },
+              {
+                "name": "ring_cbore_b3",
+                "sim": "none",
+                "frame": "F_mount",
+                "enabled": "(mount_screws == 2)*(ring > 0)",
+                "cylinder": {
+                  "r": "ring_cbore_d/2",
+                  "h": "ring_cbore_depth + 1"
+                },
+                "pos": [
+                  "ring_pcd/2*cosd(180)",
+                  "ring_pcd/2*sind(180)",
+                  "base_t - ring_cbore_depth/2 + 0.5"
                 ]
               },
               {
@@ -3122,6 +3340,333 @@
       "msg_en": "Some flange screws cannot take a straight driver (blocked at the marked spot); use a short L-shaped hex key"
     },
     {
+      "id": "ring_heads",
+      "enabled": "(mount_screws == 2)*(ring > 0)",
+      "a": {
+        "csg": {
+          "union": [
+            {
+              "name": "ring_head_a1",
+              "cylinder": {
+                "r": "ring_head_d/2",
+                "h": "ring_head_h"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(45)",
+                "ring_pcd/2*sind(45)",
+                "base_t - ring_cbore_depth + ring_head_h/2"
+              ]
+            },
+            {
+              "name": "ring_head_a2",
+              "cylinder": {
+                "r": "ring_head_d/2",
+                "h": "ring_head_h"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(135)",
+                "ring_pcd/2*sind(135)",
+                "base_t - ring_cbore_depth + ring_head_h/2"
+              ]
+            },
+            {
+              "name": "ring_head_a3",
+              "cylinder": {
+                "r": "ring_head_d/2",
+                "h": "ring_head_h"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(225)",
+                "ring_pcd/2*sind(225)",
+                "base_t - ring_cbore_depth + ring_head_h/2"
+              ]
+            },
+            {
+              "name": "ring_head_a4",
+              "cylinder": {
+                "r": "ring_head_d/2",
+                "h": "ring_head_h"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(315)",
+                "ring_pcd/2*sind(315)",
+                "base_t - ring_cbore_depth + ring_head_h/2"
+              ]
+            },
+            {
+              "name": "ring_head_b1",
+              "cylinder": {
+                "r": "ring_head_d/2",
+                "h": "ring_head_h"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(0)",
+                "ring_pcd/2*sind(0)",
+                "base_t - ring_cbore_depth + ring_head_h/2"
+              ]
+            },
+            {
+              "name": "ring_head_b2",
+              "cylinder": {
+                "r": "ring_head_d/2",
+                "h": "ring_head_h"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(90)",
+                "ring_pcd/2*sind(90)",
+                "base_t - ring_cbore_depth + ring_head_h/2"
+              ]
+            },
+            {
+              "name": "ring_head_b3",
+              "cylinder": {
+                "r": "ring_head_d/2",
+                "h": "ring_head_h"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(180)",
+                "ring_pcd/2*sind(180)",
+                "base_t - ring_cbore_depth + ring_head_h/2"
+              ]
+            }
+          ]
+        },
+        "frame": "F_mount"
+      },
+      "b": "tool_body",
+      "tol_mm3": 0.5,
+      "desc": "Socket heads of the ring screws (universal base), seated in their counterbores, must not touch the printed body.",
+      "msg": "外圈 M6 螺钉头和推杆本体干涉：加大 ring_cbore_d，或挪开横梁 / 杆根",
+      "msg_en": "A ring screw head hits the pusher body: enlarge ring_cbore_d, or move the beam / rod root"
+    },
+    {
+      "id": "ring_access",
+      "enabled": "(mount_screws == 2)*(ring > 0)",
+      "a": {
+        "csg": {
+          "union": [
+            {
+              "name": "ring_key_a1",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "key_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(45)",
+                "ring_pcd/2*sind(45)",
+                "base_t - ring_cbore_depth + ring_head_h + key_L/2"
+              ]
+            },
+            {
+              "name": "ring_key_a2",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "key_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(135)",
+                "ring_pcd/2*sind(135)",
+                "base_t - ring_cbore_depth + ring_head_h + key_L/2"
+              ]
+            },
+            {
+              "name": "ring_key_a3",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "key_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(225)",
+                "ring_pcd/2*sind(225)",
+                "base_t - ring_cbore_depth + ring_head_h + key_L/2"
+              ]
+            },
+            {
+              "name": "ring_key_a4",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "key_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(315)",
+                "ring_pcd/2*sind(315)",
+                "base_t - ring_cbore_depth + ring_head_h + key_L/2"
+              ]
+            }
+          ]
+        },
+        "frame": "F_mount"
+      },
+      "b": [
+        "tool_body",
+        "holder"
+      ],
+      "tol_mm3": 0.5,
+      "desc": "key_L of free height (diameter key_d) above the four ring screws at 45/135/225/315 deg, the ones an ISO 9409-1-50 flange needs: the least an L-shaped hex key needs.",
+      "msg": "外圈 45° 位置的 M6 螺钉上方被推杆挡住，拧不了：挪开横梁 / 杆根",
+      "msg_en": "A ring screw at 45/135/225/315° is covered by the pusher and cannot be reached: move the beam / rod root"
+    },
+    {
+      "id": "ring_extra",
+      "level": "warn",
+      "enabled": "(mount_screws == 2)*(ring > 0)",
+      "a": {
+        "csg": {
+          "union": [
+            {
+              "name": "ring_key_b1",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "key_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(0)",
+                "ring_pcd/2*sind(0)",
+                "base_t - ring_cbore_depth + ring_head_h + key_L/2"
+              ]
+            },
+            {
+              "name": "ring_key_b2",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "key_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(90)",
+                "ring_pcd/2*sind(90)",
+                "base_t - ring_cbore_depth + ring_head_h + key_L/2"
+              ]
+            },
+            {
+              "name": "ring_key_b3",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "key_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(180)",
+                "ring_pcd/2*sind(180)",
+                "base_t - ring_cbore_depth + ring_head_h + key_L/2"
+              ]
+            }
+          ]
+        },
+        "frame": "F_mount"
+      },
+      "b": [
+        "tool_body",
+        "holder"
+      ],
+      "tol_mm3": 0.5,
+      "desc": "The same for the three extra ring holes on the axes (0/90/180 deg), as a note: the one at 0 deg lies under the leaning rod.",
+      "msg": "外圈轴线位置的备用孔上方净空不足（标出的位置，在杆倾斜的一侧）：用球头内六角扳手斜着拧，或这个孔不装螺钉",
+      "msg_en": "An extra ring hole on the axes has too little room above it (marked, on the side the rod leans to): use a ball-end hex key at an angle, or leave that hole empty"
+    },
+    {
+      "id": "ring_driver",
+      "level": "warn",
+      "enabled": "(mount_screws == 2)*(ring > 0)",
+      "a": {
+        "csg": {
+          "union": [
+            {
+              "name": "ring_drv_a1",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "driver_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(45)",
+                "ring_pcd/2*sind(45)",
+                "base_t - ring_cbore_depth + ring_head_h + driver_L/2"
+              ]
+            },
+            {
+              "name": "ring_drv_a2",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "driver_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(135)",
+                "ring_pcd/2*sind(135)",
+                "base_t - ring_cbore_depth + ring_head_h + driver_L/2"
+              ]
+            },
+            {
+              "name": "ring_drv_a3",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "driver_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(225)",
+                "ring_pcd/2*sind(225)",
+                "base_t - ring_cbore_depth + ring_head_h + driver_L/2"
+              ]
+            },
+            {
+              "name": "ring_drv_a4",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "driver_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(315)",
+                "ring_pcd/2*sind(315)",
+                "base_t - ring_cbore_depth + ring_head_h + driver_L/2"
+              ]
+            },
+            {
+              "name": "ring_drv_b1",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "driver_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(0)",
+                "ring_pcd/2*sind(0)",
+                "base_t - ring_cbore_depth + ring_head_h + driver_L/2"
+              ]
+            },
+            {
+              "name": "ring_drv_b2",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "driver_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(90)",
+                "ring_pcd/2*sind(90)",
+                "base_t - ring_cbore_depth + ring_head_h + driver_L/2"
+              ]
+            },
+            {
+              "name": "ring_drv_b3",
+              "cylinder": {
+                "r": "key_d/2",
+                "h": "driver_L"
+              },
+              "pos": [
+                "ring_pcd/2*cosd(180)",
+                "ring_pcd/2*sind(180)",
+                "base_t - ring_cbore_depth + ring_head_h + driver_L/2"
+              ]
+            }
+          ]
+        },
+        "frame": "F_mount"
+      },
+      "b": [
+        "tool_body",
+        "holder"
+      ],
+      "tol_mm3": 0.5,
+      "desc": "A straight driver (driver_L long) from above the ring screws; the phone is taken off for mounting.",
+      "msg": "外圈有 M6 螺钉上方不能用直螺丝刀（标出的位置被挡），要用短的 L 型内六角扳手",
+      "msg_en": "Some ring screws cannot take a straight driver (blocked at the marked spot); use a short L-shaped hex key"
+    },
+    {
       "id": "pcb_fit",
       "a": "pcb",
       "b": [
@@ -3249,7 +3794,14 @@
     "beam_web_h": "Height of that web above the tool face.",
     "beam_web_to": "F_tool y where the web ends: 0.5 mm inside the side face of the bar neck.",
     "tcp_s": "T_tcp along the bar from the tool face: rod_L less the part of the arc beyond tcp_ang.",
-    "spine_L": "Length of the spine along the support plane, from the MagSafe centre (S_mount) to the joint with the beam (J_foot). Fixed; the solver turns the phone so that this joint lies on the beam mid-plane x = beam_x, and the beam height follows."
+    "spine_L": "Length of the spine along the support plane, from the MagSafe centre (S_mount) to the joint with the beam (J_foot). Fixed; the solver turns the phone so that this joint lies on the beam mid-plane x = beam_x, and the beam height follows.",
+    "ring": "1 = the universal base: besides the four holes of hole_*, seven clearance holes for M6 on ring_pcd, with counterbores from the tool side, for an ISO 9409-1-50-4-M6 flange (UR, Franka). They are cut in F_mount, so they turn with the pusher: four at 45/135/225/315 deg (on the flange at every mount_rot that is a multiple of 90) and three on the axes at 0/90/180 deg (on the flange at 45 + a multiple of 90). The hole at 270 deg is left out: it lies under the holder beam. 0 = no ring.",
+    "ring_pcd": "Bolt circle of the ring holes (ISO 9409-1-50: 50).",
+    "ring_hole_d": "Clearance hole of the ring screws (M6: 6.6).",
+    "ring_cbore_d": "Counterbore of the ring screws, from the tool side (M6 socket head: 11). Keep base_R at least 2 mm larger than ring_pcd/2 + ring_cbore_d/2.",
+    "ring_cbore_depth": "Counterbore depth of the ring screws from the tool face; base_t - ring_cbore_depth is the plate under the head. 5 leaves 5 mm, an M6 x 12 then goes 7 mm into the flange and its head stands 1 mm proud.",
+    "ring_head_d": "Head diameter of the ring screws, for the screw-head check (M6 socket head: 10).",
+    "ring_head_h": "Head height of the ring screws, for the access checks (M6 socket head: 6)."
   },
   "shapes": {
     "connector_b": {

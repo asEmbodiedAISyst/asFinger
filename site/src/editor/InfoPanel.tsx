@@ -121,7 +121,7 @@ export function InfoPanel({ group, it, selection, result, carrier, joint }: Prop
             {/* notes that block nothing, without the rule id and volume at the end */}
             {(result?.warnings ?? []).map((w) => <div key={w} className="row"><dt>{t('mountNote')}</dt><dd>{w.replace(/\s*\([\w-]+: [\d.]+ mm³\)$/, '')}</dd></div>)}
           </dl>
-          <p className="note mute">{t('basePatternNote')}</p>
+          <p className="note mute">{t(it.turnsWithMount ? 'basePatternNoteTurns' : 'basePatternNote')}</p>
         </div>
       )}
       {it.info && <Rows rows={it.info} />}

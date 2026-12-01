@@ -37,7 +37,7 @@ The tool is made of five groups.
 | Group | Selection | Effect |
 | --- | --- | --- |
 | Carrier | Human hand, custom flange · reBot Arm RS, Franka FR3, UR5e · Unitree G1 | Sets the flange hole pattern and the default mounting angle. |
-| Mount adapter | None · Connector A + B, fused connector (reBot) · G1 wrist adapter | Sets the hole pattern, the height and the screw direction of the pusher base. |
+| Mount adapter | None, universal flange · Connector A + B, fused connector (reBot) · G1 wrist adapter | Sets the hole pattern, the height and the screw direction of the pusher base. |
 | Pusher | Pad, Round, Square | The rod and the phone holder. Pad: a 22 × 22 square bar whose end is an R15 finger pad (the tactile finger without its sensor), printed in one piece. Round: the Ø15 rod, the one in use. Square: the earlier 10 × 10 rod with a flat end. All three have the same holder support: a 14 mm beam on the flange axis, tied to the rod root by a web between two flange screws, and the spine continued up the back of the holder. |
 | Tip | Standard tip · Soft TPU tip | Standard: the pusher's own end (a hemisphere on Round, the flat end on Square, the finger pad on Pad). Soft TPU tip (Pad only): the fingertip as a second body for TPU, with a switch under the card for the sensor: none or the 48 × 48 e-skin (pad recess, FPC groove, readout PCB pocket and cover). The TCP is defined here. |
 | Camera | None · iPhone 18 Pro, iPhone 17 Pro, iPhone 17, iPhone 16 Pro, iPhone 15 Pro, iPhone 14 Pro · RealSense D435i | Sets the phone dimensions and the lens positions. "None" builds the pusher without the phone, its holder and the camera solve. |
@@ -49,6 +49,7 @@ The groups depend on each other:
 - When you select a carrier, the editor also selects the default adapter of that carrier.
 - A tip can be made for one pusher: the Soft TPU tip fits the Pad only. When you change the pusher, a tip that does not fit goes back to the standard tip.
 - An adapter decides the hole pattern of the pusher base. With the adapter "None", the carrier decides it.
+- The "Universal flange" is not a separate part either: the pusher base is bolted straight onto the flange, as with "None", but it is Ø66 and has two hole patterns at once, the 4 × M3 rectangle of the reBot rotor and seven Ø6.6 holes on Ø50 for an ISO 9409-1-50-4-M6 flange (UR, Franka). Four of the seven are at 45° to the rod direction; three spare ones are on the axes, for mounting 45° round. The fourth one on the axes would lie under the holder beam and is left out. Both patterns turn with the pusher when the mounting angle changes, so the printed base is the same part on every carrier.
 - The carrier gives the default mounting angle, so that the phone is on top on every arm.
 - The Unitree G1 has no flange: its wrist holds the hand in a clamp ring. Only the "G1 wrist adapter" fits it. The adapter has the reBot hole pattern on its tool side, turned 90°, so the pusher sits on it as on a bare reBot flange and the rod leans down with the phone on top at wrist zero.
 - With the carrier "Custom flange", you enter the hole pattern in the pusher parameters. The base has four holes on one circle, as two opposite pairs.
