@@ -58,6 +58,8 @@ export interface SceneContent {
 // The parts that make up the pusher (the ones a config has are drawn): body, separate fingertip, PCB cover, the
 // readout PCB and the plug stand-in of the tactile finger, and the phone holder.
 const PUSHER_PARTS = ['tool_body', 'tip_tpu', 'pcb_cover', 'pcb', 'usb_plug', 'holder'];
+/** The parts of the mount adapter: bought or separate hardware that is not a part of the pusher (the PCB is). */
+const adapterParts = (meshes: PartMesh[]) => meshes.filter((m) => m.role === 'hardware' && !PUSHER_PARTS.includes(m.name));
 
 const TOOL_POSE = poseMatrix(ARM_MODELS.rebot_rs.flange)
   .multiply(new THREE.Matrix4().makeTranslation(0, 0, 9)).multiply(new THREE.Matrix4().makeRotationZ(Math.PI));
@@ -417,7 +419,7 @@ export class SceneView {
       // in the robot flange frame: flange face at z = 0, adapter parts on it, the pusher translucent on top
       const spec = c.carrier?.flange ?? (c.carrier?.customFlange ? customFlangeSpec(R.params) : undefined);
       this.root.add(this.flangeDisc(spec, new THREE.Matrix4(), 5));
-      for (const m of meshes) if (m.role === 'hardware') this.root.add(this.partMesh(m));
+      for (const m of adapterParts(meshes)) this.root.add(this.partMesh(m));
       const body = byName('tool_body'); if (body) this.root.add(this.partMesh(body, { opacity: 0.3 }));
       this.root.add(this.overlapMeshes(c));
       // The adapter's two faces: robot side = F_robot (F_adapter), tool side = F_adapter_tool; F_mount (the pusher base
@@ -512,12 +514,12 @@ export class SceneView {
         if (c.focus === 'pusher') focus = around(PUSHER_PARTS, 30);
         if (c.focus === 'camera') focus = around(['phone'], 40);
         if (c.focus === 'tip' && R.frames.T_tcp) focus = cube(R.frames.T_tcp.world.pos, 130);
-        if (c.focus === 'adapter') focus = around(meshes.filter((m) => m.role === 'hardware').map((m) => m.name), 45) ?? cube([0, 0, 0], 150);
+        if (c.focus === 'adapter') focus = around(adapterParts(meshes).map((m) => m.name), 45) ?? cube([0, 0, 0], 150);
         // ... and that part is outlined
         const mark = (names: string[]) => names.forEach((n) => { if (obj[n]) marked.push(obj[n]); });
         if (c.focus === 'pusher') mark(PUSHER_PARTS);
         if (c.focus === 'camera') mark(['phone']);
-        if (c.focus === 'adapter') mark(meshes.filter((m) => m.role === 'hardware').map((m) => m.name));
+        if (c.focus === 'adapter') mark(adapterParts(meshes).map((m) => m.name));
         if (c.focus === 'tip' && obj.tip_tpu) mark(['tip_tpu']);
         else if (c.focus === 'tip' && R.frames.T_tip) {
           // the tip is one body with the rod: an unseen ball just around it gives the outline its shape
