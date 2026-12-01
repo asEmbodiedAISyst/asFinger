@@ -69,6 +69,10 @@ A rule is skipped when one of its parts or frames is switched off by an option.
 | `screw_heads` | error | A screw head of the base overlaps the pusher (only with `mount_screws = 2`). |
 | `screw_access` | error | No room for a hex key above a screw (only with `mount_screws = 2`). |
 | `screw_driver` | warn | A straight driver cannot reach a screw (only with `mount_screws = 2`). |
+| `ring_heads` | error | A screw head of the M6 ring overlaps the pusher (only with `ring = 1`, the universal base). |
+| `ring_access` | error | No room for a hex key above one of the four ring screws at 45° (only with `ring = 1`). |
+| `ring_extra` | warn | No room for a hex key above one of the three spare ring holes on the axes (only with `ring = 1`). |
+| `ring_driver` | warn | A straight driver cannot reach a ring screw (only with `ring = 1`). |
 
 The default configs have two checks. The one on `J_foot` fails when the beam would be lower than `plate_t` above the tool face of the base. The one on `P_phone` fails when no phone angle up to 90° puts the spine on the beam.
 

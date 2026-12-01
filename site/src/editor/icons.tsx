@@ -61,6 +61,10 @@ const P: Record<Icon | 'chevron' | 'panel' | 'overall' | 'reset' | 'download' | 
   'adapter-none': (<>
     <path d="M10 30h28" /><path d="M10 30v6h28v-6" strokeDasharray="2 2.6" /><path d="M10 30v-8h28v8" /><path d="M17 22v8M31 22v8" /><path d="M22 22 26 10M30 22 34 10" />
   </>),
+  // the same with a wider base and two pairs of screws: the inner pair (reBot) and the outer pair (ISO 50)
+  'adapter-universal': (<>
+    <path d="M12 30h24" /><path d="M12 30v6h24v-6" strokeDasharray="2 2.6" /><path d="M6 30v-8h36v8z" /><path d="M10 22v8M38 22v8" /><path d="M19 22v8M29 22v8" strokeDasharray="2 2" /><path d="M22 22 26 10M30 22 34 10" />
+  </>),
   'adapter-ab': (<>
     <path d="M9 38h30" strokeDasharray="2 2.6" /><path d="M15 38v-6h18v6" /><path d="M9 34v-8h30v8" /><path d="M9 30H5M39 30h4" /><path d="M9 26v-6h30v6" /><path d="M15 20v6M33 20v6" /><path d="M22 20 25 9M29 20 32 9" />
   </>),

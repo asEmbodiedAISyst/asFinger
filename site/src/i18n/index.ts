@@ -94,6 +94,7 @@ const UI = {
   basePattern: { en: 'Pusher base holes (set by this adapter)', zh: '推杆底座孔位（由这个转接件决定）' },
   baseNoScrews: { en: 'No screws in the pusher base: the cup of connector part B is printed at its bottom and held on part A by the three set screws from the side.', zh: '推杆底座上没有螺钉：零件 B 的杯形直接打印在推杆底部，靠侧面 3 个顶丝固定在零件 A 上。' },
   basePatternNote: { en: 'Seen from the tool side, in the robot flange frame F_robot. The holes stay on this pattern when the mounting angle changes; only the pusher turns over them.', zh: '从工具一侧看，画在机械臂法兰坐标系 F_robot 里。改安装转角时孔位不动，转的是孔上面的推杆。' },
+  basePatternNoteTurns: { en: 'Seen from the tool side, in the robot flange frame F_robot. With this base the holes turn with the pusher when the mounting angle changes, so the printed part stays the same.', zh: '从工具一侧看，画在机械臂法兰坐标系 F_robot 里。用这个底座时，改安装转角孔位跟着推杆一起转，所以打印出来的零件不变。' },
   adapterHeight: { en: 'Flange face to base face', zh: '法兰面到底座安装面' },
   mountAngle: { en: 'Mounting angle', zh: '安装转角' },
   mountNote: { en: 'Mounting note', zh: '安装提示' },

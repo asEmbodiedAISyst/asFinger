@@ -30,6 +30,15 @@ export function FlangeDrawing({ spec }: { spec: FlangeSpec }) {
             <circle cx={X(x)} cy={Y(y)} r={holeR * 0.82 * k} className="fl-thread" />
           </g>
         ))}
+        {spec.ring && (
+          <>
+            <circle cx={c} cy={c} r={(spec.ring.pcd / 2) * k} className="fl-center" />
+            {spec.ring.angles.map((deg) => {
+              const a = (deg * Math.PI) / 180;
+              return <circle key={deg} cx={X((spec.ring!.pcd / 2) * Math.cos(a))} cy={Y((spec.ring!.pcd / 2) * Math.sin(a))} r={(spec.ring!.d / 2) * k} className="fl-hole" />;
+            })}
+          </>
+        )}
         {spec.pin && (() => {
           const a = (spec.pin.deg * Math.PI) / 180, x = (spec.pin.pcd / 2) * Math.cos(a), y = (spec.pin.pcd / 2) * Math.sin(a);
           return <circle cx={X(x)} cy={Y(y)} r={(spec.pin.d / 2) * k} className="fl-pin" />;
@@ -46,7 +55,7 @@ export function FlangeDrawing({ spec }: { spec: FlangeSpec }) {
         <g className="fl-axis-x"><line x1={c} y1={c} x2={c + 34} y2={c} /><text x={c + 38} y={c + 4}>X</text></g>
         <g className="fl-axis-y"><line x1={c} y1={c} x2={c} y2={c - 34} /><text x={c - 4} y={c - 38}>Y</text></g>
         <text x={X(holes[0][0]) - holeR * k - 3} y={Y(holes[0][1]) - holeR * k - 3} textAnchor="end" className="fl-txt">{spec.holes}× {spec.thread}</text>
-        <text x={c} y={S - 6} textAnchor="middle" className="fl-txt">{t('pcd', { pcd: spec.pcd })}{spec.outerD ? ` · ${t('outer', { d: spec.outerD })}` : ''}</text>
+        <text x={c} y={S - 6} textAnchor="middle" className="fl-txt">{t('pcd', { pcd: spec.pcd })}{spec.ring ? ` · ${spec.ring.angles.length}× Ø${spec.ring.d}, ${t('pcd', { pcd: spec.ring.pcd })}` : ''}{spec.outerD ? ` · ${t('outer', { d: spec.outerD })}` : ''}</text>
         {spec.pilot && <text x={c} y={Y(-(spec.pilot.d / 2)) + 12} textAnchor="middle" className="fl-txt mute">Ø{spec.pilot.d} {spec.pilot.fit}</text>}
       </svg>
       <figcaption>{t('flangeCaption')}</figcaption>

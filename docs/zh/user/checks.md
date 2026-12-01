@@ -69,6 +69,10 @@
 | `screw_heads` | error | 底座上的螺钉头碰到推杆（只在 `mount_screws = 2` 时检查）。 |
 | `screw_access` | error | 螺钉上方放不下内六角扳手（只在 `mount_screws = 2` 时检查）。 |
 | `screw_driver` | warn | 直螺丝刀够不到某个螺钉（只在 `mount_screws = 2` 时检查）。 |
+| `ring_heads` | error | 外圈 M6 螺钉头碰到推杆（只在 `ring = 1`、也就是通用法兰底座时检查）。 |
+| `ring_access` | error | 外圈 45° 位置的 4 个螺钉里，有一个上方放不下内六角扳手（只在 `ring = 1` 时检查）。 |
+| `ring_extra` | warn | 外圈轴线上的 3 个备用孔里，有一个上方放不下内六角扳手（只在 `ring = 1` 时检查）。 |
+| `ring_driver` | warn | 直螺丝刀够不到外圈的某个螺钉（只在 `ring = 1` 时检查）。 |
 
 默认配置有两条检查。针对 `J_foot` 的一条：竖梁低于底座工具侧端面以上 `plate_t` 时不通过。针对 `P_phone` 的一条：90° 以内没有能让支撑条接上竖梁的手机角度时不通过。
 

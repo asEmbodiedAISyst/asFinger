@@ -20,6 +20,8 @@ export interface FlangeSpec {
   outerD?: number;            // flange outer diameter (drawing only)
   pilot?: { d: number; fit?: string; depth?: string };   // centring recess
   pin?: { d: number; fit?: string; deg: number; pcd: number; depth?: string };
+  /** a second set of holes on its own circle (the M6 ring of the universal base); angles from +X of the flange frame */
+  ring?: { pcd: number; d: number; angles: number[] };
   screws: Txt;                // which screws, how many
   note?: Txt;
   source: Txt;
@@ -93,19 +95,31 @@ export function baseHoleAngles(P: Record<string, number>): number[] {
   return [a, a + b, a + 180, a + 180 + b];
 }
 
+/** The ring holes of the universal base, in the pusher base frame F_mount (deg from its +X, the side the rod leans
+ *  to): four for an ISO 9409-1-50 flange and three spare ones on the axes. The config leaves out 270, under the beam. */
+export const RING_ANGLES = [45, 135, 225, 315, 0, 90, 180];
+
 /** Drawing data for the hole pattern of the pusher base as it is now (follows the adapter, or the carrier when
  *  there is no adapter). Null when the base has no screws (mount_screws = 0: the connector cup is printed in). */
 export function basePatternSpec(P: Record<string, number>): FlangeSpec | null {
   if (!P.mount_screws) return null;
   const through = P.mount_screws === 2;
   const d = +P.hole_d.toFixed(2);
+  // the ring is cut in F_mount, which is turned by mount_rot from the robot flange frame of the drawing
+  const ring = through && P.ring > 0
+    ? { pcd: P.ring_pcd, d: +P.ring_hole_d.toFixed(2), angles: RING_ANGLES.map((a) => a + P.mount_rot) }
+    : undefined;
+  const ringTxt = ring
+    ? { en: `; for an ISO 9409-1-50 flange instead: ${ring.angles.length} × Ø${ring.d} on Ø${ring.pcd}, counterbore Ø${+P.ring_cbore_d.toFixed(2)} × ${+P.ring_cbore_depth.toFixed(2)} deep (4 × M6 used at a time)`,
+        zh: `；装 ISO 9409-1-50 法兰时改用：Ø${ring.pcd} 上 ${ring.angles.length} × Ø${ring.d}，沉孔 Ø${+P.ring_cbore_d.toFixed(2)} 深 ${+P.ring_cbore_depth.toFixed(2)}（每次用其中 4 个，M6）` }
+    : { en: '', zh: '' };
   return {
     title: { en: 'Pusher base holes', zh: '推杆底座孔位' },
-    pcd: P.hole_pcd, holes: 4, thread: `Ø${d}`, firstHoleDeg: P.hole_rot, outerD: 2 * P.base_R, holeAngles: baseHoleAngles(P),
+    pcd: P.hole_pcd, holes: 4, thread: `Ø${d}`, firstHoleDeg: P.hole_rot, outerD: 2 * P.base_R, holeAngles: baseHoleAngles(P), ring,
     threadDepth: '',
     screws: through
-      ? { en: `4 screws from the tool side: Ø${d} through holes, counterbore Ø${+P.cbore_d.toFixed(2)} × ${+P.cbore_depth.toFixed(2)} deep`,
-          zh: `4 个螺钉从工具一侧拧入：Ø${d} 通孔，沉孔 Ø${+P.cbore_d.toFixed(2)} 深 ${+P.cbore_depth.toFixed(2)}` }
+      ? { en: `4 screws from the tool side: Ø${d} through holes, counterbore Ø${+P.cbore_d.toFixed(2)} × ${+P.cbore_depth.toFixed(2)} deep${ringTxt.en}`,
+          zh: `4 个螺钉从工具一侧拧入：Ø${d} 通孔，沉孔 Ø${+P.cbore_d.toFixed(2)} 深 ${+P.cbore_depth.toFixed(2)}${ringTxt.zh}` }
       : { en: `4 screws from the adapter side into Ø${d} blind holes, ${+P.hole_depth.toFixed(1)} deep (self-tapping in the print)`,
           zh: `4 个螺钉从转接件一侧拧入 Ø${d} 盲孔，深 ${+P.hole_depth.toFixed(1)}（在打印件里自攻）` },
     source: '',
