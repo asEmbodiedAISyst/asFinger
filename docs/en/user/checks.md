@@ -51,7 +51,7 @@ A rule can also have:
 - `enabled`: an expression. The rule is skipped when it is 0.
 - `level`: `"error"` (default) or `"warn"`. An error is something that cannot be built. A warning is an inconvenience, for example a screw that needs a short hex key.
 
-A rule is skipped when one of its parts or frames is switched off by an option.
+A rule is skipped when a side of it is a part or frame that an option switched off. When a side is a list, only the members that are switched off are left out: the rule still tests the others, and it is skipped when none is left.
 
 `asfinger build` prints errors as `[interference]` lines and warnings as `[warning]` lines, and writes both to `report.json`. In Python, `m.interference()` returns the errors and `m.interference(level='warn')` the warnings. The web editor evaluates the same rules, shows the overlap in red, and blocks the STL export while an error exists.
 

@@ -52,3 +52,13 @@ def test_tpu_tip_and_sensor_switch():
     assert abs(rep['parts']['tip_tpu']['volume_cm3'] - rep0['parts']['tip_tpu']['volume_cm3']) < 0.5
     # the sensor cuts its groove and pocket into the bar
     assert rep['parts']['tool_body']['volume_cm3'] < rep0['parts']['tool_body']['volume_cm3']
+
+
+def test_screw_rules_without_the_sensor():
+    # Without the sensor there is no PCB cover. The rules that list it beside the bar still run on the bar.
+    from asfinger import interference as I
+
+    for m in (Model.load(PAD).set(mount_screws=2), Model.load(PAD).set(mount_screws=2, tip_split=1)):
+        assert 'pcb_cover' not in parts(m)
+        ran = {j['id'] for j in I.jobs(m.resolve(resolve=True))}
+        assert ran >= {'phone_vs_body', 'screw_heads', 'screw_access', 'screw_driver'}, ran
