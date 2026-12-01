@@ -51,7 +51,7 @@
 - `enabled`：表达式，值为 0 时跳过这条规则。
 - `level`：`"error"`（默认）或 `"warn"`。error 表示做不出来；warn 只是不方便，例如某个螺钉要用短的内六角扳手。
 
-规则涉及的零件或坐标系被选项关掉时，这条规则跳过。
+规则的某一侧是被选项关掉的零件或坐标系时，这条规则跳过。某一侧是列表时，只去掉其中被关掉的成员，剩下的照常检查；一个都不剩时才跳过。
 
 `asfinger build` 把 error 打印成 `[interference]` 行，把 warn 打印成 `[warning]` 行，两者都写进 `report.json`。在 Python 里，`m.interference()` 返回 error，`m.interference(level='warn')` 返回 warn。网页编辑器计算同样的规则，把重叠部分标成红色；只要有 error，就不能导出 STL。
 

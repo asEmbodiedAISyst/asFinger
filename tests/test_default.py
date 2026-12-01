@@ -120,6 +120,10 @@ def test_adapter_modes():
     bad = Model.load(DIRECT).set(mount_rot=180, beam_x=0)  # the default layout straight on the rotor
     ids = [x.split('(')[-1].split(':')[0] for x in bad.interference(bad.resolve(resolve=True))]
     assert 'screw_access' in ids, ids
+    # Without a phone the holder is gone. The screw rules list it beside the pusher body: they still test the body.
+    bare = Model.load(DIRECT).set(mount_rot=180, beam_x=0).set_options(phone=False, telephoto=False, lidar=False)
+    ids = [x.split('(')[-1].split(':')[0] for x in bare.interference(bare.resolve(resolve=True))]
+    assert 'screw_access' in ids, ids
 
 
 CONFIGS = [
@@ -369,6 +373,16 @@ def test_interference_rules():
     assert 'sight_to_tip' in [x.split('(')[-1].split(':')[0] for x in m.interference(m.resolve(resolve=True))]
     m = Model.load(CFG).set_options(phone=False)
     assert m.interference() == [], 'rules on switched-off parts are skipped'
+    from asfinger import interference as I
+
+    ran = {j['id'] for j in I.jobs(m.resolve(resolve=True))}
+    # a side that is gone skips its rule; a list side only loses the members that are gone
+    assert not ran & {'phone_vs_body', 'phone_vs_holder', 'holder_vs_rod', 'sight_to_tip'}, ran
+    assert 'adapter_vs_body' in ran, ran
+    m = Model.load(DIRECT).set_options(phone=False)
+    ran = {j['id'] for j in I.jobs(m.resolve(resolve=True))}
+    assert ran == {'screw_heads', 'screw_access', 'screw_driver'}, ran
+    assert I._side(['holder', 'phone'], m.resolve(), 'x') is False
 
 
 if __name__ == '__main__':

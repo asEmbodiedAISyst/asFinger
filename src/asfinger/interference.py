@@ -13,7 +13,8 @@ A side is a part name, {"part", "only": [node names], "skip": [node names]}, a l
 (a thin cylinder between two frame origins, shortened by `stop_before` at the far end and 1 mm at the near end),
 a check-only solid {"csg": node, "frame": F} (e.g. screw heads, a driver's access column),
 or a list of these (their union). A rule fails when the overlap volume exceeds `tol_mm3` (default 1 mm³).
-Rules whose parts or frames are switched off (see options.py) are skipped.
+A side whose part or frame is switched off (see options.py) does not exist, and its rule is skipped. In a list only
+the members that are switched off are left out: the rule is skipped when none of them is left.
 
 This module is pure Python: `jobs` only selects resolved CSG trees. Any backend that can build a resolved tree
 (mesh.py with manifold3d, or manifold-3d in the browser) intersects them; `run` does it with mesh.py.
@@ -56,8 +57,9 @@ def _union(nodes, name):
 
 def _side(spec, R, name):
     if isinstance(spec, list):
+        # the union of the members that exist: one that is switched off is left out, the others are still tested
         sides = [_side(s, R, f'{name}/{i}') for i, s in enumerate(spec)]
-        return None if any(s is False for s in sides) else _union(sides, name)
+        return False if all(s is False for s in sides) else _union([s for s in sides if s is not False], name)
     if isinstance(spec, str):
         spec = {'part': spec}
     if 'csg' in spec:  # a check-only solid, e.g. a screw head or a driver's access column
