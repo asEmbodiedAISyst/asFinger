@@ -18,6 +18,12 @@
 
 `axis` 是 `x`、`y` 或 `z`（默认 `z`）。`min` 和 `max` 是表达式。`msg` 是默认的提示信息，`msg_en` 是英文提示。`limits` 列出一些参数和各自的搜索范围：检查不通过时，提示里还会给出其它参数不变时，这些参数在哪些范围里可以求解并通过坐标系检查。在 Python 里用 `m.intervals(name, lo, hi)` 得到这些范围。
 
+用 `expr` 代替 `frame` 的检查只测试参数：表达式的值为 0 时不通过。写了 `enabled` 时，那个表达式为 0 就跳过这条检查。
+
+```json
+{"expr": "spoon_depth <= spoon_w/2", "enabled": "head == 1", "msg": "勺子：勺头深度超过了宽度的一半。", "msg_en": "..."}
+```
+
 `asfinger build` 和 `asfinger frames` 把没通过的检查逐条打印出来，每行以 `[check]` 开头。在 Python 里，`m.check()` 返回提示信息，`m.check(lang='en')` 返回英文的。
 
 ## 干涉规则
