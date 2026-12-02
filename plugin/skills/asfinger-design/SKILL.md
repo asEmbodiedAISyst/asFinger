@@ -17,7 +17,7 @@ The asFinger designer turns a small JSON object, the brief, into a tool that can
    - MCP: call `build_design` with the brief. It returns the status, errors, warnings, measured numbers, file paths and a sheet of four pictures.
    - Shell: save the brief as a file and run `asfinger design --brief brief.json -o out/NAME --views`. Exit code 0 means built. The result is also in `out/NAME/design.json`, the pictures in `out/NAME/views/`.
 4. **Correct and repeat.** For every error, change what the message says and build again with the complete brief, up to about four times. Remove a warning if you can. Look at the pictures: the working pose must look like the tool the person asked for, in use.
-5. **Report.** Tell the person what was built, the sizes that matter, what you assumed, which warnings stay, and where the files are (`print/*.stl` to print, `ipush_tool.xml` for MuJoCo, `configs/NAME.json` to edit further in the asFinger editor).
+5. **Report.** Tell the person what was built, the sizes that matter, what you assumed, which warnings stay, and where the files are (`print/*.stl` to print, `ipush_tool.xml` for MuJoCo, `configs/NAME.json` is an ordinary asFinger config that `asfinger build` builds again after an edit).
 
 ## Rules for you
 

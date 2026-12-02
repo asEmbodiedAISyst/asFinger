@@ -48,6 +48,12 @@ export class Engine {
     return this.call({ type: 'ranges', config, params, options, specs });
   }
 
+  /** One step of the designer (see `design` in worker.ts): 'start' with the request, 'reply' with the text of the
+   *  model, 'build' with a brief, 'guide'. `base` is the tool-rod config as text. */
+  design<T = any>(op: 'start' | 'reply' | 'build' | 'guide', a: string, base = ''): Promise<T> {
+    return this.call({ type: 'design', op, a, base });
+  }
+
   stl(kind: 'set' | 'part', name: string): Promise<{ file: string; bytes: ArrayBuffer; volume: number; bodies: number }> {
     return this.call({ type: 'stl', kind, name });
   }

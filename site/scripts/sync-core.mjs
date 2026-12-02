@@ -1,5 +1,6 @@
 // Copies what the browser needs from the rest of the repo into public/ (run before dev/build).
 //   src/asfinger/*.py       -> public/py/asfinger/   (pure-Python parts only; Pyodide runs them)
+//   src/asfinger/designer/  -> public/py/asfinger/designer/   (the designer page; again the pure-Python parts)
 //   hardware/configs/*.json -> public/configs/
 //   mesh assets used by the configs (hardware/assets/...) -> public/assets/...
 //   Pyodide runtime         -> public/pyodide/        (self-hosted, no CDN at runtime)
@@ -17,11 +18,12 @@ const PACKAGE = 'asfinger';
 const pySrc = join(repo, 'src', PACKAGE);
 const hardware = join(repo, 'hardware');
 
-const PURE = ['__init__.py', 'geom.py', 'expr.py', 'frames.py', 'csg.py', 'mjcf.py', 'options.py', 'interference.py'];
+const PURE = ['__init__.py', 'geom.py', 'expr.py', 'frames.py', 'csg.py', 'mjcf.py', 'options.py', 'interference.py',
+  ...['__init__.py', 'brief.py', 'catalog.py', 'heads.py', 'llm.py', 'loop.py', 'prompt.py', 'rules.py', 'web.py'].map((f) => `designer/${f}`)];
 const pyDir = join(pub, 'py', PACKAGE);
 rmSync(join(pub, 'py'), { recursive: true, force: true });
 mkdirSync(pyDir, { recursive: true });
-for (const f of PURE) cpSync(join(pySrc, f), join(pyDir, f));
+for (const f of PURE) { mkdirSync(dirname(join(pyDir, f)), { recursive: true }); cpSync(join(pySrc, f), join(pyDir, f)); }
 writeFileSync(join(pub, 'py', 'manifest.json'), JSON.stringify({ package: PACKAGE, files: PURE }));
 
 const cfgDir = join(pub, 'configs');

@@ -1,0 +1,16 @@
+---
+// Designer page, shared by every language (pages/designer.astro, pages/zh/designer.astro).
+import Base from '../layouts/Base.astro';
+import Designer from '../designer/Designer';
+import { PRODUCT, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const T = {
+  en: { title: `${PRODUCT.en} designer`, description: 'Describe a tool in words: a language model fills in a brief, and the browser builds and checks a printable end effector for your robot arm.', noscript: 'The designer needs JavaScript.' },
+  zh: { title: `${PRODUCT.zh} 设计器`, description: '用一句话描述工具：语言模型填写 brief，浏览器生成并检查可打印的机械臂末端执行器。', noscript: '设计器需要启用 JavaScript。' },
+}[lang];
+---
+<Base title={T.title} description={T.description} lang={lang} path="designer">
+  <Designer client:only="react" lang={lang} />
+  <noscript>{T.noscript}</noscript>
+</Base>

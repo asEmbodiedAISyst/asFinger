@@ -41,6 +41,9 @@
 | `src/asfinger/mjcf.py`、`preview.py`、`build.py` | 写各种输出文件。 |
 | `tests/test_default.py` | 针对 `hardware/configs/` 里配置的测试。 |
 | `tests/test_docs.py` | 文档的测试：两种语言页面一致，例子配置能生成。 |
+| `src/asfinger/designer/` | 设计器：目录、工具头（`heads.py` 写出 `hardware/configs/tool_rod.json`）、简表、规则、流程、模型、`asfinger design`、`asfinger-mcp`，以及给设计器页面用的 `web.py`。见[架构](../developer/architecture.md#设计器)。 |
+| `plugin/`、`.claude-plugin/marketplace.json` | 设计器的插件形式：MCP 服务入口和 skill。 |
+| `tests/test_designer.py` | 设计器的测试。 |
 | `tests/test_send.py`、`tests/test_fusion_addin.py` | `asfinger send` 的测试，以及用 `adsk` 模块的替身对 Fusion 插件做的测试。 |
 | `tests/test_release.py` | 发布 zip 的测试：每个包都能打出来，Fusion 的 zip 离开仓库也能用。 |
 | `hardware/configs/`、`hardware/assets/` | 配置和它们引用的网格。 |
@@ -53,7 +56,8 @@
 | `site/scripts/sync-core.mjs`、`sync-docs.mjs` | 构建前把包、配置和文档复制进网站。 |
 | `site/src/engine/` | web worker（Pyodide 和 Manifold）。 |
 | `site/src/editor/`、`site/src/data/`、`site/src/i18n/` | 编辑器、它的目录数据、它的文字。 |
-| `site/src/pages/`、`site/src/components/` | 首页和编辑器页面。 |
+| `site/src/designer/` | 设计器页面。 |
+| `site/src/pages/`、`site/src/components/` | 首页、编辑器页面和设计器页面。 |
 | `site/astro.config.mjs` | 网站地址、基础路径、Starlight 侧边栏。 |
 | `docs/en/`、`docs/zh/` | 文档源文件。 |
 | `.github/workflows/` | CI、网站部署，以及发布（`release.yml`）。 |

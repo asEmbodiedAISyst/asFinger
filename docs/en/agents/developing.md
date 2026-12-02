@@ -41,6 +41,9 @@ This page is for an agent that changes the code, the site or the documentation i
 | `src/asfinger/mjcf.py`, `preview.py`, `build.py` | Writers of the output files. |
 | `tests/test_default.py` | Tests of the configs in `hardware/configs/`. |
 | `tests/test_docs.py` | Tests of the documentation: same pages in both languages, the example config builds. |
+| `src/asfinger/designer/` | The designer: catalog, tool heads (`heads.py` writes `hardware/configs/tool_rod.json`), brief, rules, loop, models, `asfinger design`, `asfinger-mcp`, and `web.py` for the designer page. See [Architecture](../developer/architecture.md#the-designer). |
+| `plugin/`, `.claude-plugin/marketplace.json` | The designer as a plugin: the MCP server entry and the skill. |
+| `tests/test_designer.py` | Tests of the designer. |
 | `tests/test_send.py`, `tests/test_fusion_addin.py` | Tests of `asfinger send`, and of the Fusion add-in with stand-ins for the `adsk` modules. |
 | `tests/test_release.py` | Tests of the release zips: each bundle packs, and the Fusion zip works outside the repository. |
 | `hardware/configs/`, `hardware/assets/` | Configs and the meshes they import. |
@@ -53,7 +56,8 @@ This page is for an agent that changes the code, the site or the documentation i
 | `site/scripts/sync-core.mjs`, `sync-docs.mjs` | Copy the package, the configs and the docs into the site before a build. |
 | `site/src/engine/` | The web worker (Pyodide and Manifold). |
 | `site/src/editor/`, `site/src/data/`, `site/src/i18n/` | The editor, its catalog, its text. |
-| `site/src/pages/`, `site/src/components/` | The landing page and the editor page. |
+| `site/src/designer/` | The designer page. |
+| `site/src/pages/`, `site/src/components/` | The landing page, the editor page and the designer page. |
 | `site/astro.config.mjs` | Site address, base path, Starlight sidebar. |
 | `docs/en/`, `docs/zh/` | The documentation source. |
 | `.github/workflows/` | CI, the deployment of the site, and the release (`release.yml`). |

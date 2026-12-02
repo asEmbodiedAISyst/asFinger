@@ -64,15 +64,39 @@ site/src/engine/csg.ts          builds the resolved trees with manifold-3d (WebA
 site/src/engine/client.ts       the main-thread handle; only the newest solve request is kept
 site/src/editor/                the React user interface and the three.js view
 site/src/data/                  the catalog of carriers, adapters and cameras, and the labels of the parameters
+site/src/designer/              the designer page: the conversation with the model, the result and a three.js view
 ```
 
 The list `PURE` in `sync-core.mjs` names the modules that are copied. A module in that list must not import numpy or manifold3d. The interference rules reach the browser as resolved trees inside `resolved_json`, and `worker.ts` intersects them.
 
 `csg.ts` and `mesh.py` are two implementations of one step. A change in one must be made in the other.
 
+## The designer
+
+`src/asfinger/designer/` turns a request into a config. See [Design a tool from a request](../user/designer.md) for what it does.
+
+```text
+catalog.py     the carriers, adapters, cameras and tool heads a brief can name, with their parameters and ranges
+heads.py       writes hardware/configs/tool_rod.json from iphone17pro_default.json: the heads, the neck, the frame
+               W_use of the working pose, the table rules and the strength checks (a test compares the file)
+brief.py       validates a brief and writes it into the config
+rules.py       the rules on the solved and on the built tool, and the measured numbers; `Solids` is the mesh kernel
+loop.py        fit (the values the program chooses), one round, and the conversation with the model
+prompt.py      the instructions for the model, made from the catalog
+llm.py         the model: a server with the OpenAI chat protocol, Anthropic, a script, or a person (`Manual`)
+render.py      pictures from MuJoCo
+cli.py         `asfinger design`
+mcp_server.py  `asfinger-mcp`: the tools design_guide and build_design; plugin/ wraps it for chat programs
+web.py         the loop for the web page: `BrowserSolids` asks the kernel of the page instead of mesh.py
+```
+
+The model never writes geometry of the standard parts. It names catalog items and the working pose; `heads.py` holds the geometry in the config language, so the editor, the Fusion add-in and the checks read a design like any other config.
+
+The designer page (`site/src/designer/`) runs `web.py` in the same worker as the editor. Python stops at every turn of the model and the page brings the reply, from a chat window or from a provider that the browser calls with the key of the visitor. `worker.ts` gives Python a function `kernel` that returns the overlaps of the interference rules and the volume, the bodies and the size of the print. A change of what `rules.Solids` returns must be made in `web.BrowserSolids` and in `kernel`.
+
 ## The documentation site
 
-`site/scripts/sync-docs.mjs` copies `docs/en` and `docs/zh` into the content folder of Starlight, rewrites the links between pages, and writes `llms.txt` and `llms-full.txt`. The landing page and the editor are plain Astro pages in `site/src/pages`. See [Build, test and contribute](contributing.md#documentation).
+`site/scripts/sync-docs.mjs` copies `docs/en` and `docs/zh` into the content folder of Starlight, rewrites the links between pages, and writes `llms.txt` and `llms-full.txt`. The landing page, the editor and the designer are plain Astro pages in `site/src/pages`. See [Build, test and contribute](contributing.md#documentation).
 
 ## The Fusion add-in
 
