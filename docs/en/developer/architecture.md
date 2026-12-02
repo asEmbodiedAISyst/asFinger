@@ -92,7 +92,7 @@ web.py         the loop for the web page: `BrowserSolids` asks the kernel of the
 
 The model never writes geometry of the standard parts. It names catalog items and the working pose; `heads.py` holds the geometry in the config language, so the editor, the Fusion add-in and the checks read a design like any other config.
 
-The designer page (`site/src/designer/`) runs `web.py` in the same worker as the editor. Python stops at every turn of the model and the page brings the reply, from a chat window or from a provider that the browser calls with the key of the visitor. `worker.ts` gives Python a function `kernel` that returns the overlaps of the interference rules and the volume, the bodies and the size of the print. A change of what `rules.Solids` returns must be made in `web.BrowserSolids` and in `kernel`.
+The designer page (`site/src/designer/`) runs `web.py` in the same worker as the editor. Python stops at every turn of the model and the page brings the reply: the visitor pastes it from a chat model or an agent of their own. The page can also call a provider with the key of the visitor (build variable `PUBLIC_DESIGNER_KEY=1`) or a trial server (`PUBLIC_DESIGNER_API`); both are off in the published site. `worker.ts` gives Python a function `kernel` that returns the overlaps of the interference rules and the volume, the bodies and the size of the print. A change of what `rules.Solids` returns must be made in `web.BrowserSolids` and in `kernel`.
 
 ## The documentation site
 
