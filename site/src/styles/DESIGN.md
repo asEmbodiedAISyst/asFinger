@@ -8,6 +8,7 @@ The look of the site and the editor comes from `tokens.css`; change values there
 | Accent | `--accent`, `--accent-soft`, `--accent-ink` | Selection, primary action, focus ring. Nothing else is coloured. |
 | Status | `--ok`, `--warn`, `--danger` | Check results and export state. |
 | 3D | `--viewport-bg`, `--grid`, `--axis-x/y/z`, `--part-*` | Frames always use RGB = XYZ. Printed parts grey-blue, reference parts light grey, robots lighter still. |
+| Dimensions | `--dim` | The active dimension indicator (rod length, rod tilt) and its parameter row: magenta, apart from the accent of the selection outline, the axis colours and the status colours (`--warn` is already amber). A pinned, inactive indicator uses `--ink`. |
 | Type | `--font-sans`, `--font-mono`, `--fs-*` | System fonts (no web-font download). Numbers and frame names in mono. |
 | Shape | `--radius*`, `--space-*`, `--shadow`, `--shadow-float` | Soft 10 px radius, flat surfaces, a single light shadow; `--shadow-float` only for panels over the 3D view. |
 | Layout | `--float-gap`, `--header-h`, `--rail-w`, `--left-w`, `--right-w` | The editor is the 3D view with floating pieces: top strip, Config rail and panel, Inspect panel. |

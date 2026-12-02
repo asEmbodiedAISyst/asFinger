@@ -276,7 +276,7 @@ export class SceneView {
     if (!R || !this.dimPlace || (!this.dims.pinned && !this.dims.active)) return;
     const lang = this.last!.lang;
     const b = buildDims(R, this.dims, {
-      ink: css('--ink', '#15171c'), accent: css('--accent', '#2f5bd3'), resolution: this.resolution,
+      ink: css('--ink', '#15171c'), active: css('--dim', '#b5267d'), resolution: this.resolution,
       labels: { rod_L: tx(PARAMS.rod_L.label, lang), rod_tilt: tx(PARAMS.rod_tilt.label, lang) },
     });
     b.group.applyMatrix4(this.dimPlace);
