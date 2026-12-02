@@ -5,7 +5,7 @@ copied from there; tests/test_designer.py compares the two files, so a change on
 other side follows. Text here is English: it goes into the prompt of the language model.
 """
 
-from .heads import CONSTRAINTS, HEAD_PARAMS, HEADS
+from .heads import CONSTRAINTS, HEAD_PARAMS, HEADS, STRENGTH, USE_PARAMS
 
 # Robot flange patterns: the parameters of the pusher base when it is bolted straight onto the flange.
 FLANGES = {
@@ -36,7 +36,9 @@ FLANGES = {
 }
 
 # flange: entry of FLANGES; mount_rot: default angle of the pusher about the flange axis; direct: defaults that differ
-# when the base is bolted on without an adapter; payload_kg: what the arm carries at the flange (None = not an arm).
+# when the base is bolted on without an adapter; payload_kg: what the arm carries at the flange (None = not an arm);
+# wrist_R: radius in mm of a cylinder around the last link behind the flange (0 = no arm). The rules keep that
+# cylinder above the table in the working pose. These radii are estimates, not taken from drawings.
 CARRIERS = {
     'rebot_rs': {
         'name': 'reBot Arm RS',
@@ -46,6 +48,7 @@ CARRIERS = {
         'adapter': 'gripper_ab',
         'direct': {'mount_rot': 90},
         'payload_kg': 1.5,
+        'wrist_R': 35,
     },
     'franka_fr3': {
         'name': 'Franka FR3',
@@ -54,6 +57,7 @@ CARRIERS = {
         'mount_rot': 180,
         'adapter': 'none',
         'payload_kg': 3.0,
+        'wrist_R': 45,
     },
     'ur5e': {
         'name': 'UR5e',
@@ -62,6 +66,7 @@ CARRIERS = {
         'mount_rot': 90,
         'adapter': 'none',
         'payload_kg': 5.0,
+        'wrist_R': 38,
     },
     'unitree_g1': {
         'name': 'Unitree G1',
@@ -70,6 +75,7 @@ CARRIERS = {
         'mount_rot': 180,
         'adapter': 'g1_wrist',
         'payload_kg': 2.0,
+        'wrist_R': 32,
     },
     'hand': {
         'name': 'Human hand',
@@ -79,6 +85,7 @@ CARRIERS = {
         'adapter': 'gripper_ab',
         'direct': {'mount_rot': 90},
         'payload_kg': None,
+        'wrist_R': 0,
     },
 }
 
@@ -168,37 +175,38 @@ TOOLS = {
         'head': HEADS.index('ball'),
         'about': 'the plain rod with a hemispherical end, for pushing and poking',
         'params': [],
-        'defaults': {},
+        'defaults': {'use_flange': 0, 'load_N': 5},
     },
     'spoon': {
         'head': HEADS.index('spoon'),
         'about': 'a round bowl (a spherical cap) at the rod end, for scooping, stirring and serving; a ladle is a deep one',
         'params': ['spoon_w', 'spoon_depth', 'spoon_t', 'spoon_neck'],
-        'defaults': {'head_pitch': 15},
+        'defaults': {'use_flange': 75, 'use_attack': 0, 'load_N': 2},
     },
     'fork': {
         'head': HEADS.index('fork'),
         'about': 'a flat plate with 2 to 5 straight tines, for piercing and raking',
         'params': ['fork_n', 'fork_w', 'fork_L', 'fork_tine_w', 'fork_t', 'fork_root'],
-        'defaults': {'head_pitch': 10},
+        'defaults': {'use_flange': 75, 'use_attack': 20, 'load_N': 5},
     },
     'spatula': {
         'head': HEADS.index('spatula'),
         'about': 'a flat blade with a bevelled front edge, for turning, scraping and lifting; with spat_wall > 0 it gets a back wall and side walls and becomes a scoop, shovel or dustpan',
         'params': ['spat_w', 'spat_L', 'spat_t', 'spat_edge', 'spat_wall', 'spat_slots'],
-        'defaults': {'head_pitch': 15},
+        'defaults': {'use_flange': 75, 'use_attack': 15, 'load_N': 5},
     },
     'hook': {
         'head': HEADS.index('hook'),
         'about': 'a round bar bent into an arc with a ball end, for hanging, pulling and opening',
         'params': ['hook_R', 'hook_d', 'hook_sweep', 'hook_stem', 'hook_tip'],
-        'defaults': {'head_roll': 90},  # side-on to the camera: it sees into the bend
+        # hangs under a flange that looks down, side-on to the camera: it sees into the bend
+        'defaults': {'use_flange': 0, 'head_roll': 90, 'head_pitch': 0, 'load_N': 10},
     },
     'custom': {
         'head': HEADS.index('custom'),
         'about': 'a head put together from up to 40 boxes, cylinders and spheres that you place yourself (see "custom"), for a simple rigid tool that is none of the above',
         'params': [],
-        'defaults': {},
+        'defaults': {'use_flange': 75, 'use_attack': 0, 'load_N': 5},
     },
 }
 
@@ -214,9 +222,11 @@ COMMON_PARAMS = {
         'deg',
         'Turn of the whole tool about the flange axis. Leave it out to get the default of the carrier.',
     ),
-    'distance': (None, 60, 320, 'mm', 'Distance from the camera lens to the TCP (only with a camera).'),
+    'distance': (None, 130, 320, 'mm', 'Distance from the camera lens to the TCP (only with a camera).'),
+    **{k: (None, *v[1:5]) for k, v in USE_PARAMS.items()},
     'head_roll': HEAD_PARAMS['head_roll'][:5],
     'head_pitch': HEAD_PARAMS['head_pitch'][:5],
+    'neck_R': HEAD_PARAMS['neck_R'][:5],
 }
 
 # The printer the print must fit on, and how much of the payload the tool may use.
@@ -234,4 +244,14 @@ def param_table(tool=None):
     return out
 
 
-__all__ = ['ADAPTERS', 'CAMERAS', 'CARRIERS', 'COMMON_PARAMS', 'CONSTRAINTS', 'FLANGES', 'TOOLS', 'param_table']
+__all__ = [
+    'ADAPTERS',
+    'CAMERAS',
+    'CARRIERS',
+    'COMMON_PARAMS',
+    'CONSTRAINTS',
+    'FLANGES',
+    'STRENGTH',
+    'TOOLS',
+    'param_table',
+]

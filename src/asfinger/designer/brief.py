@@ -56,7 +56,7 @@ def _wrap(a):
 def fixed_params(brief):
     """The parameters that the carrier and the adapter decide (name -> value): the brief cannot set them."""
     carrier, adapter = C.CARRIERS[brief['carrier']], C.ADAPTERS[adapter_of(brief)]
-    out = {}
+    out = {'wrist_R': carrier['wrist_R']}
     if adapter['option'] is False:
         out.update(C.FLANGES[adapter.get('flange', carrier['flange'])])
     out.update(adapter['sets'])

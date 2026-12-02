@@ -138,8 +138,9 @@
     "distance": 163.3,
     "beam_x": 0,
     "head": 1,
-    "head_roll": 0,
-    "head_pitch": 0,
+    "head_roll": "0 if use_w < 0 else 180",
+    "head_pitch": "max(-90, min(90, use_rod - use_attack))",
+    "neck_R": 20,
     "spoon_w": 42,
     "spoon_depth": 11,
     "spoon_t": 2,
@@ -161,6 +162,14 @@
     "hook_sweep": 200,
     "hook_stem": 10,
     "hook_tip": 0.5,
+    "use_flange": 75,
+    "use_attack": 0,
+    "load_N": 5,
+    "use_clear": 10,
+    "wrist_R": 40,
+    "mat_E": 2500,
+    "mat_stress": 15,
+    "defl_share": 0.02,
     "spoon_a": "spoon_w/2",
     "spoon_Rs": "(spoon_a**2 + spoon_depth**2)/(2*spoon_depth)",
     "spoon_xc": "spoon_Rs - spoon_depth",
@@ -170,6 +179,15 @@
     "fork_pitch": "(fork_w - fork_tine_w)/(fork_n - 1)",
     "fork_edge": "min(12, fork_L/3)",
     "head_edge_keep": 0.6,
+    "use_w": "rod_tilt - use_flange",
+    "use_rod": "90 - abs(use_w)",
+    "neck_on": "(head > 0)*(abs(head_pitch) >= 0.5)",
+    "neck_sgn": "1 if head_pitch >= 0 else -1",
+    "neck_x": "neck_on*neck_R*2*sind(head_pitch/2)*abs(sind(head_pitch/2))",
+    "neck_z": "neck_on*neck_R*abs(sind(head_pitch))",
+    "tool_reach": "rod_L + neck_on*neck_R*abs(head_pitch)*pi/180 + sqrt(tcp_x**2 + tcp_y**2 + tcp_z**2)",
+    "rod_defl": "64*load_N*tool_reach**3/(3*pi*mat_E*rod_D**4)",
+    "rod_stress": "32*load_N*tool_reach/(pi*rod_D**3)",
     "custom_tcp_x": 0,
     "custom_tcp_y": 0,
     "custom_tcp_z": 10,
@@ -341,17 +359,17 @@
       },
       "result": {
         "pos": [
-          -40.061976,
+          -45.268275,
           -41.395,
-          91.591526
+          95.894385
         ],
         "quat": [
-          0.52199551,
-          0.0,
-          -0.85294823,
-          0.0
+          0.46267931,
+          -0.0,
+          -0.88652572,
+          -0.0
         ],
-        "solve_hash": "880bc805f332"
+        "solve_hash": "30b5645908b7"
       }
     },
     "B_back": {
@@ -595,6 +613,11 @@
     },
     "H_head": {
       "parent": "T_tip",
+      "pos": [
+        "neck_x*cosd(180 + head_roll)",
+        "neck_x*sind(180 + head_roll)",
+        "neck_z"
+      ],
       "rot": [
         {
           "axis": [
@@ -614,7 +637,46 @@
         }
       ],
       "module": "tip",
-      "desc": "Tool head frame at the rod end: +Z forward, +X the open side of the head (towards the camera when head_roll = 0), +Y across."
+      "desc": "Tool head frame at the end of the neck (at the rod end when head_pitch = 0): +Z forward, +X the open side of the head (towards the camera when head_roll = 0), +Y across."
+    },
+    "W_use": {
+      "parent": "T_tcp",
+      "rot": [
+        {
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "deg": "-head_pitch*(head > 0)"
+        },
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "deg": "-(180 + head_roll)*(head > 0)"
+        },
+        {
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "deg": "180 - use_w"
+        },
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "deg": "180*(use_w > 0)"
+        }
+      ],
+      "module": "tip",
+      "desc": "The working pose: origin at the TCP, +Z up, +X the level direction in which the rod points. The flange axis is use_flange away from straight down, in the upright plane of the rod tilt (the X-Z plane of this frame)."
     }
   },
   "parts": [
@@ -1305,7 +1367,7 @@
       "material": "PLA",
       "density": 1.24,
       "color": "#d9822b",
-      "desc": "The tool head at the rod end (parameter head). A part of its own, so that it can be printed in another material; the print set fuses it with the rod.",
+      "desc": "The tool head (parameter head) with the neck that carries it from the rod end. A part of its own, so that it can be printed in another material; the print set fuses it with the rod.",
       "csg": {
         "name": "head",
         "union": [
@@ -1338,6 +1400,11 @@
             "name": "custom",
             "use": "head_custom",
             "enabled": "head == 5"
+          },
+          {
+            "name": "neck",
+            "use": "head_neck",
+            "enabled": "neck_on"
           }
         ]
       },
@@ -1371,6 +1438,11 @@
           "name": "custom_col",
           "use": "head_custom_col",
           "enabled": "head == 5"
+        },
+        {
+          "name": "neck_col",
+          "use": "head_neck",
+          "enabled": "neck_on"
         }
       ]
     },
@@ -2073,6 +2145,40 @@
       "enabled": "head == 4",
       "msg": "钩子：弯钩半径小于钩身粗细。加大 hook_R 或减小 hook_d。",
       "msg_en": "Hook: the bend is tighter than the hook is thick. Raise hook_R or lower hook_d."
+    },
+    {
+      "expr": "neck_R >= rod_D/2 + 1",
+      "enabled": "neck_on",
+      "msg": "颈部：弯曲半径小于杆的半径。加大 neck_R 或减小 rod_D。",
+      "msg_en": "Neck: the bend is tighter than the rod is thick. Raise neck_R or lower rod_D."
+    },
+    {
+      "expr": "rod_defl <= defl_share*tool_reach",
+      "msg": "强度：在 load_N 作用下，TCP 的挠度超过了底座到 TCP 长度的 2 %（rod_defl > defl_share*tool_reach）。加大 rod_D、缩短 rod_L，或者在任务用不到这么大力时减小 load_N。",
+      "msg_en": "Strength: under load_N the TCP gives way by more than 2 % of the length from the base to the TCP (rod_defl > defl_share*tool_reach). Raise rod_D, shorten rod_L, or lower load_N if the task needs less force."
+    },
+    {
+      "expr": "rod_stress <= mat_stress",
+      "msg": "强度：load_N 在杆根部产生的弯曲应力超过了打印塑料的许用值（rod_stress > mat_stress）。加大 rod_D、缩短 rod_L 或减小 load_N。",
+      "msg_en": "Strength: load_N bends the rod at its root beyond what printed plastic is trusted with (rod_stress > mat_stress). Raise rod_D, shorten rod_L or lower load_N."
+    },
+    {
+      "expr": "6*load_N*fork_L/(fork_n*fork_tine_w*fork_t**2) <= mat_stress",
+      "enabled": "head == 2",
+      "msg": "强度：叉齿太细，齿尖承受不了 load_N。加大 fork_t 或 fork_tine_w、缩短 fork_L，或减小 load_N。",
+      "msg_en": "Strength: the tines are too thin for load_N at their tips. Raise fork_t or fork_tine_w, shorten fork_L, or lower load_N."
+    },
+    {
+      "expr": "6*load_N*spat_L/(spat_w*spat_t**2) <= mat_stress",
+      "enabled": "head == 3",
+      "msg": "强度：铲面太薄，前缘承受不了 load_N。加大 spat_t、缩短 spat_L，或减小 load_N。",
+      "msg_en": "Strength: the blade is too thin for load_N at its front edge. Raise spat_t, shorten spat_L, or lower load_N."
+    },
+    {
+      "expr": "32*load_N*2*hook_R/(pi*hook_d**3) <= mat_stress",
+      "enabled": "head == 4",
+      "msg": "强度：钩身太细，弯钩处承受不了 load_N。加大 hook_d、减小 hook_R，或减小 load_N。",
+      "msg_en": "Strength: the hook is too thin for load_N in its bend. Raise hook_d, lower hook_R, or lower load_N."
     }
   ],
   "interference": [
@@ -2717,6 +2823,91 @@
       "desc": "Line from the main camera to the TCP of the head, stopping 1.5 mm before it. The head or the rod in the way means that the camera does not see the working point.",
       "msg": "相机看不到工具头的 TCP：被工具头或杆挡住了。把工具头侧过来对着相机（head_roll 取 90 或 -90），或调整 head_pitch",
       "msg_en": "The camera does not see the TCP of the head: the head or the rod is in the way. Turn the head sideways to the camera (head_roll 90 or -90), or change head_pitch"
+    },
+    {
+      "id": "table_vs_camera",
+      "a": {
+        "csg": {
+          "name": "table",
+          "sim": "none",
+          "box": {
+            "size": [
+              900,
+              900,
+              300
+            ]
+          },
+          "pos": [
+            0,
+            0,
+            "use_clear - 150"
+          ]
+        },
+        "frame": "W_use"
+      },
+      "b": [
+        "phone",
+        "holder"
+      ],
+      "desc": "In the working pose (frame W_use) everything lower than use_clear above the TCP is the table. The phone and its holder must stay above it.",
+      "msg": "按工作姿态摆放时，手机或卡扣低于 TCP 所在的桌面：加大 use_flange（让法兰更接近水平，手机转到杆的上方）、加长 rod_L，或加大 distance",
+      "msg_en": "In the working pose the phone or its holder is lower than the surface under the TCP: raise use_flange (the flange more level, so the phone is above the rod), lengthen rod_L, or raise distance"
+    },
+    {
+      "id": "table_vs_wrist",
+      "a": {
+        "csg": {
+          "name": "table",
+          "sim": "none",
+          "box": {
+            "size": [
+              900,
+              900,
+              300
+            ]
+          },
+          "pos": [
+            0,
+            0,
+            "use_clear - 150"
+          ]
+        },
+        "frame": "W_use"
+      },
+      "b": [
+        {
+          "csg": {
+            "name": "wrist",
+            "sim": "none",
+            "enabled": "wrist_R > 0",
+            "cylinder": {
+              "r": "max(wrist_R, 1)",
+              "from": [
+                0,
+                0,
+                -120
+              ],
+              "to": [
+                0,
+                0,
+                -1
+              ]
+            }
+          },
+          "frame": "F_robot"
+        },
+        {
+          "part": "tool_body",
+          "only": [
+            "base"
+          ]
+        },
+        "adapter_a",
+        "adapter_b"
+      ],
+      "desc": "In the working pose the base of the tool and the last link of the robot (a cylinder of radius wrist_R behind the flange) must stay above the table.",
+      "msg": "按工作姿态摆放时，底座或机器人手腕低于 TCP 所在的桌面：加长 rod_L、减小 use_flange，或调整 rod_tilt",
+      "msg_en": "In the working pose the base of the tool or the wrist of the robot is lower than the surface under the TCP: lengthen rod_L, lower use_flange, or change rod_tilt"
     }
   ],
   "param_notes": {
@@ -2758,8 +2949,9 @@
     "ring_head_d": "Head diameter of the ring screws, for the screw-head check (M6 socket head: 10).",
     "ring_head_h": "Head height of the ring screws, for the access checks (M6 socket head: 6).",
     "head": "Which head sits at the rod end: 0 = ball, 1 = spoon, 2 = fork, 3 = spatula, 4 = hook, 5 = custom. custom = the shapes of the part tool_head named \"custom\" (see asfinger.designer).",
-    "head_roll": "Turn of the head about the rod axis. 0 = its open side faces the camera.",
-    "head_pitch": "Bend of the head at the rod end, towards its open side.",
+    "head_roll": "Turn of the head about the rod axis. 0 = its open side faces the camera. Left out, it follows from the working pose: the open side looks up.",
+    "head_pitch": "Bend of the neck between the rod and the head, towards the open side of the head. Left out, it follows from the working pose: the head reaches use_attack.",
+    "neck_R": "Radius of the bend of the neck, to its centre line. The neck is as thick as the rod.",
     "spoon_w": "Spoon: width of the round bowl at its rim.",
     "spoon_depth": "Spoon: depth of the bowl, outside. At most half the width.",
     "spoon_t": "Spoon: wall thickness of the bowl.",
@@ -2780,7 +2972,15 @@
     "hook_d": "Hook: thickness (diameter) of the hook.",
     "hook_sweep": "Hook: angle that the bend covers.",
     "hook_stem": "Hook: straight part between the rod end and the bend.",
-    "hook_tip": "Hook: thickness at the end as a share of hook_d. The end is a ball, not a point."
+    "hook_tip": "Hook: thickness at the end as a share of hook_d. The end is a ball, not a point.",
+    "use_flange": "Working pose: angle of the flange axis from straight down. 0 = the flange looks down at the table, 90 = it is level.",
+    "use_attack": "Working pose: angle of the forward axis of the head (+Z) below the horizontal. 0 = level, 90 = straight down.",
+    "load_N": "Force at the TCP while the tool works, across the rod. 1 N holds about 100 g.",
+    "use_clear": "Working pose: the least height of the phone, its holder and the wrist above the TCP, in mm.",
+    "wrist_R": "Radius in mm of the last link of the robot behind the flange, as a cylinder 120 mm long. 0 = no wrist (a hand).",
+    "mat_E": "Stiffness of the printed material in MPa (PLA, printed).",
+    "mat_stress": "Bending stress in MPa that the printed material is trusted with (PLA across its layers, with a margin).",
+    "defl_share": "How far the TCP may give way under load_N, as a share of the length from the base to the TCP."
   },
   "shapes": {
     "connector_b": {
@@ -4829,6 +5029,227 @@
           "sphere": {
             "r": "rod_D/2"
           }
+        }
+      ]
+    },
+    "head_neck": {
+      "name": "neck",
+      "union": [
+        {
+          "name": "neck_seg0",
+          "cylinder": {
+            "r": "rod_D/2",
+            "from": [
+              "neck_sgn*neck_R*(1 - cosd(0.0*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.0*abs(head_pitch))"
+            ],
+            "to": [
+              "neck_sgn*neck_R*(1 - cosd(0.125*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.125*abs(head_pitch))"
+            ]
+          }
+        },
+        {
+          "name": "neck_ball1",
+          "sphere": {
+            "r": "rod_D/2"
+          },
+          "pos": [
+            "neck_sgn*neck_R*(1 - cosd(0.125*abs(head_pitch)))",
+            0,
+            "-neck_R*sind(0.125*abs(head_pitch))"
+          ]
+        },
+        {
+          "name": "neck_seg1",
+          "cylinder": {
+            "r": "rod_D/2",
+            "from": [
+              "neck_sgn*neck_R*(1 - cosd(0.125*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.125*abs(head_pitch))"
+            ],
+            "to": [
+              "neck_sgn*neck_R*(1 - cosd(0.25*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.25*abs(head_pitch))"
+            ]
+          }
+        },
+        {
+          "name": "neck_ball2",
+          "sphere": {
+            "r": "rod_D/2"
+          },
+          "pos": [
+            "neck_sgn*neck_R*(1 - cosd(0.25*abs(head_pitch)))",
+            0,
+            "-neck_R*sind(0.25*abs(head_pitch))"
+          ]
+        },
+        {
+          "name": "neck_seg2",
+          "cylinder": {
+            "r": "rod_D/2",
+            "from": [
+              "neck_sgn*neck_R*(1 - cosd(0.25*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.25*abs(head_pitch))"
+            ],
+            "to": [
+              "neck_sgn*neck_R*(1 - cosd(0.375*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.375*abs(head_pitch))"
+            ]
+          }
+        },
+        {
+          "name": "neck_ball3",
+          "sphere": {
+            "r": "rod_D/2"
+          },
+          "pos": [
+            "neck_sgn*neck_R*(1 - cosd(0.375*abs(head_pitch)))",
+            0,
+            "-neck_R*sind(0.375*abs(head_pitch))"
+          ]
+        },
+        {
+          "name": "neck_seg3",
+          "cylinder": {
+            "r": "rod_D/2",
+            "from": [
+              "neck_sgn*neck_R*(1 - cosd(0.375*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.375*abs(head_pitch))"
+            ],
+            "to": [
+              "neck_sgn*neck_R*(1 - cosd(0.5*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.5*abs(head_pitch))"
+            ]
+          }
+        },
+        {
+          "name": "neck_ball4",
+          "sphere": {
+            "r": "rod_D/2"
+          },
+          "pos": [
+            "neck_sgn*neck_R*(1 - cosd(0.5*abs(head_pitch)))",
+            0,
+            "-neck_R*sind(0.5*abs(head_pitch))"
+          ]
+        },
+        {
+          "name": "neck_seg4",
+          "cylinder": {
+            "r": "rod_D/2",
+            "from": [
+              "neck_sgn*neck_R*(1 - cosd(0.5*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.5*abs(head_pitch))"
+            ],
+            "to": [
+              "neck_sgn*neck_R*(1 - cosd(0.625*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.625*abs(head_pitch))"
+            ]
+          }
+        },
+        {
+          "name": "neck_ball5",
+          "sphere": {
+            "r": "rod_D/2"
+          },
+          "pos": [
+            "neck_sgn*neck_R*(1 - cosd(0.625*abs(head_pitch)))",
+            0,
+            "-neck_R*sind(0.625*abs(head_pitch))"
+          ]
+        },
+        {
+          "name": "neck_seg5",
+          "cylinder": {
+            "r": "rod_D/2",
+            "from": [
+              "neck_sgn*neck_R*(1 - cosd(0.625*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.625*abs(head_pitch))"
+            ],
+            "to": [
+              "neck_sgn*neck_R*(1 - cosd(0.75*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.75*abs(head_pitch))"
+            ]
+          }
+        },
+        {
+          "name": "neck_ball6",
+          "sphere": {
+            "r": "rod_D/2"
+          },
+          "pos": [
+            "neck_sgn*neck_R*(1 - cosd(0.75*abs(head_pitch)))",
+            0,
+            "-neck_R*sind(0.75*abs(head_pitch))"
+          ]
+        },
+        {
+          "name": "neck_seg6",
+          "cylinder": {
+            "r": "rod_D/2",
+            "from": [
+              "neck_sgn*neck_R*(1 - cosd(0.75*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.75*abs(head_pitch))"
+            ],
+            "to": [
+              "neck_sgn*neck_R*(1 - cosd(0.875*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.875*abs(head_pitch))"
+            ]
+          }
+        },
+        {
+          "name": "neck_ball7",
+          "sphere": {
+            "r": "rod_D/2"
+          },
+          "pos": [
+            "neck_sgn*neck_R*(1 - cosd(0.875*abs(head_pitch)))",
+            0,
+            "-neck_R*sind(0.875*abs(head_pitch))"
+          ]
+        },
+        {
+          "name": "neck_seg7",
+          "cylinder": {
+            "r": "rod_D/2",
+            "from": [
+              "neck_sgn*neck_R*(1 - cosd(0.875*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(0.875*abs(head_pitch))"
+            ],
+            "to": [
+              "neck_sgn*neck_R*(1 - cosd(1.0*abs(head_pitch)))",
+              0,
+              "-neck_R*sind(1.0*abs(head_pitch))"
+            ]
+          }
+        },
+        {
+          "name": "neck_ball8",
+          "sphere": {
+            "r": "rod_D/2"
+          },
+          "pos": [
+            "neck_sgn*neck_R*(1 - cosd(1.0*abs(head_pitch)))",
+            0,
+            "-neck_R*sind(1.0*abs(head_pitch))"
+          ]
         }
       ]
     }

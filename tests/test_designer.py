@@ -2,6 +2,7 @@
 
 import copy
 import json
+import math
 import os
 import re
 
@@ -111,7 +112,7 @@ def test_custom_head(tmp_path):
     loose = copy.deepcopy(TBAR)
     loose['custom']['shapes'].append({'op': 'add', 'type': 'sphere', 'r': 5, 'pos': [0, 0, 80]})  # touches nothing
     r = loop.build_brief(loose, str(tmp_path / 'b'))
-    assert r['status'] == 'failed' and [i['rule'] for i in errors(r['issues'])] == ['one_body']
+    assert r['status'] == 'failed' and 'one_body' in [i['rule'] for i in errors(r['issues'])]
 
 
 def test_camera_distance_is_fitted(tmp_path):
@@ -121,11 +122,96 @@ def test_camera_distance_is_fitted(tmp_path):
     model, _, issues, fitted = loop.fit(short, cfg, os.path.join(ROOT, 'hardware'))
     assert 'distance' in fitted and not errors(issues)
     assert model.cfg['designer'] == {'brief': short, 'fitted': fitted}
-    # a distance in the brief is kept, and its failure is reported
+    # a distance in the brief that can be built is kept
+    d = fitted['distance']
     _, _, issues, fitted = loop.fit(
-        {**short, 'params': {'rod_L': 120, 'distance': 250}}, cfg, os.path.join(ROOT, 'hardware')
+        {**short, 'params': {'rod_L': 120, 'distance': d}}, cfg, os.path.join(ROOT, 'hardware')
     )
-    assert not fitted and errors(issues)
+    assert 'distance' not in fitted and not errors(issues)
+
+
+def _axis(T, k):
+    return [row[k] for row in T.R]
+
+
+def _dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+@pytest.mark.parametrize(
+    'head, flange, attack, tilt',
+    [(1, 75, 0, 30), (3, 75, 15, 30), (2, 0, 60, 30), (3, 0, 15, 40), (1, 90, 0, 10), (2, 20, 90, 0)],
+)
+def test_working_pose_turns_and_bends_the_head(head, flange, attack, tilt):
+    m = Model.load(TOOL_ROD)
+    m.log = lambda *a: None
+    m.set(head=head, use_flange=flange, use_attack=attack, rod_tilt=tilt)
+    w = m.resolve(resolve=True)['world']
+    up, forward = _axis(w['W_use'], 2), _axis(w['W_use'], 0)
+    cosd, sind = (lambda d: math.cos(math.radians(d))), (lambda d: math.sin(math.radians(d)))
+    # the flange axis is use_flange away from straight down, and the rod points forward and down
+    assert _dot(_axis(w['F_mount'], 2), up) == pytest.approx(-cosd(flange), abs=1e-6)
+    assert _dot(_axis(w['R_rod'], 2), forward) >= -1e-6 and _dot(_axis(w['R_rod'], 2), up) < 0
+    # the head points use_attack below the horizontal, with its open side up
+    assert _dot(_axis(w['H_head'], 2), up) == pytest.approx(-sind(attack), abs=1e-6)
+    assert _dot(_axis(w['H_head'], 0), up) == pytest.approx(cosd(attack), abs=1e-6)
+    # the neck is an arc that leaves the rod along its axis: the head origin is where the arc ends
+    P = m.resolve()['P']
+    p = math.radians(P['head_pitch'])
+    off = (w['T_tip'].inv() * w['H_head']).p
+    assert math.hypot(off[0], off[1]) == pytest.approx(P['neck_R'] * (1 - math.cos(p)), abs=1e-6)
+    assert off[2] == pytest.approx(P['neck_R'] * abs(math.sin(p)), abs=1e-6)
+
+
+@pytest.mark.parametrize('pitch', [-60, 0.2, 90])
+def test_neck_stays_one_body(pitch, tmp_path):
+    b = {'name': 't', 'carrier': 'ur5e', 'camera': 'none', 'tool': 'spatula', 'params': {'head_pitch': pitch}}
+    r = loop.build_brief(b, str(tmp_path))
+    assert r['status'] == 'ok', r['issues']
+    assert r['facts']['neck']['bend_deg'] == pitch
+
+
+def test_table_rule_keeps_the_phone_above_the_work(tmp_path):
+    flat = {'name': 't', 'carrier': 'ur5e', 'camera': 'iphone17pro', 'tool': 'spatula', 'params': {'use_flange': 0}}
+    r = loop.build_brief(flat, str(tmp_path / 'a'))
+    assert r['status'] == 'failed' and [i['rule'] for i in errors(r['issues'])] == ['table_vs_camera']
+    # without the phone the same pose is fine, and so is the level flange with it
+    r = loop.build_brief({**flat, 'camera': 'none'}, str(tmp_path / 'b'))
+    assert r['status'] == 'ok', r['issues']
+    r = loop.build_brief({**flat, 'params': {}}, str(tmp_path / 'c'))
+    assert r['status'] == 'ok' and r['facts']['working_pose']['camera_above_tcp_mm'] > 100
+
+
+def test_rod_diameter_follows_the_load():
+    with open(TOOL_ROD, encoding='utf-8') as f:
+        cfg = json.load(f)
+    hook = {'name': 't', 'carrier': 'ur5e', 'camera': 'none', 'tool': 'hook'}
+    picked = []
+    for load in (1, 10, 20):
+        model, _, issues, fitted = loop.fit({**hook, 'params': {'load_N': load}}, cfg, os.path.join(ROOT, 'hardware'))
+        assert not errors(issues)
+        picked.append(fitted['rod_D'])
+    assert picked == sorted(picked) and picked[0] < picked[-1] and set(picked) <= set(loop.ROD_D)
+    # a diameter in the brief is kept, and the check says when it is too thin
+    _, _, issues, fitted = loop.fit(
+        {**hook, 'params': {'load_N': 20, 'rod_D': 10}}, cfg, os.path.join(ROOT, 'hardware')
+    )
+    assert 'rod_D' not in fitted and any('rod_D' in i['msg'] for i in errors(issues))
+    # the tines, the blade and the hook carry the load too
+    _, _, issues, _ = loop.fit(
+        {**hook, 'params': {'load_N': 20, 'hook_d': 5, 'hook_R': 30}}, cfg, os.path.join(ROOT, 'hardware')
+    )
+    assert any('hook_d' in i['msg'] for i in errors(issues))
+
+
+def test_program_replaces_a_distance_that_cannot_be_built():
+    with open(TOOL_ROD, encoding='utf-8') as f:
+        cfg = json.load(f)
+    b = {**SPOON, 'carrier': 'rebot_rs', 'params': {'rod_L': 120, 'distance': 300}}
+    _, _, issues, fitted = loop.fit(b, cfg, os.path.join(ROOT, 'hardware'))
+    assert not errors(issues) and C.COMMON_PARAMS['distance'][1] <= fitted['distance'] < 300
+    assert [i['rule'] for i in issues if i['level'] == 'warn'] == ['program_changed']
+    assert B.validate({**b, 'params': {'distance': 120}})  # closer than 130 mm is not a brief
 
 
 def test_loop_feeds_errors_back(tmp_path):
