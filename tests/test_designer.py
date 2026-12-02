@@ -258,6 +258,75 @@ def test_manual_model_waits_and_resumes(tmp_path):
         loop.resume(json.dumps(SPOON), Manual(prompt), out)
 
 
+def test_web_page_loop_matches_the_command_line(tmp_path, monkeypatch):
+    """designer/web.py with a kernel that answers as the page does (JSON text) gives the result of the command line."""
+    from asfinger import interference
+    from asfinger.designer import rules as RU
+    from asfinger.designer import web
+
+    home = str(tmp_path / 'web')
+    monkeypatch.setattr(web, 'HOME', home)
+    monkeypatch.setattr(web, 'BASE', os.path.join(home, 'hardware', 'configs', 'tool_rod.json'))
+    monkeypatch.setattr(web, 'RUN', os.path.join(home, 'run'))
+    monkeypatch.setattr(web, 'PROMPT', os.path.join(home, 'run', 'designer', 'prompt.md'))
+    with open(TOOL_ROD, encoding='utf-8') as f:
+        base = json.load(f)
+    for leaf in _leaves(base):  # the page loads meshes by their address; here they are files of the repository
+        if isinstance(leaf.get('file'), str):
+            leaf['file'] = os.path.join(ROOT, 'hardware', leaf['file'])
+    base = json.dumps(base)
+    asked = []
+
+    class PageSolids(web.BrowserSolids):
+        """The kernel of the page, played by mesh.py: the same JSON out, and the JSON that would go in is made."""
+
+        def _ask(self, model, R):
+            if self._last[0] is not R:
+                json.dumps(model.resolved_json(R))
+                asked.append(1)
+                report, sizes = RU.Solids().build(model, R, str(tmp_path / f'k{len(asked)}'))
+                answer = {
+                    'overlaps': [[job['id'], vol] for job, vol in interference.run(model, R)],
+                    'parts': {n: p['volume_cm3'] * 1000 for n, p in report['parts'].items()},
+                    'print_sets': {
+                        n: {'bodies': p['bodies'], 'volume': p['volume_cm3'] * 1000, 'size': sizes[n]}
+                        for n, p in report['print_sets'].items()
+                    },
+                }
+                self._last = (R, json.loads(json.dumps(answer)))
+            return self._last[1]
+
+    monkeypatch.setattr(web, 'BrowserSolids', PageSolids)
+    first = json.loads(web.start('a soup spoon', base, None))
+    assert first['status'] == 'pending' and first['rounds'] == []
+    assert [m['role'] for m in first['messages']] == ['system', 'user'] and 'a soup spoon' in first['prompt']
+    second = json.loads(web.reply(json.dumps({**SPOON, 'params': {'rod_L': 900}}), None))
+    assert second['status'] == 'pending' and len(second['messages']) == 4
+    assert [i['rule'] for i in second['rounds'][0]['issues']] == ['brief.params']
+    r = json.loads(web.reply('```json\n' + json.dumps(SPOON) + '\n```', None))
+    assert r['status'] == 'ok', r.get('rounds')
+    assert r['config_json']['params']['rod_L'] == 170
+
+    ref = loop.build_brief(SPOON, str(tmp_path / 'ref'), base=TOOL_ROD)
+    assert ref['status'] == 'ok'
+    assert r['facts']['print_size_mm'] == ref['facts']['print_size_mm']
+    assert r['facts']['mass_g'] == pytest.approx(ref['facts']['mass_g'], abs=0.5)
+    assert r['facts']['strength'] == ref['facts']['strength']
+    assert [(i['rule'], i['level']) for i in r['issues']] == [(i['rule'], i['level']) for i in ref['issues']]
+    assert json.loads(web.build(json.dumps(SPOON), base, None))['facts']['mass_g'] == r['facts']['mass_g']
+
+
+def _leaves(node):
+    """Every dict in a config (shapes nest in lists and under keys)."""
+    if isinstance(node, dict):
+        yield node
+        for v in node.values():
+            yield from _leaves(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _leaves(v)
+
+
 def test_model_from_environment():
     m = from_env(env={'DEEPSEEK_API_KEY': 'k'})
     assert (m.base_url, m.model, m.api_key) == ('https://api.deepseek.com', 'deepseek-flash', 'k')
