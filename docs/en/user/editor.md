@@ -62,6 +62,7 @@ Parameters that another group decides are read-only. They appear in the section 
 - Select a group or a card. The camera moves to that component and outlines it. Inspect then shows its data.
 - A chip in the selection bar shows one component alone. Click the chip again, or "Full assembly", to go back.
 - "Reset view" returns to the start view.
+- "Dimensions" marks the rod length (`rod_L`) and the rod tilt (`rod_tilt`) in the full assembly and in the pusher view, as dimensions of a drawing. The rod length runs from the rod root on the tool face of the base to the centre of the rod end face (`T_tip`); the rod tilt is the angle between the flange axis and the rod axis, at the centre of the base mounting face (`F_mount`). While the pointer is on one of these two parameters in Inspect, or you drag its slider, the view shows that one alone.
 - The frames are drawn with X red, Y green and Z blue. The full assembly shows `F_robot`, `F_mount` (the centre of the base mounting face), `T_tcp` and `C_cv`. The adapter view shows the robot-side face (`F_robot`, the same as `F_adapter`), the tool-side face (`F_adapter_tool`) and `F_mount`. See [Frames](frames.md).
 - A solid shown in red is an overlap that an interference rule found.
 

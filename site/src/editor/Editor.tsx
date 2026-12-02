@@ -32,6 +32,7 @@ import { Ico, Logo } from './icons';
 import { GuidePanel, GuideTour, type GuideSignal } from './Guide';
 import { GUIDE, type GuideEvent } from '../data/guide';
 import type { SceneContent } from './scene';
+import type { DimKey, DimState } from './dims';
 import { LangContext, LANGS, LANG_LABEL, PRODUCT, langPath, makeT, tx, type Lang } from '../i18n';
 import { THEMES, getTheme, setTheme, type Theme } from '../theme';
 import './editor.css';
@@ -92,6 +93,10 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
+  // dimension indicators in the view: pinned by the View toggle (not stored), or the parameter row in use
+  const [dimPinned, setDimPinned] = useState(false);
+  const [dimActive, setDimActive] = useState<DimKey | null>(null);
+  const dims = useMemo<DimState>(() => ({ pinned: dimPinned, active: dimActive }), [dimPinned, dimActive]);
   // light / dark: 'system' until the user picks one (read after mount: the server-rendered page cannot know it)
   const [theme, setThemeState] = useState<Theme>('system');
   useEffect(() => setThemeState(getTheme()), []);
@@ -322,7 +327,8 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
     <div ref={rootRef} className="editor" style={{ '--free-l': `${insets.l}px`, '--free-r': `${insets.r}px` } as React.CSSProperties}>
       <CenterPanel content={content} insets={insets} status={status} alerts={alerts}
         resetKey={resetKey} onResetView={() => setResetKey((k) => k + 1)} edited={nEdits} onResetParams={() => setEdits({})}
-        onGuide={() => setGuide((g) => (g === 'panel' ? 'closed' : 'panel'))} guideOn={guide !== 'closed'} onInteract={emit} />
+        onGuide={() => setGuide((g) => (g === 'panel' ? 'closed' : 'panel'))} guideOn={guide !== 'closed'} onInteract={emit}
+        dims={dims} onDims={() => setDimPinned((x) => !x)} />
       <header className="topbar">
         <div className="topbar-side">
           <div className="brand-pill float">
@@ -380,7 +386,7 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
         )}
         {showParams ? (
           <ParamsPanel config={config} result={result} ranges={ranges} edits={edits} fixed={fixed} customFlange={custom} onChange={onChange} presets={presets} onApplyPreset={onApplyPreset}
-            onResetAll={() => setEdits({})} exporters={exporters} onExport={onExport} exporting={exporting} error={error} />
+            onResetAll={() => setEdits({})} exporters={exporters} onExport={onExport} exporting={exporting} error={error} onDim={setDimActive} />
         ) : (
           <section className="params empty">
             <h2>{t('params')}</h2>

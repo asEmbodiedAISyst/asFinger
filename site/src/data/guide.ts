@@ -65,6 +65,7 @@ export const GUIDE: GuideStep[] = [
       { en: 'The View shows the full assembly and turns to the group you are configuring.', zh: '预览区始终显示整体装配，并转向你正在配置的那一组。' },
       [
         { en: 'Drag to orbit, right-drag to pan, scroll to zoom. "View" at the bottom resets the camera.', zh: '左键拖动旋转，右键拖动平移，滚轮缩放；底部的「视角」按钮恢复初始视角。' },
+        { en: '"Dimensions" at the bottom marks the rod length and the rod tilt in the view.', zh: '底部的「尺寸标注」在视图里标出杆长和杆倾角。' },
         { en: 'A part in the top bar shows that part alone. Click it again, or "Full assembly", to go back.', zh: '点顶部栏里的一个部件只看这个部件；再点一次或点「整体预览」回到整体。' },
         { en: 'A solid drawn in red overlaps another part and has to be fixed before the STL export.', zh: '显示为红色的实体与其它零件有干涉，需要先解决才能导出 STL。' },
       ],

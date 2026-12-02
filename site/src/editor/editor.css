@@ -88,6 +88,16 @@
   padding: 1px 4px; border-radius: 3px; white-space: nowrap; }
 .frame-label.weak { color: var(--ink-2); font-weight: 500; }
 .frame-label.accent { color: var(--accent); }
+/* dimension indicators (dims.ts): their own label layer above the frame labels; a solid chip that reads on both themes */
+.viewport-canvas .labels { z-index: 0; }   /* own stacking context, so that the dimension labels stay above them */
+.viewport-canvas .labels.dims { z-index: 1; }
+.dim-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+  font: 500 13px/1.35 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.dim-chip .dim-val { font-weight: 700; }
+.dim-label.on .dim-chip { color: var(--accent); border-color: var(--accent); }
+.param.dim-on > .param-top label { color: var(--accent); }
+.vp-bottom .dims-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 /* bottom line: status | caption | view reset, legend. It stops where the Inspect panel starts. */
 .vp-bottom { position: absolute; z-index: 1; left: var(--float-gap); right: calc(var(--free-r, 0px) + var(--float-gap)); bottom: var(--float-gap);
   display: flex; align-items: center; gap: var(--space-3); pointer-events: none; }

@@ -13,7 +13,9 @@ import ARMS from '../data/arms.json';
 import type { PartMesh, Pose, Resolved } from '../engine/types';
 import type { CatalogItem, FlangeSpec, JointTurn } from '../data/catalog';
 import { customFlangeSpec, holeAngles } from '../data/flanges';
-import { makeT, type Lang } from '../i18n';
+import { makeT, tx, type Lang } from '../i18n';
+import { PARAMS } from '../data/pusherParams';
+import { buildDims, disposeDims, type DimBuild, type DimState } from './dims';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -88,6 +90,14 @@ export class SceneView {
   // without an outline are drawn directly, as before.
   private composer: EffectComposer;
   private outline: OutlinePass;
+  // Dimension indicators (dims.ts): an overlay scene drawn after the picture (and its outline pass), with its own
+  // label layer above the frame labels. `dimPlace` puts the config's world into the scene; null = not in this view.
+  private over = new THREE.Scene();
+  private dimLabels: CSS2DRenderer;
+  private dims: DimState = { pinned: false, active: null };
+  private dimPlace: THREE.Matrix4 | null = null;
+  private dimBuild: DimBuild | null = null;
+  private resolution = new THREE.Vector2(1, 1);
 
   constructor(private host: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -96,6 +106,9 @@ export class SceneView {
     this.labels = new CSS2DRenderer();
     this.labels.domElement.className = 'labels';
     host.appendChild(this.labels.domElement);
+    this.dimLabels = new CSS2DRenderer();
+    this.dimLabels.domElement.className = 'labels dims';
+    host.appendChild(this.dimLabels.domElement);
     this.camera.up.set(0, 0, 1);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
@@ -153,6 +166,7 @@ export class SceneView {
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     this.clear();
+    disposeDims(this.dimBuild); this.dimBuild = null;
     this.outline.dispose(); this.composer.dispose();
     this.renderer.dispose();
     this.host.innerHTML = '';
@@ -164,6 +178,9 @@ export class SceneView {
     this.renderer.setSize(w, h);
     this.composer.setSize(w, h);
     this.labels.setSize(w, h);
+    this.dimLabels.setSize(w, h);
+    this.resolution.set(w, h);
+    this.dimBuild?.materials.forEach((m) => m.resolution.set(w, h));
     this.camera.aspect = w / h;
     this.applyShift();
   }
@@ -192,6 +209,72 @@ export class SceneView {
   private render() {
     if (this.outline.selectedObjects.length) this.composer.render(); else this.renderer.render(this.scene, this.camera);
     this.labels.render(this.scene, this.camera);
+    if (this.dimBuild) this.renderDims(this.dimBuild);
+  }
+
+  /** The dimensions over the picture: arrowheads keep their size on screen, and the two labels do not overlap. */
+  private renderDims(b: DimBuild) {
+    const h = this.host.clientHeight || 1, k = (2 * Math.tan((this.camera.fov * Math.PI) / 360)) / h, p = new THREE.Vector3();
+    this.over.updateMatrixWorld();
+    for (const a of b.arrows) {
+      a.getWorldPosition(p);
+      a.scale.setScalar(a.userData.px * k * p.distanceTo(this.camera.position));
+    }
+    this.renderer.autoClear = false;
+    this.renderer.render(this.over, this.camera);
+    this.renderer.autoClear = true;
+    this.dimLabels.render(this.over, this.camera);
+    // CSS2DRenderer centres each label on its point; only the inner chip is moved from there
+    const w = this.host.clientWidth || 1, scr = (o: THREE.Object3D) => {
+      const v = o.getWorldPosition(new THREE.Vector3()).project(this.camera);
+      return new THREE.Vector2((v.x * w) / 2, (-v.y * h) / 2);
+    };
+    const shift = new Map<HTMLElement, THREE.Vector2>();
+    for (const l of Object.values(b.labels)) {
+      const s = new THREE.Vector2();
+      if (l.from) {
+        // beside the point, on the side away from `from`: the chip's edge just clears the point
+        const d = scr(l.at).sub(scr(l.from));
+        const hw = l.chip.offsetWidth / 2, hh = l.chip.offsetHeight / 2;
+        if (d.lengthSq() > 1 && l.side) {
+          if (Math.abs(d.x) > Math.abs(d.y)) s.set(Math.sign(d.x) * (hw + 6), 0); else s.set(0, Math.sign(d.y) * (hh + 6));
+        } else if (d.lengthSq() > 1) {
+          d.normalize();
+          s.copy(d).multiplyScalar(Math.min(Math.abs(d.x) > 1e-3 ? hw / Math.abs(d.x) : Infinity, Math.abs(d.y) > 1e-3 ? hh / Math.abs(d.y) : Infinity) + 6);
+        }
+      }
+      shift.set(l.chip, s);
+      l.chip.style.transform = `translate(${s.x}px, ${s.y}px)`;
+    }
+    const L = b.labels.rod_L, T = b.labels.rod_tilt;
+    if (!L || !T || L.outer.style.display === 'none' || T.outer.style.display === 'none') return;
+    // the tilt label moves up or down, whichever is shorter, until it clears the length label
+    const a = L.chip.getBoundingClientRect(), c = T.chip.getBoundingClientRect(), m = 4;
+    if (c.left < a.right + m && a.left < c.right + m && c.top < a.bottom + m && a.top < c.bottom + m) {
+      const up = c.bottom - a.top + m, down = a.bottom - c.top + m, s = shift.get(T.chip)!;
+      T.chip.style.transform = `translate(${s.x}px, ${s.y + (up < down ? -up : down)}px)`;
+    }
+  }
+
+  /** Which dimension indicators are shown (the View toggle pins both; a parameter row in use shows its own). */
+  setDims(s: DimState) {
+    if (s.pinned === this.dims.pinned && s.active === this.dims.active) return;
+    this.dims = { ...s };
+    this.rebuildDims();
+  }
+
+  private rebuildDims() {
+    disposeDims(this.dimBuild); this.dimBuild = null;
+    const R = this.last?.result?.resolved;
+    if (!R || !this.dimPlace || (!this.dims.pinned && !this.dims.active)) return;
+    const lang = this.last!.lang;
+    const b = buildDims(R, this.dims, {
+      ink: css('--ink', '#15171c'), accent: css('--accent', '#2f5bd3'), resolution: this.resolution,
+      labels: { rod_L: tx(PARAMS.rod_L.label, lang), rod_tilt: tx(PARAMS.rod_tilt.label, lang) },
+    });
+    b.group.applyMatrix4(this.dimPlace);
+    this.over.add(b.group);
+    this.dimBuild = b;
   }
 
   private clear() {
@@ -406,6 +489,7 @@ export class SceneView {
     // leaning to +X), whatever adapter and mounting angle put it on the robot.
     const Mt = F('F_mount')?.invert() ?? new THREE.Matrix4();
     const toolGroup = () => { const g = new THREE.Group(); g.applyMatrix4(Mt); this.root.add(g); return g; };
+    this.dimPlace = null;   // the dimensions are drawn in the full assembly and in the pusher view only
 
     if (c.view === 'carrier' && c.carrier) {
       const { group, flange } = this.carrierModel(c.carrier, c.joint);
@@ -443,6 +527,7 @@ export class SceneView {
       tg.add(g);
       tg.add(this.overlapMeshes(c));
       if (c.view === 'pusher') {
+        this.dimPlace = Mt.clone();
         addFrames(['F_mount', 'R_rod', 'T_tcp', 'S_mount', 'P_phone'], 22, tg);
         focus = boxOf(g);
       } else {
@@ -492,6 +577,7 @@ export class SceneView {
         // everything the config builds is in the robot flange frame: adapter parts, pusher, holder, phone
         const tool = new THREE.Group();
         tool.applyMatrix4(flange);
+        this.dimPlace = flange.clone();
         const obj: Record<string, THREE.Object3D> = {};
         for (const m of meshes) tool.add(obj[m.name] = this.partMesh(m, m.role === 'reference' ? { color: '#3c4048' } : {}));
         tool.add(this.overlapMeshes(c));
@@ -536,6 +622,7 @@ export class SceneView {
     this.outline.visibleEdgeColor.copy(accent);
     this.outline.hiddenEdgeColor.copy(accent).lerp(new THREE.Color(css('--viewport-bg', '#f0f0ec')), 0.55);   // where something is in front of the part
     this.outline.selectedObjects = marked;
+    this.rebuildDims();
 
     const key = [c.view, c.carrier?.id ?? '', c.view === 'overall' ? c.adapter?.id ?? '' : '', c.view === 'overall' ? c.focus ?? '' : ''].join('|');
 

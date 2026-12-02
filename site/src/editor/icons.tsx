@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import type { Icon } from '../data/catalog';
 import { PRODUCT } from '../i18n';
 
-const P: Record<Icon | 'chevron' | 'panel' | 'overall' | 'reset' | 'download' | 'warn' | 'link' | 'sliders' | 'close' | 'theme-system' | 'theme-light' | 'theme-dark' | 'guide' | 'check' | 'copy' | 'issue' | 'play' | 'expand', ReactElement> = {
+const P: Record<Icon | 'chevron' | 'panel' | 'overall' | 'reset' | 'download' | 'warn' | 'link' | 'sliders' | 'close' | 'theme-system' | 'theme-light' | 'theme-dark' | 'guide' | 'check' | 'copy' | 'issue' | 'play' | 'expand' | 'dims', ReactElement> = {
   arm6: (<>
     <path d="M10 40h16" /><path d="M14 40v-5h8v5" /><path d="M18 35V25" /><circle cx="18" cy="23" r="2.5" />
     <path d="M20 21.5 31 13" /><circle cx="33" cy="11.5" r="2.5" /><path d="M34.5 13.5 37 22" /><path d="M33.5 22h7" /><path d="M37 22v4" />
@@ -94,6 +94,8 @@ const P: Record<Icon | 'chevron' | 'panel' | 'overall' | 'reset' | 'download' | 
   copy: (<><rect x="16" y="16" width="22" height="24" rx="3" /><path d="M32 16v-4a3 3 0 0 0-3-3H13a3 3 0 0 0-3 3v19a3 3 0 0 0 3 3h3" /></>),
   issue: (<><circle cx="24" cy="24" r="16" /><path d="M24 16v10" /><path d="M24 31.5v.5" /></>),
   play: <path d="M17 12v24l19-12z" />,
+  // a linear dimension: two extension lines, the dimension line and its arrowheads
+  dims: (<><path d="M9 14v20M39 14v20" /><path d="M10 24h28" /><path d="M15 19.5 10 24l5 4.5M33 19.5l5 4.5-5 4.5" /></>),
   expand: (<><path d="M28 10h10v10" /><path d="M38 10 27 21" /><path d="M20 38H10V28" /><path d="M10 38l11-11" /></>),
   link: (<><path d="M20 14h-6a4 4 0 0 0-4 4v16a4 4 0 0 0 4 4h16a4 4 0 0 0 4-4v-6" /><path d="M26 10h12v12" /><path d="M38 10 22 26" /></>),
 };

@@ -1,5 +1,6 @@
 // Right column, bottom: the pusher parameters. Values come from the config; edits are kept separately so
 // "Reset" is always exact. Parameters fixed by another group (carrier, adapter, camera, tip) are shown read-only.
+import type React from 'react';
 import { useEffect, useState } from 'react';
 import { SECTIONS, SOLVED, paramMeta as meta, isLocked } from '../data/pusherParams';
 import { inFrame } from './InfoPanel';
@@ -7,6 +8,7 @@ import { GROUPS } from '../data/catalog';
 import { useI18n } from '../i18n';
 import type { ParamValue, SolveResult } from '../engine/types';
 import { Ico } from './icons';
+import { DIM_KEYS, type DimKey } from './dims';
 
 
 function NumberField({ value, onCommit, step, disabled }: { value: number; onCommit: (v: number) => void; step?: number; disabled?: boolean }) {
@@ -54,11 +56,37 @@ interface Props {
   onExport: (e: Exporter) => void;
   exporting: string | null;
   error: string | null;
+  /** the parameter row of a dimension shown in the view is hovered, focused or dragged (null = none) */
+  onDim?: (k: DimKey | null) => void;
 }
 
 export function ParamsPanel(p: Props) {
   const { t, tx } = useI18n();
   const [advanced, setAdvanced] = useState(false);
+  // rows of the dimensioned parameters (rod length, rod tilt): the one in use shows its indicator in the view
+  const [hover, setHover] = useState<DimKey | null>(null);
+  const [focus, setFocus] = useState<DimKey | null>(null);
+  const [drag, setDrag] = useState<DimKey | null>(null);
+  const dimOn = drag ?? focus ?? hover;
+  useEffect(() => { p.onDim?.(dimOn); }, [dimOn]);
+  useEffect(() => () => p.onDim?.(null), []);
+  const dimRow = (k: string) => {
+    if (!(DIM_KEYS as string[]).includes(k)) return {};
+    const d = k as DimKey, off = (x: DimKey | null) => (x === d ? null : x);
+    return {
+      onPointerEnter: () => setHover(d),
+      onPointerLeave: () => setHover(off),
+      // keyboard focus only: a slider clicked with the mouse keeps its focus after the pointer has left
+      onFocus: (e: React.FocusEvent) => { if ((e.target as HTMLElement).matches(':focus-visible')) setFocus(d); },
+      onBlur: () => setFocus(off),
+      onPointerDown: (e: React.PointerEvent) => {
+        if (!(e.target as HTMLElement).matches('input[type="range"]')) return;
+        setDrag(d);
+        const up = () => { setDrag(off); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+        window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+      },
+    };
+  };
   if (!p.config) return <section className="params"><p className="mute">{t('loadingConfig')}</p></section>;
   const names = Object.keys(p.config.params);
   const vals = p.result?.resolved.params ?? {};
@@ -126,7 +154,7 @@ export function ParamsPanel(p: Props) {
           const expr = !changed && typeof src === 'string';
           const roK = ro || derived;
           return (
-            <div key={k} className={'param' + (changed ? ' changed' : '') + (roK ? ' ro' : '')}>
+            <div key={k} className={'param' + (changed ? ' changed' : '') + (roK ? ' ro' : '') + (dimOn === k ? ' dim-on' : '')} {...(roK ? {} : dimRow(k))}>
               <div className="param-top">
                 <label title={k}>{tx(m.label)}<code>{k}</code></label>
                 {roK ? <span className="ro-val">{Number.isFinite(v) ? +(+v).toFixed(3) : '—'} {m.unit}</span> : (

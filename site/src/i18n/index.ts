@@ -58,6 +58,8 @@ const UI = {
   themeDark: { en: 'Dark', zh: '深色' },
   resetView: { en: 'Reset view', zh: '重置视角' },
   units: { en: 'units mm', zh: '单位 mm' },
+  dimensions: { en: 'Dimensions', zh: '尺寸标注' },
+  dimensionsHint: { en: 'Show the rod length and the rod tilt in the view', zh: '在视图里标出杆长和杆倾角' },
   noteArm: { en: 'Arm model: {src}, pose {pose} · robot flange frame F_robot (EE)', zh: '机械臂模型：{src}，姿态 {pose} · 标出机械臂法兰坐标系 F_robot（EE）' },
   noteJoint: { en: '{joint} drawn at {deg}°', zh: '{joint} 画在 {deg}°' },
   noteAdapter: { en: 'Robot flange (grey, below) · adapter · pusher translucent · F_robot = robot flange = adapter robot-side face, F_adapter_tool = adapter tool-side face, F_mount = pusher base mounting face (same centre, turned by the mounting angle; the rod axis passes through it)', zh: '机械臂法兰（灰色，在下）· 转接件 · 推杆半透明 · F_robot = 机械臂法兰 = 转接件机械臂侧端面，F_adapter_tool = 转接件工具侧端面，F_mount = 推杆底座安装面（与工具侧端面同心，差一个安装转角；杆轴经过它的中心）' },
