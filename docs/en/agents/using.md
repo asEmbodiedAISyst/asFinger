@@ -72,7 +72,7 @@ m.save('hardware/configs/my_variant.json')
 ## Rules
 
 - After you change a parameter, pass `--resolve` (command line) or `resolve=True` (Python). Without it, the phone pose is stale and the checks are not valid.
-- Before you tell the user that a variant is ready to print, confirm that `check()` and `interference()` return empty lists and that each print set in `report.json` has `"bodies": 1`.
+- Before you tell the user that a variant is ready to print, confirm that `check()` and `interference()` return empty lists and that each print set in `report.json` has `"bodies": 1`, `"groups": 1` and an empty `"face_only"`.
 - If a test fails, report the message and the rule name to the user. Do not raise `tol_mm3` or remove a rule to make it pass.
 - Do not run `asfinger build ... --resolve` without `--set` on a config in `hardware/configs/` unless the user asks you to update that file. That command rewrites the file.
 - Write a variant to a new file. Do not overwrite `iphone17pro_default.json` or `rebot_rs_flange.json`.

@@ -57,10 +57,15 @@ def build_all(model, out_dir, resolve=False, stl=True, mjcf=True, preview=True):
             V, F = MS.to_arrays(u)
             Tm = R['world'][next(p['frame'] for p in R['parts'] if p['name'] == members[0])]
             MS.write_stl(os.path.join(out_dir, 'print', f'{name}.stl'), MS.transform_arrays(V, Tm), F, name)
+            # members that only share a face: the kernel joins them or not by rounding (see MS.joints)
+            trees = {p['name']: p['tree'] for p in R['parts']}
+            groups, face_only = MS.joints([m for n in members for m in MS.members(trees[n], model.base_dir)])
             report.setdefault('print_sets', {})[name] = {
                 'members': members,
                 'volume_cm3': round(u.volume() / 1000, 3),
                 'bodies': len([c for c in u.decompose() if abs(c.volume()) > 1e-3]),  # as MS.clean: no slivers
+                'groups': len(groups),
+                'face_only': face_only,
                 'triangles': int(len(F)),
             }
     if mjcf:

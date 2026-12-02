@@ -532,30 +532,9 @@ def neck():
 
 
 def ball():
-    """The hemisphere of the round rod, as in the default config."""
-    csg = {
-        'name': 'tip',
-        'difference': [
-            {'sphere': {'r': 'tip_R'}},
-            # the cut stops 0.5 mm below the rod end: the tip overlaps the rod, so the print set is one body
-            {
-                'sim': 'none',
-                'box': {'size': ['2*tip_R+2', '2*tip_R+2', 'tip_R+1']},
-                'pos': [0, 0, '-(tip_R+1)/2 - 0.5'],
-            },
-        ],
-    }
-    return csg, {'name': 'tip_col', 'sphere': {'r': 'tip_R'}}
-
-
-def _find_named(node, name):
-    if node.get('name') == name:
-        return node
-    for c in node.get('union', []) + node.get('difference', []):
-        f = _find_named(c, name)
-        if f is not None:
-            return f
-    return None
+    """The ball tip of the round rod, as in the default config: the half that shows is a hemisphere, the other half lies
+    inside the rod, so the head and the rod share volume."""
+    return {'name': 'tip', 'sphere': {'r': 'tip_R'}}, {'name': 'tip_col', 'sphere': {'r': 'tip_R'}}
 
 
 def _drop_named(node, name):
@@ -643,9 +622,6 @@ def tool_rod_config(base):
     parts = cfg['parts']
     body = next(p for p in parts if p['name'] == 'tool_body')
     body['csg'] = _drop_named(body['csg'], 'tip')
-    # The beam and the spine of the round-rod config meet on the mitre plane with faces that only touch. After a new
-    # solve they often come out as two bodies. Here the spine goes 0.2 mm past the plane, into the beam.
-    _find_named(body['csg'], 'spine_mitre_cut')['pos'] = [0, 0, -50.2]
     body['desc'] = (
         'The printed pusher without its head: base plate, rod, beam and spine; with mount_screws = 0 also the cup of adapter part B.'
     )

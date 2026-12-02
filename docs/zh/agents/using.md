@@ -72,7 +72,7 @@ m.save('hardware/configs/my_variant.json')
 ## 规则
 
 - 改了参数之后，命令行加 `--resolve`，Python 里传 `resolve=True`。不这样做，手机位姿是过期的，检查结果无效。
-- 告诉用户某个变体可以打印之前，先确认 `check()` 和 `interference()` 都返回空列表，并且 `report.json` 里每个打印组的 `"bodies"` 都是 1。
+- 告诉用户某个变体可以打印之前，先确认 `check()` 和 `interference()` 都返回空列表，并且 `report.json` 里每个打印组的 `"bodies"` 和 `"groups"` 都是 1，`"face_only"` 是空的。
 - 测试不通过时，把提示信息和规则名告诉用户。不要为了让它通过而调大 `tol_mm3` 或删掉规则。
 - 不要对 `hardware/configs/` 里的配置运行不带 `--set` 的 `asfinger build ... --resolve`，除非用户要求更新那个文件。这条命令会改写文件。
 - 变体写到新文件里。不要覆盖 `iphone17pro_default.json` 和 `rebot_rs_flange.json`。

@@ -91,6 +91,9 @@ def main():
             print('[interference]', msg)
         for msg in rep.get('warnings', []):
             print('[warning]', msg)
+        for name, ps in rep.get('print_sets', {}).items():
+            for a, b in ps.get('face_only', []):
+                print(f'[warning] print set {name}: {a} and {b} only share a face, so they may print as two bodies')
     if a.resolve and not a.set and not a.option:
         m.save(a.config)
         print(f'saved solved results into {a.config}')

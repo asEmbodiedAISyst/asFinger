@@ -48,7 +48,7 @@ The command `asfinger send` sends a config to the add-in in Autodesk Fusion, and
 
 **`report.json` gives `"bodies": 2` or more for a print set**
 
-The parts of the print set do not touch, so the file would print as separate pieces. Examine the parameters that position the phone holder.
+The parts of the print set do not touch, so the file would print as separate pieces. Examine the parameters that position the phone holder. If `face_only` in the same entry is not empty, the listed members touch but only share a face: let one run into the other. See [Print sets](config-file.md#print-sets).
 
 **`preview.html` is empty**
 
