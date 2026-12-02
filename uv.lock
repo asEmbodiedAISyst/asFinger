@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.12'",
@@ -19,6 +19,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "mujoco" },
+    { name = "pillow" },
     { name = "pre-commit" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -49,6 +50,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "mujoco", specifier = ">=3.2" },
+    { name = "pillow", specifier = ">=13.0.0" },
     { name = "pre-commit", specifier = ">=4.2.0" },
     { name = "pytest", specifier = ">=8.4.1" },
     { name = "pytest-cov", specifier = ">=6.2.1" },
