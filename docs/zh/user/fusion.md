@@ -10,14 +10,23 @@
 
 ## 安装
 
-需要 Windows 或 macOS 上的 Autodesk Fusion，并且同一台电脑上有本仓库的克隆。插件用 Fusion 自带的 Python 直接导入克隆里的 `src/asfinger`，不用往 Fusion 里装任何包，也用不到 numpy。
+需要 Windows 或 macOS 上的 Autodesk Fusion。插件用 Fusion 自带的 Python 直接导入 `src/asfinger`，不用往 Fusion 里装任何包，也用不到 numpy。插件可以从发布页下载，也可以用本仓库的克隆。
+
+**从发布页下载。** [发布页](https://github.com/asEmbodiedAISyst/asFinger/releases/latest)上的每个版本都有一个 `asfinger-fusion-<版本>.zip`。里面是一个 `asfinger-fusion` 目录，装着插件、脚本、`src/asfinger` 包，以及 `hardware/` 里的配置和它们用到的网格，目录结构和仓库一样。
+
+1. 下载并解压。把 `asfinger-fusion` 目录放到一个长期不动的地方，因为 Fusion 记的是插件的路径。
+2. 按下面“用仓库的克隆”里的第 1 到 4 步操作。第 3 步要选的 `hardware/cad/fusion/asFingerAddIn` 在 `asfinger-fusion` 目录里面。
+
+升级时，先停掉插件，用新 zip 里的目录替换 `asfinger-fusion`，再运行插件。路径没变，所以不用重新添加。
+
+**用仓库的克隆。** 把仓库克隆到装 Fusion 的电脑上，然后：
 
 1. 如果 Fusion 的列表里还有旧的 iPush 插件，先把它停掉，并取消它的“启动时运行”。两个插件用的是同一个端口。
 2. 在 Fusion 里打开 实用程序 > 附加模块 > 脚本和附加模块（Utilities > Add-Ins > Scripts and Add-Ins）。
 3. 点 `+`，选目录 `hardware/cad/fusion/asFingerAddIn`。
 4. 在列表里选中 asFingerAddIn 并运行。以后每次启动 Fusion，插件都会自动启动。
 
-这几个目录不要挪位置。插件是按它们在仓库里的相对位置去找 `asfinger` 包、`asfinger_fusion/` 和默认配置的。
+这几个目录不要挪位置。插件是按它们在仓库（或 zip 解压出来的目录）里的相对位置去找 `asfinger` 包、`asfinger_fusion/` 和默认配置的。
 
 插件会在“附加模块”面板（实用程序）和“创建”面板（实体）里各加一个“asFinger”按钮，点它打开面板。
 
@@ -70,6 +79,8 @@
 asfinger send hardware/configs/iphone17pro_default.json --set rod_L=150
 ```
 
+没有安装这个包的话（比如用的是 zip 解压出来的目录），就在那个目录里把 `src` 加到 Python 路径上再运行：`PYTHONPATH=src python3 -m asfinger send ...`（Windows 上先执行 `set PYTHONPATH=src`）。`send` 需要 Python 3.11 或更新的版本，不需要别的包。
+
 命令把配置的路径和 `--set` 的值发给插件。配置文件是 Fusion 自己去读的，所以命令和 Fusion 要在同一台电脑上。之后插件做的事和点“应用”一样。
 
 | 参数 | 作用 |
@@ -92,7 +103,7 @@ POST http://127.0.0.1:47910/ipush/apply
 
 ## 使用网页编辑器导出的配置
 
-网页编辑器不会直接发给 Fusion。先在编辑器里导出配置（“配置 JSON”按钮），把文件放进克隆里的 `hardware/configs/`，或者放进别的 `configs/` 目录，只要它旁边有 `assets/` 目录就行。然后在面板里用“换配置…”载入，或者用 `asfinger send` 发送。
+网页编辑器不会直接发给 Fusion。先在编辑器里导出配置（“配置 JSON”按钮），把文件放进克隆里（或 zip 解压出来的目录里）的 `hardware/configs/`，或者放进别的 `configs/` 目录，只要它旁边有 `assets/` 目录就行。然后在面板里用“换配置…”载入，或者用 `asfinger send` 发送。
 
 ## 脚本 asFingerFromJSON
 

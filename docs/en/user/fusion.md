@@ -10,14 +10,23 @@ The add-in builds a config as a parametric design in Autodesk Fusion, and update
 
 ## Install
 
-You need Autodesk Fusion on Windows or macOS, and a clone of this repository on the same computer. The add-in imports the package from `src/asfinger` of the clone with the Python of Fusion. You do not install a package into Fusion, and the add-in does not need numpy.
+You need Autodesk Fusion on Windows or macOS. The add-in imports the package from `src/asfinger` with the Python of Fusion. You do not install a package into Fusion, and the add-in does not need numpy. Take the add-in from the release page or from a clone of this repository.
+
+**From the release page.** Each release on the [release page](https://github.com/asEmbodiedAISyst/asFinger/releases/latest) has the file `asfinger-fusion-<version>.zip`. It holds the folder `asfinger-fusion` with the add-in, the script, the package `src/asfinger` and the configs in `hardware/` with their meshes, in the same layout as the repository.
+
+1. Download the zip and extract it. Put the folder `asfinger-fusion` where it can stay: Fusion keeps the path of the add-in.
+2. Do steps 1 to 4 of "From a clone" below. In step 3, the folder `hardware/cad/fusion/asFingerAddIn` is inside `asfinger-fusion`.
+
+To update, stop the add-in, replace the folder `asfinger-fusion` with the folder of the new zip and run the add-in again. The path stays the same, so you do not add the add-in again.
+
+**From a clone.** Clone the repository on the computer of Fusion, then do these steps:
 
 1. If the earlier iPush add-in is in the list of Fusion, stop it and clear its "Run on Startup" box. The two add-ins use the same port.
 2. In Fusion, open Utilities > Add-Ins > Scripts and Add-Ins.
 3. Click `+` and select the folder `hardware/cad/fusion/asFingerAddIn`.
 4. Select asFingerAddIn in the list and run it. The add-in then starts each time Fusion starts.
 
-Leave the folders where they are. The add-in finds the package, `asfinger_fusion/` and the default config by their position in the repository.
+Leave the folders where they are. The add-in finds the package, `asfinger_fusion/` and the default config by their position in the repository or in the folder of the zip.
 
 The add-in adds a button "asFinger" to the Add-Ins panel (Utilities) and to the Create panel (Solid). The button opens the palette.
 
@@ -70,6 +79,8 @@ The add-in finds its features through attributes, not through names. You can ren
 asfinger send hardware/configs/iphone17pro_default.json --set rod_L=150
 ```
 
+Without an installed package, for example in the folder of the zip, run the command in that folder with `src` on the Python path: `PYTHONPATH=src python3 -m asfinger send ...` (on Windows, `set PYTHONPATH=src` first). `send` needs Python 3.11 or later and no other package.
+
 The command sends the path of the config and the values of `--set` to the add-in. Fusion reads the file, so Fusion and the command must run on the same computer. The add-in then does the same steps as Apply.
 
 | Flag | Function |
@@ -92,7 +103,7 @@ POST http://127.0.0.1:47910/ipush/apply
 
 ## Use a config from the web editor
 
-The web editor does not send to Fusion. Export the config in the editor (button "Config JSON"), and put the file into `hardware/configs/` of your clone, or into another folder `configs/` that has the folder `assets/` beside it. Then load the file with "Change config…" in the palette, or send it with `asfinger send`.
+The web editor does not send to Fusion. Export the config in the editor (button "Config JSON"), and put the file into `hardware/configs/` of your clone or of the folder of the zip, or into another folder `configs/` that has the folder `assets/` beside it. Then load the file with "Change config…" in the palette, or send it with `asfinger send`.
 
 ## The script asFingerFromJSON
 

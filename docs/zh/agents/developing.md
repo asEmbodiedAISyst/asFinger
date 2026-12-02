@@ -42,6 +42,7 @@
 | `tests/test_default.py` | 针对 `hardware/configs/` 里配置的测试。 |
 | `tests/test_docs.py` | 文档的测试：两种语言页面一致，例子配置能生成。 |
 | `tests/test_send.py`、`tests/test_fusion_addin.py` | `asfinger send` 的测试，以及用 `adsk` 模块的替身对 Fusion 插件做的测试。 |
+| `tests/test_release.py` | 发布 zip 的测试：每个包都能打出来，Fusion 的 zip 离开仓库也能用。 |
 | `hardware/configs/`、`hardware/assets/` | 配置和它们引用的网格。 |
 | `robot/` | 真机用的脚本。`arm` 是 rebot-control 的包装；`arm_*.py` 是机械臂工具和标定；`teleop*.py` 是遥操作；`episode.py`、`record.py`、`to_lerobot.py` 管数据；`snapshot.py`、`tags.py`、`make_tags.py`、`calibrate_color.py` 管相机和标记。 |
 | `calibration/` | 工具要读的标定文件。`calibration/data/` 是本地目录，git 忽略它。 |
@@ -54,7 +55,8 @@
 | `site/src/pages/`、`site/src/components/` | 首页和编辑器页面。 |
 | `site/astro.config.mjs` | 网站地址、基础路径、Starlight 侧边栏。 |
 | `docs/en/`、`docs/zh/` | 文档源文件。 |
-| `.github/workflows/` | CI 和网站部署。 |
+| `.github/workflows/` | CI、网站部署，以及发布（`release.yml`）。 |
+| `release/` | 发布用的文件：`bundles.toml` 列出要打的 zip，`pack.py` 负责打包，`readme/` 里是每个 zip 自带的 README。 |
 
 ## 检查
 
@@ -119,4 +121,13 @@ uv sync --group robot --python 3.12 && uv run --group robot pytest tests/robot
 
 1. 修改 `pyproject.toml` 里的 `version`。
 2. 运行检查。
-3. 告诉用户去创建 tag。不要自己推送 tag。
+3. 告诉用户去创建 tag `v<版本>`。不要自己推送 tag。
+
+tag 推上去以后，workflow `release.yml` 会运行 `python release/pack.py --tag v<版本>`，把各个 zip、`SHA256SUMS.txt` 和说明放到这个 tag 的 GitHub Release 上。tag 和 `pyproject.toml` 里的版本对不上时，它会停下。想在打 tag 之前看看 zip，可以运行 `python release/pack.py`（输出在 `dist/release/`），或者不填 tag 手动运行这个 workflow。
+
+### 让发布带上别的文件
+
+1. 在 `release/bundles.toml` 里加一个 `[[bundle]]`，写上 `name`、`title` 和 `include`。如果这个包要用户自己安装，再在 `release/readme/` 里放一份 README。各个键的含义写在文件开头。
+2. 只有 git 跟踪的文件会进 zip。不要加入不该公开的文件（见上面的规则）。
+3. 如果这个包要能单独使用，在 `tests/test_release.py` 里加一个测试，解压后实际用一下。
+4. 运行检查。要把新包加到已有的版本上，请用户带上那个 tag 手动运行 Release 这个 workflow。

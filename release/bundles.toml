@@ -1,0 +1,30 @@
+# The files that a release publishes. Each [[bundle]] becomes one zip on the GitHub Release page.
+#
+# Read by release/pack.py, which the workflow .github/workflows/release.yml runs for a tag v<version>.
+# Only files tracked by git are packed, so local files (settings, caches, outputs) never get in.
+#
+# Keys of a bundle:
+#   name     The zip is <name>-<version>.zip. It holds one folder <name>/, so a new version can replace the old folder
+#            and the paths that point into it stay valid.
+#   title    One line for the release notes.
+#   include  Paths of the repository, files or folders. They keep their place below <name>/.
+#   exclude  Optional. Glob patterns (fnmatch, matched against the repository path) to leave out.
+#   readme   Optional. A file of the repository that is put into the zip as <name>/README.md.
+#
+# To publish another asset, add a [[bundle]] here and run `uv run pytest tests/test_release.py`.
+
+[[bundle]]
+name = "asfinger-fusion"
+title = "Fusion add-in: the add-in, its script, the asfinger package and the configs with their meshes."
+include = [
+    "LICENSE",
+    "NOTICE",
+    "src/asfinger",
+    "hardware/cad/fusion",
+    "hardware/configs",
+    "hardware/assets",
+]
+exclude = [
+    "hardware/cad/fusion/README.md",
+]
+readme = "release/readme/asfinger-fusion.md"
