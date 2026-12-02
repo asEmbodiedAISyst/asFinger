@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { LANGS, DEFAULT_LANG, PRODUCT, langPath, type Lang } from '../i18n';
 import { SOCIAL_CARD, socialCard } from '../social';
 import { THEME_STORE } from '../theme';
+import { analyticsBeacon } from '../data/analytics';
 interface Props { title: string; description?: string; bodyClass?: string; lang?: Lang; path?: string }
 const { title, description = '', bodyClass, lang = DEFAULT_LANG, path = '' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -11,6 +12,8 @@ const abs = (p: string) => new URL(p, Astro.site ?? 'https://asembodiedaisyst.gi
 // scripts/social-card.mjs; one per language.
 const card = socialCard(lang);
 const url = abs(langPath(lang, path));
+// Visit statistics, only in production builds and only with a token (src/data/analytics.ts).
+const beacon = import.meta.env.PROD ? analyticsBeacon() : null;
 ---
 <!doctype html>
 <html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
@@ -45,6 +48,7 @@ const url = abs(langPath(lang, path));
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={abs(`${base}/${card.image}`)} />
     <meta name="twitter:image:alt" content={card.alt} />
+    {beacon && <script is:inline {...beacon}></script>}
   </head>
   <body class={bodyClass}>
     <slot />
