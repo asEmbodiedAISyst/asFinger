@@ -48,6 +48,7 @@
 | `calibration/` | 工具要读的标定文件。`calibration/data/` 是本地目录，git 忽略它。 |
 | `sim/` | 第一版 MuJoCo 场景（`scene.py`、`scene.yaml`）和它的配准（`register.py`、`registration.yaml`），以及孪生场景（`twin.py`、`twin.yaml`、`twin_view.py`、`twin_filament.py`、`fetch_arm_meshes.py`）。孪生场景的相机位姿和白板几何是 `twin.yaml` 里的参数。 |
 | `tests/robot/` | 真机一侧在仿真里的测试，需要先 `uv sync --group robot`。 |
+| `hardware/objects/flip_cube/` | 翻转方块，一个任务物体：CAD 源文件 `flip_cube_cq.py` 和它的 STL 文件，贴纸页（`flip_cube_tags.py`），标记布局和由它生成的文件（`flip_cube_markers.py`）。`tests/test_flip_cube.py` 检查 STL 文件，`tests/robot/test_flip_cube.py` 检查标记和模型。 |
 | `hardware/cad/fusion/` | Fusion 插件（`asFingerAddIn`）、脚本（`asFingerFromJSON`）和两者共用的模块（`asfinger_fusion`）。每个目录里，目录名、`.py` 文件名和 `.manifest` 文件名必须相同。 |
 | `site/scripts/sync-core.mjs`、`sync-docs.mjs` | 构建前把包、配置和文档复制进网站。 |
 | `site/src/engine/` | web worker（Pyodide 和 Manifold）。 |

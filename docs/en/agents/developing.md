@@ -48,6 +48,7 @@ This page is for an agent that changes the code, the site or the documentation i
 | `calibration/` | The calibration files that the tools read. `calibration/data/` is local and ignored. |
 | `sim/` | The first MuJoCo scene (`scene.py`, `scene.yaml`) with its registration (`register.py`, `registration.yaml`), and the twin scene (`twin.py`, `twin.yaml`, `twin_view.py`, `twin_filament.py`, `fetch_arm_meshes.py`). The camera poses and the board geometry of the twin are parameters in `twin.yaml`. |
 | `tests/robot/` | Tests of the robot side in the simulator. They need `uv sync --group robot`. |
+| `hardware/objects/flip_cube/` | The flip cube, a task object: the CAD source `flip_cube_cq.py` and its STL files, the sticker sheets (`flip_cube_tags.py`), and the marker layout with its generated files (`flip_cube_markers.py`). `tests/test_flip_cube.py` checks the STL files, `tests/robot/test_flip_cube.py` the markers and the model. |
 | `hardware/cad/fusion/` | The Fusion add-in (`asFingerAddIn`), its script (`asFingerFromJSON`) and their shared module (`asfinger_fusion`). In each folder, the folder, the `.py` file and the `.manifest` file have the same name. |
 | `site/scripts/sync-core.mjs`, `sync-docs.mjs` | Copy the package, the configs and the docs into the site before a build. |
 | `site/src/engine/` | The web worker (Pyodide and Manifold). |

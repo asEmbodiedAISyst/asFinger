@@ -14,8 +14,9 @@ The version is 0.1.0.
 | Fusion add-in (`hardware/cad/fusion`) | In the repository. Tried in Fusion by hand: build in a new document and update in place. |
 | Robot-side tools (`robot/`, `calibration/`) | In the repository: arm tools, calibration, teleoperation, recording and export. They were moved from the working repository of the setup and are not run on the real arm from this repository yet. |
 | Simulation (`sim/`) | Two MuJoCo scenes of the setup. The tools of `robot/` run in the first one with `--sim`. The twin scene has the arm meshes of the manufacturer (downloaded, not in the repository), the closed box, and lights and camera tone tuned to real pictures. |
+| Task objects (`hardware/objects`) | One object, the flip cube: printed parts, sticker sheets, the marker layout and a textured model for MuJoCo. The layout was measured on one real cube. The model is not in the scenes of `sim/` yet. |
 | Documentation | English and Chinese, for users, developers and agents. |
-| Tests | The default configs, the options, the checks and the interference rules, `asfinger send`, the parts of the Fusion add-in that run without Fusion, and the robot-side tools in the simulator. The STL export of the browser, the features that the add-in makes in Fusion, and everything that needs the real arm or a phone are not tested automatically. |
+| Tests | The default configs, the options, the checks and the interference rules, `asfinger send`, the parts of the Fusion add-in that run without Fusion, the robot-side tools in the simulator, and the files of the flip cube. The STL export of the browser, the features that the add-in makes in Fusion, and everything that needs the real arm or a phone are not tested automatically. |
 
 ## Known weak points
 
