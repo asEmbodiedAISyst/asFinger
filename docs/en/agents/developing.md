@@ -59,6 +59,7 @@ This page is for an agent that changes the code, the site or the documentation i
 | `site/src/designer/` | The designer page. |
 | `site/src/pages/`, `site/src/components/` | The landing page, the editor page and the designer page. |
 | `site/astro.config.mjs` | Site address, base path, Starlight sidebar. |
+| `site/src/data/analytics.ts` | The Cloudflare Web Analytics token of the published site. An empty token switches the statistics off. |
 | `docs/en/`, `docs/zh/` | The documentation source. |
 | `.github/workflows/` | CI, the deployment of the site, and the release (`release.yml`). |
 | `release/` | The files of a release: `bundles.toml` lists the zips, `pack.py` makes them, `readme/` holds the README of each zip. |

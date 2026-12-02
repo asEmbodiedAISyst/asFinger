@@ -64,6 +64,8 @@ The site address and the base path come from two environment variables. The depl
 SITE_URL=https://asembodiedaisyst.github.io BASE_PATH=/asFinger/ npm run build
 ```
 
+The published site counts visits with Cloudflare Web Analytics. It uses no cookies and keeps no personal data. The token is in `site/src/data/analytics.ts`. An empty token switches the statistics off. Only a production build (`npm run build`) adds the script, so `npm run dev` never counts.
+
 The user interface text of the editor is in `site/src/i18n/index.ts`. The product name is defined there once (`PRODUCT`, `EDITOR_NAME`).
 
 ## Documentation

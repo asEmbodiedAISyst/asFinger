@@ -59,6 +59,7 @@
 | `site/src/designer/` | 设计器页面。 |
 | `site/src/pages/`、`site/src/components/` | 首页、编辑器页面和设计器页面。 |
 | `site/astro.config.mjs` | 网站地址、基础路径、Starlight 侧边栏。 |
+| `site/src/data/analytics.ts` | 发布网站的 Cloudflare Web Analytics token，留空就关闭统计。 |
 | `docs/en/`、`docs/zh/` | 文档源文件。 |
 | `.github/workflows/` | CI、网站部署，以及发布（`release.yml`）。 |
 | `release/` | 发布用的文件：`bundles.toml` 列出要打的 zip，`pack.py` 负责打包，`readme/` 里是每个 zip 自带的 README。 |

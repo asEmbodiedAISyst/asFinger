@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import starlight from '@astrojs/starlight';
+import { analyticsBeacon } from './src/data/analytics.ts';
 
 // Where the site is served. The defaults serve it at the root, which suits `npm run dev`. A GitHub Pages project
 // site (https://<owner>.github.io/<repo>/) sets both: SITE_URL=https://<owner>.github.io BASE_PATH=/<repo>/
@@ -9,6 +10,10 @@ import starlight from '@astrojs/starlight';
 const env = /** @type {any} */ (globalThis).process?.env ?? {};
 const site = env.SITE_URL || 'https://asembodiedaisyst.github.io';
 const base = env.BASE_PATH || '/';
+
+// Visit statistics (src/data/analytics.ts): the beacon goes only into production builds (`astro build` sets
+// NODE_ENV=production, `astro dev` sets development) and only when the token is set.
+const beacon = env.NODE_ENV === 'production' ? analyticsBeacon() : null;
 
 // The landing page and the editor are plain Astro pages (src/pages). Starlight serves the documentation under
 // /docs/ (English, the root locale) and /zh/docs/ (Chinese). Its content is generated from ../docs by
@@ -25,6 +30,7 @@ export default defineConfig({
       title: 'asFinger',
       description: 'asFinger: a parametric push rod with a phone as the wrist camera, for a robot arm or a human hand.',
       favicon: '/favicon.svg',
+      head: beacon ? [{ tag: 'script', attrs: beacon }] : [],
       defaultLocale: 'root',
       locales: {
         root: { label: 'English', lang: 'en' },
