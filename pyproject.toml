@@ -16,11 +16,25 @@ dependencies = [
 
 [project.scripts]
 asfinger = "asfinger.__main__:main"
+asfinger-mcp = "asfinger.designer.mcp_server:main"
 
 [project.urls]
 Homepage = "https://asembodiedaisyst.github.io/asFinger/"
 Documentation = "https://asembodiedaisyst.github.io/asFinger/docs/"
 Repository = "https://github.com/asEmbodiedAISyst/asFinger"
+
+[project.optional-dependencies]
+# pictures of a design (asfinger design --views); on Linux without a display set MUJOCO_GL=egl
+views = [
+    "mujoco>=3.2",
+    "pillow>=10",
+]
+# the designer as an MCP server (asfinger-mcp), with pictures
+mcp = [
+    "mcp>=1.10",
+    "mujoco>=3.2",
+    "pillow>=10",
+]
 
 [build-system]
 requires = ["hatchling>=1.27"]
@@ -28,6 +42,13 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/asfinger"]
+
+# The designer starts every design from the tool-rod config. An installed package carries it and the two meshes it
+# reads; in the repository the files under hardware/ are used.
+[tool.hatch.build.targets.wheel.force-include]
+"hardware/configs/tool_rod.json" = "asfinger/designer/data/configs/tool_rod.json"
+"hardware/assets/fusion_ref/SlideLock_Connector_local.stl" = "asfinger/designer/data/assets/fusion_ref/SlideLock_Connector_local.stl"
+"hardware/assets/g1_wrist_adapter/g1_wrist_adapter_rot90.stl" = "asfinger/designer/data/assets/g1_wrist_adapter/g1_wrist_adapter_rot90.stl"
 
 [tool.ruff]
 line-length = 120
@@ -57,6 +78,7 @@ addopts = [
 
 [dependency-groups]
 dev = [
+    "mcp>=1.10",
     "mujoco>=3.2",
     "pillow>=13.0.0",
     "pre-commit>=4.2.0",

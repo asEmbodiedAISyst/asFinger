@@ -1,0 +1,15 @@
+{
+  "$schema": "https://code.claude.com/schemas/marketplace.json",
+  "name": "asfinger",
+  "description": "Tools around asFinger, the parametric 3D-printed end effector with a phone as the wrist camera.",
+  "owner": {
+    "name": "WEI Jinqi"
+  },
+  "plugins": [
+    {
+      "name": "asfinger-designer",
+      "source": "./plugin",
+      "description": "Design a rigid, 3D-printed end effector for a robot arm from words or a picture, and get the STL, a MuJoCo model and the config."
+    }
+  ]
+}
