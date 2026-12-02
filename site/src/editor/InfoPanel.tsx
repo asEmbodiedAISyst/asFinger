@@ -34,6 +34,9 @@ function Links({ it }: { it: CatalogItem }) {
   );
 }
 
+/** A check or note that tells the user to change mount_rot also says where it is (an advanced pusher parameter). */
+export const whereMountRot = (s: string, t: ReturnType<typeof makeT>) => (/\bmount_rot\b/.test(s) ? `${s} (${t('mountRotWhere')})` : s);
+
 const fmt = (v: number, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '—');
 const vec = (p: number[]) => p.map((v) => fmt(v)).join(', ');
 
@@ -116,10 +119,10 @@ export function InfoPanel({ group, it, selection, result, carrier, joint }: Prop
           <dl className="rows strong">
             {base && <div className="row"><dt>{t('screws')}</dt><dd>{tx(base.screws)}</dd></div>}
             <div className="row"><dt>{t('adapterHeight')}</dt><dd>{fmt(P.adapter_h)} mm</dd></div>
-            <div className="row"><dt>{t('mountAngle')}</dt><dd>{fmt(P.mount_rot, 0)}°{carrier?.mountRot !== undefined && <span className="mute"> · {t('mountAngleDefault', { name: tx(carrier.name), deg: carrier.mountRot })}</span>}</dd></div>
+            <div className="row"><dt>{t('mountAngle')}</dt><dd>{fmt(P.mount_rot, 0)}°{carrier?.mountRot !== undefined && <span className="mute"> · {t('mountAngleDefault', { name: tx(carrier.name), deg: carrier.mountRot })}</span>}<span className="mute"> · {t('mountAngleWhere')}</span></dd></div>
             {joint && <div className="row"><dt>{t('jointTurn')}</dt><dd>{t('jointTurnVal', { joint: joint.name, deg: joint.deg })}</dd></div>}
             {/* notes that block nothing, without the rule id and volume at the end */}
-            {(result?.warnings ?? []).map((w) => <div key={w} className="row"><dt>{t('mountNote')}</dt><dd>{w.replace(/\s*\([\w-]+: [\d.]+ mm³\)$/, '')}</dd></div>)}
+            {(result?.warnings ?? []).map((w) => <div key={w} className="row"><dt>{t('mountNote')}</dt><dd>{whereMountRot(w.replace(/\s*\([\w-]+: [\d.]+ mm³\)$/, ''), t)}</dd></div>)}
           </dl>
           <p className="note mute">{t(it.turnsWithMount ? 'basePatternNoteTurns' : 'basePatternNote')}</p>
         </div>

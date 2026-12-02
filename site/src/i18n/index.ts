@@ -101,6 +101,8 @@ const UI = {
   mountAngle: { en: 'Mounting angle', zh: '安装转角' },
   mountNote: { en: 'Mounting note', zh: '安装提示' },
   mountAngleDefault: { en: 'default for {name}: {deg}°', zh: '{name} 的默认值 {deg}°' },
+  mountAngleWhere: { en: 'Change it in the pusher parameters under "Advanced".', zh: '在推杆参数的「高级」里改。' },
+  mountRotWhere: { en: 'Mounting angle mount_rot: pusher parameters, "Advanced"', zh: '安装转角 mount_rot：推杆参数，「高级」' },
   jointTurn: { en: 'Arm drawn with', zh: '机械臂画法' },
   jointTurnVal: { en: '{joint} at {deg}°, so the phone is still on top', zh: '{joint} 转到 {deg}°，这样手机仍然在上' },
   flangePattern: { en: 'Flange pattern', zh: '法兰孔位' },
