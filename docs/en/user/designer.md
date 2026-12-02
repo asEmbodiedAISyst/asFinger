@@ -184,6 +184,35 @@ The file for Claude Desktop and the steps for ChatGPT follow the documentation o
 
 The heads are written in the config language, in the config `tool_rod.json`: the parameter `head` picks one, the part `tool_head` holds the head and the neck, and the frame `H_head` at the end of the neck carries them. The file is generated: `python -m asfinger.designer.heads` writes it from `iphone17pro_default.json`.
 
+## Kinds of tools
+
+A tool without moving parts cannot grasp. What such tools do falls into eight kinds, and the prompt of the designer names them with the head to take for each. The list was not chosen by taste. It follows the functions that datasets of tool affordances label, the actions that studies of everyday hand use count, and the tasks of robot benchmarks.
+
+| Kind | Head | Where the kind comes from |
+|---|---|---|
+| Press, hold down | `ball`; `custom` with a flat pad | Press is the third most frequent of 20 force types in a count of everyday hand actions (Liu et al.). `press` is an affordance in 3D AffordanceNet. Meta-World has button and handle pressing tasks. |
+| Push, sweep | `spatula` held steep | `push` in 3D AffordanceNet. Push, sweep and slide tasks in Meta-World. Pushing is a primitive of non-prehensile manipulation (Ruggiero et al.). |
+| Hook, pull | `hook` | Pull is the fourth most frequent force type (Liu et al.). `pull` in 3D AffordanceNet. Pull tasks in Meta-World. |
+| Scoop | `spoon`; `spatula` with walls | `scoop` is one of the five tool functions of the UMD dataset (spoons, scoops, trowels). |
+| Contain, carry | a deep `spoon`; `spatula` with walls | `contain` in the UMD dataset (bowls, cups, ladles) and in 3D AffordanceNet. |
+| Slide under, support | `spatula` held flat | `support` in the UMD dataset (turners, shovels). |
+| Pound | `custom` | `pound` in the UMD dataset (hammers, mallets). Meta-World has a hammer task. |
+| Wipe, scrape | `spatula` at a middle angle | Rub and stroke is the sixth most frequent force type (Liu et al.). Cleaning chores are among the activities that people most want a robot to do (BEHAVIOR-1K). |
+
+Cutting is the fifth tool function of the UMD dataset. It needs a sharp edge, so the designer does not make it.
+
+A simple end effector is used in these ways more than a hand is. In home videos of people with a body-powered prosthesis below the elbow, 79 % of what the prosthesis did was non-prehensile; for the intact hand it was 16 to 19 % (Spiers et al.).
+
+These sources show that the kinds are common. None of them ranks tools for robots, and the assignment of a kind to its sources is ours.
+
+- Myers, Teo, Fermüller, Aloimonos: Affordance detection of tool parts from geometric features, ICRA 2015. [UMD part affordance dataset](http://users.umiacs.umd.edu/~fermulcm/affordance/part-affordance-dataset/index.html)
+- Deng, Xu, Wu, Chen, Jia: [3D AffordanceNet](https://arxiv.org/abs/2103.16397), 2021
+- Liu, Feng, Nakamura, Pollard: [A taxonomy of everyday grasps in action](https://www.cs.cmu.edu/~ynakamur/papers/TaxonomyEverydayGrasps.pdf), 2014
+- Yu et al.: Meta-World, CoRL 2019. [Task descriptions](https://metaworld.farama.org/benchmark/task_descriptions/)
+- Ruggiero, Lippiello, Siciliano: [Nonprehensile dynamic manipulation: a survey](https://www.iris.unina.it/bitstream/11588/702188/1/J11.pdf), IEEE Robotics and Automation Letters, 2018
+- Li et al.: [BEHAVIOR-1K](https://arxiv.org/abs/2403.09227), 2024
+- Spiers, Cochran, Resnik, Dollar: [Quantifying prosthetic and intact limb use in upper limb amputees via egocentric video](https://www.eng.yale.edu/grablab/pubs/Spiers_TMRB2021.pdf), IEEE Transactions on Medical Robotics and Bionics
+
 ## Limits
 
 - The tool is one rigid printed part. The designer does not make mechanisms, grippers, springs, soft parts or sharp edges.
