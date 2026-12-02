@@ -9,6 +9,7 @@ import { useI18n, type UIKey } from '../i18n';
 import { onThemeChange } from '../theme';
 import type { GuideEvent } from '../data/guide';
 import type { DimState } from './dims';
+import { useStackHeight } from './stack';
 
 const VIEW_NOTE: Record<SceneContent['view'], UIKey> = {
   carrier: 'noteCarrier', adapter: 'noteAdapter', pusher: 'notePusher', tip: 'noteTip', camera: 'noteCamera', overall: 'noteOverall',
@@ -89,6 +90,8 @@ export function CenterPanel(p: Props) {
   const turned = j && (c.view === 'carrier' || (!solo && c.focus === 'carrier')) ? t('noteJoint', { joint: j.name, deg: j.deg }) : '';
   // what a part shown alone is drawn with; the assembly needs no caption
   const note = [solo ? (custom ? t('noteCustom') : arm ? t('noteArm', { src: arm.short, pose: arm.pose }) : t(VIEW_NOTE[c.view])) : '', turned].filter(Boolean).join(' · ');
+  const alertsRef = useRef<HTMLDivElement>(null);
+  useStackHeight(alertsRef, '--alerts-stack', p.alerts.length > 0);
   return (
     <main className="stage"
       onPointerDown={(e) => {
@@ -104,7 +107,7 @@ export function CenterPanel(p: Props) {
       onWheel={(e) => { if (e.target instanceof HTMLCanvasElement) p.onInteract('zoom'); }}>
       <Viewport content={c} resetKey={p.resetKey} insets={p.insets} dims={p.dims} />
       {p.alerts.length > 0 && (
-        <div className="vp-alerts" role="status">
+        <div ref={alertsRef} className="vp-alerts" role="status">
           {p.alerts.map((a) => <div key={a.text} className={'alert ' + a.kind}><Ico name="warn" size={16} /><span>{a.text}</span></div>)}
         </div>
       )}
