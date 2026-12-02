@@ -27,6 +27,7 @@
   --part-printed: #9aa3b2;
   --part-reference: #c9c9c2;
   --part-robot: #d9d9d4;
+  --dim: #b5267d;            /* the active dimension indicator: apart from the accent (selection outline), the axes and the status colours */
 
   /* type */
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -68,6 +69,7 @@
     --accent: #6d8ff0; --accent-ink: #0d1020; --accent-soft: #232c45;
     --viewport-bg: #17191d; --grid: #2b2e35;
     --part-printed: #8c95a5; --part-reference: #4b4d52; --part-robot: #3b3e44;
+    --dim: #f07ac0;
   }
 }
 :root[data-theme="dark"] {
@@ -77,4 +79,5 @@
   --accent: #6d8ff0; --accent-ink: #0d1020; --accent-soft: #232c45;
   --viewport-bg: #17191d; --grid: #2b2e35;
   --part-printed: #8c95a5; --part-reference: #4b4d52; --part-robot: #3b3e44;
+  --dim: #f07ac0;
 }

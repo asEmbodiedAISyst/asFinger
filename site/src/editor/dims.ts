@@ -64,7 +64,7 @@ export function dimGeometry(R: Resolved): { rod_L?: LengthDim; rod_tilt?: TiltDi
   return out;
 }
 
-export interface DimStyle { ink: string; accent: string; resolution: THREE.Vector2; labels: Record<DimKey, string> }
+export interface DimStyle { ink: string; active: string; resolution: THREE.Vector2; labels: Record<DimKey, string> }
 
 export interface DimBuild {
   group: THREE.Group;
@@ -136,7 +136,7 @@ export function buildDims(R: Resolved, state: DimState, style: DimStyle): DimBui
 
   const L = geo.rod_L;
   if (L && show('rod_L')) {
-    const on = state.active === 'rod_L', color = on ? style.accent : style.ink, wd = on ? 2 : 1.5;
+    const on = state.active === 'rod_L', color = on ? style.active : style.ink, wd = on ? 2 : 1.5;
     const off = L.half + THREE.MathUtils.clamp(0.08 * L.value, 10, 22), gap = 2, over = 4;
     const at = (p: THREE.Vector3, s: number) => p.clone().addScaledVector(L.n, s);
     lines([
@@ -152,7 +152,7 @@ export function buildDims(R: Resolved, state: DimState, style: DimStyle): DimBui
 
   const T = geo.rod_tilt;
   if (T && show('rod_tilt')) {
-    const on = state.active === 'rod_tilt', color = on ? style.accent : style.ink, wd = on ? 2 : 1.5;
+    const on = state.active === 'rod_tilt', color = on ? style.active : style.ink, wd = on ? 2 : 1.5;
     const r = T.r, t = THREE.MathUtils.degToRad(T.value);
     const dir = (a: number) => T.zf.clone().multiplyScalar(Math.cos(a)).addScaledVector(T.p, Math.sin(a));
     const pt = (a: number, s = r) => T.o.clone().addScaledVector(dir(a), s);
