@@ -11,7 +11,7 @@ This guide shows how to build a tool from a config, how to write a config, and h
 | [Checks and interference rules](checks.md) | What the generator checks, and what it does not check. |
 | [MuJoCo export](mjcf.md) | What the MJCF file contains and how to attach it to a robot. |
 | [The web editor](editor.md) | Configure, inspect and export in the browser. |
-| [Design a tool from a request](designer.md) | A language model fills in a brief, and the generator builds and checks a spoon, a fork, a hook or a custom head. |
+| [Design a tool from a request](designer.md) | A language model says what the tool is and how it works, and a program shapes, builds and checks a spoon, a fork, a hook or a custom head: on a web page, on the command line, or as a plugin of a chat program. |
 | [The Fusion add-in](fusion.md) | Build a config as a parametric design in Autodesk Fusion and update it in place. |
 | [The robot setup](robot-setup.md) | The arm, the two phones and the box; install the robot-side software. |
 | [Arm tools and safety rules](robot-arm-tools.md) | Rules for the real arm, what happens when a program fails, and each tool. |

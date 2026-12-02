@@ -42,6 +42,19 @@ def asfinger_ranges(cfg_json, params_json, options_json, specs_json):
             out[k] = m.intervals(k, lo, hi, n=16, tol=(hi - lo) / 400)
     return json.dumps(out)
 
+def asfinger_design(op, a, b, kernel):
+    # the designer page: the loop of asfinger.designer, with the solids of this worker (see designer/web.py)
+    from asfinger.designer import web
+    if op == 'start':
+        return web.start(a, b, kernel)
+    if op == 'reply':
+        return web.reply(a, kernel)
+    if op == 'build':
+        return web.build(a, b, kernel)
+    if op == 'guide':
+        return web.guide(b)
+    raise ValueError(op)
+
 `;
 
 async function init() {
@@ -58,7 +71,9 @@ async function init() {
   py.FS.mkdirTree(`/home/pyodide/${man.package}`);
   await Promise.all(man.files.map(async (f: string) => {
     const txt = await (await fetch(`${BASE}/py/${man.package}/${f}`)).text();
-    py.FS.writeFile(`/home/pyodide/${man.package}/${f}`, txt);
+    const path = `/home/pyodide/${man.package}/${f}`;
+    py.FS.mkdirTree(path.slice(0, path.lastIndexOf('/')));
+    py.FS.writeFile(path, txt);
   }));
   py.runPython(BOOT);
   return performance.now() - t0;
@@ -137,6 +152,66 @@ function exportSTL(kind: 'set' | 'part', name: string): { file: string; bytes: A
   }
 }
 
+/** The solids of a solved design, for the designer (src/asfinger/designer/web.py calls this from Python, so it
+ *  cannot wait for anything: the meshes that the config reads are loaded before, in `design`). Arguments and result
+ *  are JSON text: the resolved model and the print sets in, the overlaps of the interference rules that fail, the
+ *  volume of every part and bodies / volume / size of every print set out. */
+function kernel(resolvedText: string, setsText: string): string {
+  const resolved: Resolved = JSON.parse(resolvedText);
+  const sets: Record<string, string[]> = JSON.parse(setsText);
+  const b = new CSGBuilder(M, meshFiles);
+  try {
+    const parts: Record<string, number> = {};
+    for (const p of resolved.parts) {
+      const solid = b.clean(b.build(p.tree));
+      b.refs.set(p.name, solid);
+      parts[p.name] = solid.volume();
+    }
+    const overlaps: [string, number][] = [];
+    for (const j of resolved.interference ?? []) {
+      const v = b.keepOf(b.build(j.a).intersect(b.build(j.b))).volume();
+      if (v > j.tol) overlaps.push([j.id, v]);
+    }
+    const print_sets: Record<string, { bodies: number; volume: number; size: number[] }> = {};
+    for (const [name, members] of Object.entries(sets)) {
+      const ps = members.map((n) => resolved.parts.find((p) => p.name === n)).filter((p) => !!p);
+      if (!ps.length) continue;
+      const fused = b.clean(M.Manifold.union(ps.map((p) => b.build(p.tree))));
+      const bodies = fused.decompose().map((c: any) => b.keepOf(c)).filter((c: any) => Math.abs(c.volume()) > 1e-3).length;
+      // the size as the STL has it: in the frame of the first member (the mount face on z = 0)
+      const f0 = resolved.frames[ps[0].frame].world;
+      const m = invRigid(quatToMat4(f0.pos, f0.quat));
+      const { positions } = toArrays(fused);
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (let i = 0; i < positions.length; i += 3) {
+        const x = positions[i], y = positions[i + 1], z = positions[i + 2];
+        for (let k = 0; k < 3; k++) {
+          const v = m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k];
+          if (v < lo[k]) lo[k] = v;
+          if (v > hi[k]) hi[k] = v;
+        }
+      }
+      print_sets[name] = { bodies, volume: fused.volume(), size: [0, 1, 2].map((k) => hi[k] - lo[k]) };
+    }
+    return JSON.stringify({ overlaps, parts, print_sets });
+  } finally {
+    b.dispose();
+  }
+}
+
+/** One step of the designer: start a request, bring the reply of the model, build a brief, or get the guide. */
+async function design(op: string, a: string, base: string): Promise<any> {
+  await init();
+  // every mesh the base config can read, since the kernel cannot fetch while Python waits for it
+  const files = [...(base || '').matchAll(/"file"\s*:\s*"([^"]+)"/g)].map((m) => m[1]).filter((f) => !meshFiles.has(f));
+  await Promise.all(files.map(async (f) => {
+    const r = await fetch(`${BASE}/${f}`);
+    if (r.ok) meshFiles.set(f, parseSTL(await r.arrayBuffer()));
+  }));
+  const out = py.globals.get('asfinger_design')(op, a, base, kernel);
+  return op === 'guide' ? out : JSON.parse(out);
+}
+
 self.onmessage = async (e: MessageEvent) => {
   const { id, type } = e.data;
   try {
@@ -152,6 +227,8 @@ self.onmessage = async (e: MessageEvent) => {
       const out = JSON.parse(py.globals.get('asfinger_ranges')(JSON.stringify(e.data.config), JSON.stringify(e.data.params || {}),
         JSON.stringify(e.data.options || {}), JSON.stringify(e.data.specs)));
       self.postMessage({ id, ok: true, result: out });
+    } else if (type === 'design') {
+      self.postMessage({ id, ok: true, result: await design(e.data.op, e.data.a ?? '', e.data.base ?? '') });
     } else if (type === 'stl') {
       const r = exportSTL(e.data.kind, e.data.name);
       self.postMessage({ id, ok: true, result: r }, [r.bytes]);

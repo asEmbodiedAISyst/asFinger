@@ -64,15 +64,39 @@ site/src/engine/csg.ts          用 manifold-3d（WebAssembly）生成解算后�
 site/src/engine/client.ts       主线程一侧的句柄；只保留最新的一次求解请求
 site/src/editor/                React 界面和 three.js 视图
 site/src/data/                  载体、转接件、相机的目录，以及参数的标签
+site/src/designer/              设计器页面：和模型的对话、结果和 three.js 视图
 ```
 
 `sync-core.mjs` 里的 `PURE` 列表写着要复制哪些模块，列表里的模块不能导入 numpy 或 manifold3d。干涉规则以解算后的形状树的形式放在 `resolved_json` 里传给浏览器，由 `worker.ts` 求交。
 
 `csg.ts` 和 `mesh.py` 是同一步的两份实现，改了一处，另一处也要改。
 
+## 设计器
+
+`src/asfinger/designer/` 把一句需求变成一份配置。它做什么，见[用一句话设计工具](../user/designer.md)。
+
+```text
+catalog.py     简表可以选的载体、转接件、相机和工具头，以及它们的参数和范围
+heads.py       从 iphone17pro_default.json 写出 hardware/configs/tool_rod.json：工具头、颈部、工作姿态的坐标系
+               W_use、桌面规则和强度检查（有一个测试比对这个文件）
+brief.py       校验简表并把它写进配置
+rules.py       对求解后和生成后的工具做的规则，以及实测数值；`Solids` 是网格内核
+loop.py        fit（由程序选定的数值）、单轮流程，以及和模型的对话
+prompt.py      给模型的说明，由目录生成
+llm.py         模型：OpenAI 对话协议的服务、Anthropic、脚本，或者人（`Manual`）
+render.py      MuJoCo 图片
+cli.py         `asfinger design`
+mcp_server.py  `asfinger-mcp`：工具 design_guide 和 build_design；plugin/ 把它包给聊天程序用
+web.py         给网页用的流程：`BrowserSolids` 不用 mesh.py，而是问页面的内核
+```
+
+模型从不写标准部件的几何。它只说目录里的名字和工作姿态；几何由 `heads.py` 用配置语言写在配置里，所以编辑器、Fusion 插件和各项检查读一个设计的方式和读别的配置一样。
+
+设计器页面（`site/src/designer/`）在和编辑器相同的 worker 里运行 `web.py`。每到模型该说话时 Python 就停下，由页面把回复带回来：回复来自聊天窗口，或来自浏览器用访问者自己的密钥调用的服务商。`worker.ts` 给 Python 一个函数 `kernel`，它返回干涉规则的重叠量，以及打印件的体积、实体数和尺寸。改动 `rules.Solids` 的返回内容时，`web.BrowserSolids` 和 `kernel` 也要一起改。
+
 ## 文档站
 
-`site/scripts/sync-docs.mjs` 把 `docs/en` 和 `docs/zh` 复制到 Starlight 的内容目录，改写页面之间的链接，并生成 `llms.txt` 和 `llms-full.txt`。首页和编辑器是 `site/src/pages` 里的普通 Astro 页面。见[构建、测试与贡献](contributing.md#文档)。
+`site/scripts/sync-docs.mjs` 把 `docs/en` 和 `docs/zh` 复制到 Starlight 的内容目录，改写页面之间的链接，并生成 `llms.txt` 和 `llms-full.txt`。首页、编辑器和设计器是 `site/src/pages` 里的普通 Astro 页面。见[构建、测试与贡献](contributing.md#文档)。
 
 ## Fusion 插件
 
