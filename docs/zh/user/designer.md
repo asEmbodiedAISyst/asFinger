@@ -184,6 +184,35 @@ asfinger-mcp --http --port 8765    # streamable HTTP，给通过网络连接的�
 
 这些工具头是用配置语言写的，在配置 `tool_rod.json` 里：参数 `head` 选其中一种，零件 `tool_head` 装着工具头和颈部，颈部末端的坐标系 `H_head` 带着它们。这个文件是生成的：`python -m asfinger.designer.heads` 从 `iphone17pro_default.json` 写出它。
 
+## 工具的种类
+
+没有活动部件的工具不能抓取。这类工具能做的事可以归为八种，设计器的提示词里列出了这八种和各自该选的工具头。这份清单不是凭印象定的：它依据的是工具可供性数据集标注的功能、日常用手研究统计的动作，以及机器人基准里的任务。
+
+| 种类 | 工具头 | 依据 |
+|---|---|---|
+| 按、压住 | `ball`；带平头压块的 `custom` | 在一项日常手部动作统计里，按压在 20 种受力方式中排第三（Liu 等）。3D AffordanceNet 的可供性里有 `press`。Meta-World 有按按钮和压把手的任务。 |
+| 推、扫 | 立起来用的 `spatula` | 3D AffordanceNet 里有 `push`。Meta-World 有推、扫、滑的任务。推是非抓取操作的一种基元（Ruggiero 等）。 |
+| 钩、拉 | `hook` | 拉在受力方式中排第四（Liu 等）。3D AffordanceNet 里有 `pull`。Meta-World 有拉的任务。 |
+| 舀 | `spoon`；带侧壁的 `spatula` | `scoop` 是 UMD 数据集五种工具功能之一（勺、铲勺、泥铲）。 |
+| 盛、托 | 深的 `spoon`；带侧壁的 `spatula` | UMD 数据集（碗、杯、长柄勺）和 3D AffordanceNet 里都有 `contain`。 |
+| 铲入、承托 | 放平用的 `spatula` | UMD 数据集里的 `support`（锅铲、铲子）。 |
+| 敲 | `custom` | UMD 数据集里的 `pound`（锤、木槌）。Meta-World 有一个锤的任务。 |
+| 擦、刮 | 斜着用的 `spatula` | 擦和抹在受力方式中排第六（Liu 等）。清洁类家务属于人们最希望机器人代做的活动（BEHAVIOR-1K）。 |
+
+切是 UMD 数据集的第五种工具功能。它需要锋利的刃口，所以设计器不做。
+
+末端越简单，人越多地用这些方式干活。在肘下截肢、使用身体驱动假肢的人的居家视频里，假肢所做的操作有 79% 是非抓取的；健侧手是 16% 到 19%（Spiers 等）。
+
+这些来源说明这八种是常见的。没有哪一个来源给机器人的工具排过名，把每一种对应到来源是我们做的。
+
+- Myers、Teo、Fermüller、Aloimonos：Affordance detection of tool parts from geometric features，ICRA 2015。[UMD 工具部件可供性数据集](http://users.umiacs.umd.edu/~fermulcm/affordance/part-affordance-dataset/index.html)
+- Deng、Xu、Wu、Chen、Jia：[3D AffordanceNet](https://arxiv.org/abs/2103.16397)，2021
+- Liu、Feng、Nakamura、Pollard：[A taxonomy of everyday grasps in action](https://www.cs.cmu.edu/~ynakamur/papers/TaxonomyEverydayGrasps.pdf)，2014
+- Yu 等：Meta-World，CoRL 2019。[任务描述](https://metaworld.farama.org/benchmark/task_descriptions/)
+- Ruggiero、Lippiello、Siciliano：[Nonprehensile dynamic manipulation: a survey](https://www.iris.unina.it/bitstream/11588/702188/1/J11.pdf)，IEEE Robotics and Automation Letters，2018
+- Li 等：[BEHAVIOR-1K](https://arxiv.org/abs/2403.09227)，2024
+- Spiers、Cochran、Resnik、Dollar：[Quantifying prosthetic and intact limb use in upper limb amputees via egocentric video](https://www.eng.yale.edu/grablab/pubs/Spiers_TMRB2021.pdf)，IEEE Transactions on Medical Robotics and Bionics
+
 ## 局限
 
 - 工具是一个刚性的打印件。不做机构、夹爪、弹簧、软质零件和锋利的刃口。
