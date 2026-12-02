@@ -3,6 +3,7 @@
     python -m asfinger build CONFIG.json -o out/rod_only --option phone=0     # optional modules
     python -m asfinger frames CONFIG.json
     python -m asfinger send CONFIG.json [--set rod_L=150] [--rebuild] [--save]
+    python -m asfinger design "a soup spoon for the UR5e" -o out/spoon           # see asfinger/designer/cli.py
 The console script `asfinger` is the same as `python -m asfinger`.
 send pushes the config to the Fusion add-in (127.0.0.1:47910), which updates the design in place.
 --resolve re-runs the solvers and writes the new results back into the config file.
@@ -10,12 +11,17 @@ send pushes the config to the Fusion add-in (127.0.0.1:47910), which updates the
 
 import argparse
 import json
+import sys
 
 from . import Model
 from . import geom as G
 
 
 def main():
+    if sys.argv[1:2] == ['design']:
+        from .designer.cli import main as design_main
+
+        sys.exit(design_main(sys.argv[2:]))
     ap = argparse.ArgumentParser(prog='asfinger')
     ap.add_argument('cmd', choices=['build', 'frames', 'send'])
     ap.add_argument('config')
