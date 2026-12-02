@@ -1,6 +1,7 @@
 // How the pusher parameters are presented. Parameters not listed here still appear under "Other".
-// `advanced` = hidden until "Advanced" is ticked: the panel starts with the few values most people change
-// (for the rod: its length and tilt) and uses the config values for the rest.
+// `advanced` = hidden until "Advanced" is ticked: the panel starts with the two values most people change, the rod
+// length and the rod tilt, and uses the config values for the rest. The mounting angle is advanced too: the carrier
+// gives its default, so that the phone is on top on every arm.
 // `owner` = which group decides the value (then it is read-only in the pusher panel, in section 'owned').
 // Carrier-owned values (the hole pattern of the pusher base) become editable when the carrier is "Custom flange".
 // `derived` = computed from other parameters by its expression in the config; shown read-only in its own section.
@@ -24,7 +25,7 @@ export const SECTIONS: { id: SectionId; title: Txt }[] = [
 ];
 
 export const PARAMS: Record<string, ParamMeta> = {
-  mount_rot: { label: { en: 'Mounting angle', zh: '安装转角' }, unit: '°', min: -180, max: 180, step: 1, section: 'install', slider: true, hint: { en: 'Turn of the pusher about the flange axis: from +X of the robot flange to the side the rod leans to. The default comes from the carrier, so that every arm carries the phone on top. The holes in the base stay on the flange pattern. With the universal flange they turn with the pusher instead.', zh: '推杆绕法兰轴线转过的角度：从机械臂法兰的 +X 到杆倾斜的那一侧。默认值由载体给出，让每种机械臂装上后都是手机在上。底座上的孔始终对着法兰孔位。选了通用法兰时，孔跟着推杆一起转。' } },
+  mount_rot: { label: { en: 'Mounting angle', zh: '安装转角' }, unit: '°', min: -180, max: 180, step: 1, section: 'install', slider: true, advanced: true, hint: { en: 'Turn of the pusher about the flange axis: from +X of the robot flange to the side the rod leans to. The default comes from the carrier, so that every arm carries the phone on top. The holes in the base stay on the flange pattern. With the universal flange they turn with the pusher instead.', zh: '推杆绕法兰轴线转过的角度：从机械臂法兰的 +X 到杆倾斜的那一侧。默认值由载体给出，让每种机械臂装上后都是手机在上。底座上的孔始终对着法兰孔位。选了通用法兰时，孔跟着推杆一起转。' } },
   key_L: { label: { en: 'Hex key clearance', zh: '内六角扳手净空' }, unit: 'mm', min: 5, max: 60, step: 1, section: 'install', advanced: true, hint: { en: 'Free height needed above each screw head for the short arm of an L-key (checked, blocks export)', zh: '每个螺钉头上方要留给 L 形扳手短边的高度（做检查，不满足不能导出）' } },
   key_d: { label: { en: 'Key / driver diameter', zh: '扳手 / 螺丝刀直径' }, unit: 'mm', min: 2, max: 12, step: 0.5, section: 'install', advanced: true },
   driver_L: { label: { en: 'Straight driver length', zh: '直螺丝刀长度' }, unit: 'mm', min: 30, max: 250, step: 5, section: 'install', advanced: true, hint: { en: 'Screws a straight driver of this length cannot reach are reported as a note only', zh: '这个长度的直螺丝刀够不到的螺钉只作提示' } },

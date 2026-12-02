@@ -26,7 +26,7 @@ import { Engine } from '../engine/client';
 import type { ParamValue, SolveResult } from '../engine/types';
 import { LeftPanel } from './LeftPanel';
 import { CenterPanel, SelectionBar, type Insets } from './CenterPanel';
-import { InfoPanel } from './InfoPanel';
+import { InfoPanel, whereMountRot } from './InfoPanel';
 import { ParamsPanel, type Exporter, type Preset } from './ParamsPanel';
 import { Ico, Logo } from './icons';
 import { GuidePanel, GuideTour, type GuideSignal } from './Guide';
@@ -314,7 +314,7 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
   // that needs a short hex key) are assembly information: they are listed with the flange adapter in Inspect.
   const alerts = [
     ...(error && engineState === 'ready' ? [{ text: t('solveFailed') + error, kind: 'danger' as const }] : []),
-    ...(result?.checks ?? []).map((c) => ({ text: c, kind: 'warn' as const })),
+    ...(result?.checks ?? []).map((c) => ({ text: whereMountRot(c, t), kind: 'warn' as const })),
   ];
 
   // parameters that differ from the defaults right now (edits of values the adapter or flange fixes do not count)
