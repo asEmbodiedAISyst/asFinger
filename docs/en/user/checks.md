@@ -18,6 +18,12 @@ A check compares one coordinate of a frame with a minimum or a maximum, in the r
 
 `axis` is `x`, `y` or `z` (default `z`). `min` and `max` are expressions. `msg` is the default message. `msg_en` is the English message. `limits` names parameters and the range to search for each: when the check fails, the message also gives the ranges of these parameters where the model can be solved and passes the frame checks, with the other values as they are. In Python, `m.intervals(name, lo, hi)` gives these ranges.
 
+A check with `expr` in place of `frame` tests the parameters alone. It fails when the expression is 0. With `enabled`, the check is skipped when that expression is 0.
+
+```json
+{"expr": "spoon_depth <= spoon_w/2", "enabled": "head == 1", "msg": "...", "msg_en": "Spoon: the bowl is deeper than half its width."}
+```
+
 `asfinger build` and `asfinger frames` print each failed check as a line that starts with `[check]`. In Python, `m.check()` returns the messages, and `m.check(lang='en')` returns the English ones.
 
 ## Interference rules

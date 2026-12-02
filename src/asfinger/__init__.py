@@ -162,7 +162,9 @@ class Model:
             "checks": [{"frame": "J_foot", "in": "F_tool", "axis": "z", "min": "plate_t", "msg": "...", "msg_en": "..."},
                        {"solve": "P_phone", "limits": {"rod_L": [80, 300]}, "msg": "...", "msg_en": "..."}]
         A frame check limits one coordinate of the frame, in the root frame or in the frame `in`. A solve check fails
-        when the solver of that frame found no exact solution. When a check with `limits` (name: [lowest, highest] to
+        when the solver of that frame found no exact solution. A third form limits the parameters themselves:
+                       {"expr": "spoon_depth <= spoon_w/2", "enabled": "head == 1", "msg": "...", "msg_en": "..."}
+        fails when `expr` is 0 (and `enabled`, when given, is not). When a check with `limits` (name: [lowest, highest] to
         search) fails, its message also gives the ranges of those parameters where the model can be solved and passes
         the frame checks, the other values as they are.
         `lang` picks "msg_<lang>" when the check has one (the web editor passes "en" or "zh"); default is "msg"."""
@@ -172,6 +174,10 @@ class Model:
         out = []
         for c in R['cfg'].get('checks', []):
             msg = (lang and c.get(f'msg_{lang}')) or c.get('msg', 'check failed')
+            if 'expr' in c:
+                if self._expr_check_fails(c, R):
+                    out.append(self._with_limits(msg, c, f'({c["expr"]})'))
+                continue
             if 'solve' in c:
                 if R['info'].get(c['solve'], {}).get('plane_ok', True):
                     continue
@@ -230,9 +236,18 @@ class Model:
 
         return ok
 
+    def _expr_check_fails(self, c, R):
+        from .expr import evaluate
+
+        if 'enabled' in c and not evaluate(c['enabled'], R['P']):
+            return False
+        return not evaluate(c['expr'], R['P'])
+
     def _frame_check_fails(self, c, R):
         from .expr import evaluate
 
+        if 'expr' in c:
+            return self._expr_check_fails(c, R)
         if c['frame'] not in R['world']:
             return False
         T = R['world'][c['frame']]
