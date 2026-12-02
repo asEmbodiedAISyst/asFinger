@@ -6,6 +6,9 @@
 # Keys of a bundle:
 #   name     The zip is <name>-<version>.zip. It holds one folder <name>/, so a new version can replace the old folder
 #            and the paths that point into it stay valid.
+#   ext      Optional. The file ending in place of zip, for an archive that a program opens (mcpb).
+#   flat     Optional. true: no folder <name>/ and no VERSION file; the paths start at the top of the archive.
+#   top      Optional, with flat. A folder of the repository whose files go to the top of the archive.
 #   title    One line for the release notes.
 #   include  Paths of the repository, files or folders. They keep their place below <name>/.
 #   exclude  Optional. Glob patterns (fnmatch, matched against the repository path) to leave out.
@@ -28,3 +31,35 @@ exclude = [
     "hardware/cad/fusion/README.md",
 ]
 readme = "release/readme/asfinger-fusion.md"
+
+# The designer for Claude Desktop: double-click the file, or drop it on the window. The host runs server.py with uv
+# and installs what plugin/mcpb/pyproject.toml lists. The package and the tool-rod config keep their place in the
+# repository, which is where the designer looks for them.
+[[bundle]]
+name = "asfinger-designer"
+title = "Designer for Claude Desktop: open the file with Claude Desktop to install the two tools of the designer."
+ext = "mcpb"
+flat = true
+top = "plugin/mcpb"
+include = [
+    "LICENSE",
+    "NOTICE",
+    "src/asfinger",
+    "hardware/configs/tool_rod.json",
+    "hardware/assets/fusion_ref/SlideLock_Connector_local.stl",
+    "hardware/assets/g1_wrist_adapter/g1_wrist_adapter_rot90.stl",
+]
+
+# The designer as a plugin for Claude (Customize > Plugins > Add > Upload plugin) and for other agents that read a
+# plugin folder: the skill and the MCP server entry. Claude Code users add the repository as a marketplace instead.
+[[bundle]]
+name = "asfinger-designer-plugin"
+title = "Designer plugin (skill and MCP server entry): upload it under Customize > Plugins in Claude, or unpack it for another agent."
+flat = true
+top = "plugin"
+include = [
+    "LICENSE",
+]
+exclude = [
+    "plugin/mcpb/*",
+]

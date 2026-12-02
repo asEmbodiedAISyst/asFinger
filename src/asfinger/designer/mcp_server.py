@@ -99,15 +99,23 @@ def make_server(out_root=None, host='127.0.0.1', port=8765):
 
         extra = {'host': host, 'port': port}
 
+    from mcp.types import ToolAnnotations
+
+    # A host asks the person before it calls a tool that is not marked read-only (ChatGPT does). The keys are the
+    # ones of the protocol; both generations of the package take them.
+    reads = ToolAnnotations.model_validate({'readOnlyHint': True, 'openWorldHint': False})
+    writes = ToolAnnotations.model_validate(
+        {'readOnlyHint': False, 'destructiveHint': False, 'idempotentHint': True, 'openWorldHint': False}
+    )
     out_root = os.path.abspath(out_root or os.environ.get('ASFINGER_DESIGNS') or 'asfinger-designs')
     server = Server('asfinger-designer', instructions=INSTRUCTIONS, **extra)
 
-    @server.tool(structured_output=False)
+    @server.tool(structured_output=False, annotations=reads)
     def design_guide() -> str:
         """Read this once before the first build_design. It returns the instructions of the asFinger designer: the robots, adapters, cameras and tool heads to choose from, every parameter with its range, how the working pose and the load shape the tool, the rules a design must pass, and the form of the brief."""
         return guide()
 
-    @server.tool(structured_output=False)
+    @server.tool(structured_output=False, annotations=writes)
     def build_design(brief: dict, pictures: bool = True) -> list:
         """Build an end effector from a brief (the JSON object that design_guide describes) and check it against the rules: collisions, the working pose over a table, strength under the load, line of sight of the camera, one printable body, printer size, payload. Returns "status" ("ok", "failed" or "unsupported"), the errors and warnings to correct, numbers measured on the built tool, the paths of the print (STL), the simulation model (MJCF) and the config, and with `pictures` a sheet of four views. Call it again with a corrected brief until the status is "ok"."""
         result, picture = build(brief, out_root, pictures)

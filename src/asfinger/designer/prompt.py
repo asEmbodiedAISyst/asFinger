@@ -157,6 +157,21 @@ With `"tool": "custom"` add `"custom"` to the reply:
 - `tcp` is the working point of your head in the head frame: the point that touches the work. The table of the working pose is the level plane through it, and the camera looks at it. Put it on the lowest working edge or surface, where the camera can see it: at the front or on a side edge rather than under the middle of the head.
 - Use a custom head only when no other head can do the job. Keep it simple: a few shapes that a person can check by eye.
 
+## Which head for which job
+
+Most jobs of a tool without moving parts are one of eight kinds. Take the head of the kind, and set the working pose and the load for the job:
+
+- Press a button or a switch, or hold a thing down: `ball`; for holding down, a `custom` head with a flat pad. The flange looks down.
+- Push or sweep things across a surface: `spatula` held steep (`use_attack` 60 to 90), so that the blade stands on its front edge.
+- Hook and pull (a handle, a ring, a hanger): `hook`.
+- Scoop loose material: `spoon`, or `spatula` with `spat_wall`.
+- Hold or carry something level: a deep `spoon` (a ladle), or `spatula` with `spat_wall` (a tray).
+- Slide under a flat thing and lift or turn it: `spatula` held flat (`use_attack` 10 to 20), thin, with a bevel.
+- Pound or tap: a `custom` head with a block or a short cylinder across the rod end; `tcp` in the middle of the flat striking face, which faces -X. Printed plastic takes light taps only: say so in `summary`.
+- Wipe, spread or scrape along a surface: `spatula` at `use_attack` 30 to 60 with a higher `load_N`.
+
+Cutting needs a sharp edge and is "unsupported".
+
 ## What cannot be made
 
 No moving or sprung parts, no grippers, no electronics. No free-form surfaces: a spoon bowl is a spherical cap, a hook is a bent round bar with a ball end, tines and edges are blunt. One material (printed plastic, trusted with {RULE_PARAMS['mat_stress'][0]:g} MPa in bending): a load above 50 N, heat (a hot pan, an oven) and food safety are outside what the rules can promise; say so in `summary` when the request touches them. If the request is a picture, describe the tool you see in `summary` and choose the nearest head.

@@ -9,5 +9,19 @@
   "homepage": "https://asembodiedaisyst.github.io/asFinger/",
   "repository": "https://github.com/asEmbodiedAISyst/asFinger",
   "license": "MIT",
-  "keywords": ["robotics", "end-effector", "3d-printing", "cad", "mujoco", "mcp"]
+  "keywords": [
+    "robotics",
+    "end-effector",
+    "3d-printing",
+    "cad",
+    "mujoco",
+    "mcp"
+  ],
+  "network": {
+    "hosts": [
+      "github.com",
+      "pypi.org",
+      "files.pythonhosted.org"
+    ]
+  }
 }

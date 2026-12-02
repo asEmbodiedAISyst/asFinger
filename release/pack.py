@@ -4,7 +4,7 @@
     python release/pack.py --out dist/release --tag v0.1.0    # also check that the tag matches the version
     python release/pack.py --out dist/release --bundle asfinger-fusion
 
-Writes <name>-<version>.zip for each bundle, SHA256SUMS.txt and notes.md (the text of the release) into --out.
+Writes <name>-<version>.<ext> for each bundle, SHA256SUMS.txt and notes.md (the text of the release) into --out.
 Only files tracked by git are packed. The zips are reproducible: the same commit gives the same bytes.
 Standard library only, so the workflow needs no `uv sync`.
 """
@@ -36,9 +36,11 @@ def load_bundles(path=BUNDLES):
         for key in ('name', 'title', 'include'):
             if not b.get(key):
                 raise ValueError(f'{path}: a bundle has no "{key}"')
-        unknown = set(b) - {'name', 'title', 'include', 'exclude', 'readme'}
+        unknown = set(b) - {'name', 'title', 'include', 'exclude', 'readme', 'ext', 'flat', 'top'}
         if unknown:
             raise ValueError(f'{path}: bundle {b["name"]} has unknown keys {sorted(unknown)}')
+        if b.get('top') and not b.get('flat'):
+            raise ValueError(f'{path}: bundle {b["name"]} has "top" without "flat"')
     if len(set(names)) != len(names):
         raise ValueError(f'{path}: two bundles have the same name')
     return bundles
@@ -51,7 +53,7 @@ def _git(root, *args):
 def bundle_files(bundle, root=ROOT):
     """The repository paths (with /) that go into the bundle, sorted."""
     files = set()
-    for inc in bundle['include']:
+    for inc in bundle['include'] + ([bundle['top']] if bundle.get('top') else []):
         found = [p for p in _git(root, 'ls-files', '-z', '--', inc).decode().split('\0') if p]
         if not found:
             raise ValueError(f'bundle {bundle["name"]}: "{inc}" matches no file tracked by git')
@@ -75,10 +77,14 @@ def _add(zf, arcname, data, date_time, mode=0o644):
 
 
 def pack(bundle, version, out_dir, root=ROOT):
-    """Write <out_dir>/<name>-<version>.zip and return its path."""
+    """Write <out_dir>/<name>-<version>.<ext> and return its path."""
     name = bundle['name']
     date_time = time.gmtime(max(_commit_time(root), 315532800))[:6]
-    path = os.path.join(out_dir, f'{name}-{version}.zip')
+    path = os.path.join(out_dir, f'{name}-{version}.{bundle.get("ext", "zip")}')
+    # A flat bundle is an archive that a program opens (a plugin, a Claude Desktop bundle): its files sit at the top,
+    # and the files of the folder `top` lose that folder, so that its manifest is the first thing in the archive.
+    flat, top = bundle.get('flat', False), bundle.get('top', '').strip('/')
+    prefix = '' if flat else f'{name}/'
     entries = []
     for rel in bundle_files(bundle, root):
         src = os.path.join(root, rel)
@@ -87,12 +93,14 @@ def pack(bundle, version, out_dir, root=ROOT):
         with open(src, 'rb') as f:
             data = f.read()
         mode = 0o755 if os.stat(src).st_mode & 0o111 else 0o644
-        entries.append((f'{name}/{rel}', data, mode))
+        inner = rel[len(top) + 1 :] if top and rel.startswith(top + '/') else rel
+        entries.append((prefix + inner, data, mode))
     if bundle.get('readme'):
         with open(os.path.join(root, bundle['readme']), encoding='utf-8') as f:
             text = f.read().replace('{version}', version)
-        entries.append((f'{name}/README.md', text.encode('utf-8'), 0o644))
-    entries.append((f'{name}/VERSION', f'{version}\n'.encode(), 0o644))
+        entries.append((prefix + 'README.md', text.encode('utf-8'), 0o644))
+    if not flat:
+        entries.append((f'{name}/VERSION', f'{version}\n'.encode(), 0o644))
     arcnames = [e[0] for e in entries]
     if len(set(arcnames)) != len(arcnames):
         raise ValueError(f'bundle {name}: two files have the same path in the zip')
@@ -117,7 +125,8 @@ def write_notes(bundles, zips, version, out_dir):
         lines.append(f'| `{os.path.basename(z)}` | {b["title"]} |')
     lines += [
         '',
-        'Each zip holds one folder with a README.md that says how to install it. SHA256SUMS.txt lists the checksums.',
+        'A zip holds one folder with a README.md that says how to install it. A file of another kind is opened by '
+        'the program it is for. SHA256SUMS.txt lists the checksums.',
     ]
     path = os.path.join(out_dir, 'notes.md')
     with open(path, 'w', encoding='utf-8') as f:

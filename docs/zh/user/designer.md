@@ -159,12 +159,17 @@ asfinger-mcp --http --port 8765    # streamable HTTP，给通过网络连接的�
 
 服务把每个设计写进 `<out>/<简表的 name>`。`<out>` 是选项 `--out`、环境变量 `ASFINGER_DESIGNS`，或 `./asfinger-designs`。
 
-| 程序 | 怎样添加 |
-|---|---|
-| Claude Code | `/plugin marketplace add asEmbodiedAISyst/asFinger`，然后 `/plugin install asfinger-designer@asfinger` |
-| Claude Desktop、Cursor、Cline、Cherry Studio 等 MCP 客户端，模型不限 | 把 `plugin/.mcp.json` 里的服务加进该程序的 MCP 设置。 |
-| ChatGPT（连接器，开发者模式） | 启动 `asfinger-mcp --http`，让这个端口能通过 HTTPS 访问，再把这个地址添加为连接器。 |
-| 只有 shell、没有 MCP 的智能体 | 把 `plugin/skills/asfinger-design/SKILL.md` 交给它。 |
+| 程序 | 怎样添加 | 需要知道的 |
+|---|---|---|
+| Claude Code（终端、VS Code、桌面应用的 Code 标签页） | `claude plugin install asfinger-designer --marketplace asEmbodiedAISyst/asFinger`。在会话里：`/plugin marketplace add asEmbodiedAISyst/asFinger`，然后 `/plugin install asfinger-designer@asfinger`。 | 插件用 `uvx` 启动服务，所以电脑上要有 [uv](https://docs.astral.sh/uv/)。 |
+| Claude Desktop | 从[发布页](https://github.com/asEmbodiedAISyst/asFinger/releases)下载 `asfinger-designer-<版本>.mcpb` 并打开：双击它，或把它拖到 Claude 窗口上。然后选择存放设计的文件夹。 | Claude Desktop 用 uv 安装所需的 Python 包。 |
+| Claude 的 Customize > Plugins | Add > Add marketplace，输入 `asEmbodiedAISyst/asFinger`。或者 Add > Upload plugin，上传[发布页](https://github.com/asEmbodiedAISyst/asFinger/releases)上的 `asfinger-designer-plugin-<版本>.zip`。 | 服务运行在你的电脑上。它在 Claude Code 和桌面应用的 Cowork 会话里可用，在网页聊天里不可用。 |
+| ChatGPT | 在你的电脑上启动 `asfinger-mcp --http --port 8765`。在 ChatGPT 里打开 Plugins，点加号，再选“Add custom MCP server”。填入服务的 HTTPS 地址，或者选择 Tunnel。认证方式选无。 | ChatGPT 不能在你的电脑上启动程序，所以聊天期间服务必须一直运行。`build_design` 会写文件，所以 ChatGPT 每次调用前都会询问。 |
+| DeepSeek | DeepSeek 的聊天应用没有插件。可以在有插件的程序里用 DeepSeek 模型：把 Claude Code 指向 DeepSeek 的地址（[DeepSeek 的说明](https://api-docs.deepseek.com/guides/coding_agents)），再装第一行的插件；或者用下一行的 MCP 客户端。不想安装任何东西时，用[网页](#在网页上)配合 DeepSeek 聊天。 | |
+| Cursor、Cline、Cherry Studio 等 MCP 客户端，模型不限 | 把 `plugin/.mcp.json` 里的服务加进该程序的 MCP 设置。 | |
+| 只有 shell、没有 MCP 的智能体 | 把 `plugin/skills/asfinger-design/SKILL.md` 交给它。 | |
+
+给 Claude Desktop 的文件和 ChatGPT 的步骤是按这两个程序的文档做的。文件里的服务按 Claude Desktop 启动它的方式通过协议测试过；在这两个程序里的安装还没有测试。
 
 ## 工具头
 

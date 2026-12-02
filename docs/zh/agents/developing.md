@@ -42,7 +42,7 @@
 | `tests/test_default.py` | 针对 `hardware/configs/` 里配置的测试。 |
 | `tests/test_docs.py` | 文档的测试：两种语言页面一致，例子配置能生成。 |
 | `src/asfinger/designer/` | 设计器：目录、工具头（`heads.py` 写出 `hardware/configs/tool_rod.json`）、简表、规则、流程、模型、`asfinger design`、`asfinger-mcp`，以及给设计器页面用的 `web.py`。见[架构](../developer/architecture.md#设计器)。 |
-| `plugin/`、`.claude-plugin/marketplace.json` | 设计器的插件形式：MCP 服务入口和 skill。 |
+| `plugin/`、`.claude-plugin/marketplace.json` | 设计器的插件形式：MCP 服务入口和 skill。`plugin/mcpb/` 里是给 Claude Desktop 的文件所需的清单、依赖列表和入口。 |
 | `tests/test_designer.py` | 设计器的测试。 |
 | `tests/test_send.py`、`tests/test_fusion_addin.py` | `asfinger send` 的测试，以及用 `adsk` 模块的替身对 Fusion 插件做的测试。 |
 | `tests/test_release.py` | 发布 zip 的测试：每个包都能打出来，Fusion 的 zip 离开仓库也能用。 |
@@ -124,7 +124,7 @@ uv sync --group robot --python 3.12 && uv run --group robot pytest tests/robot
 
 ### 发布一个版本
 
-1. 修改 `pyproject.toml` 里的 `version`。
+1. 修改 `pyproject.toml` 里的 `version`，并把 `plugin/.claude-plugin/plugin.json`、`plugin/mcpb/manifest.json` 和 `plugin/mcpb/pyproject.toml` 里的 `version` 改成同一个值。有一个测试会比较它们。
 2. 运行检查。
 3. 告诉用户去创建 tag `v<版本>`。不要自己推送 tag。
 
@@ -132,7 +132,7 @@ tag 推上去以后，workflow `release.yml` 会运行 `python release/pack.py -
 
 ### 让发布带上别的文件
 
-1. 在 `release/bundles.toml` 里加一个 `[[bundle]]`，写上 `name`、`title` 和 `include`。如果这个包要用户自己安装，再在 `release/readme/` 里放一份 README。各个键的含义写在文件开头。
+1. 在 `release/bundles.toml` 里加一个 `[[bundle]]`，写上 `name`、`title` 和 `include`。如果这个包要用户自己安装，再在 `release/readme/` 里放一份 README。各个键的含义写在文件开头。由程序直接打开的归档（比如给 Claude Desktop 的 `.mcpb` 文件）还要设 `flat`、`top` 和 `ext`。
 2. 只有 git 跟踪的文件会进 zip。不要加入不该公开的文件（见上面的规则）。
 3. 如果这个包要能单独使用，在 `tests/test_release.py` 里加一个测试，解压后实际用一下。
 4. 运行检查。要把新包加到已有的版本上，请用户带上那个 tag 手动运行 Release 这个 workflow。

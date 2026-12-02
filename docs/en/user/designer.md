@@ -159,12 +159,17 @@ asfinger-mcp --http --port 8765    # streamable HTTP, for a program that connect
 
 The server writes every design into `<out>/<name of the brief>`. `<out>` is the option `--out`, the variable `ASFINGER_DESIGNS`, or `./asfinger-designs`.
 
-| Program | How to add it |
-|---|---|
-| Claude Code | `/plugin marketplace add asEmbodiedAISyst/asFinger`, then `/plugin install asfinger-designer@asfinger` |
-| Claude Desktop, Cursor, Cline, Cherry Studio and other MCP clients, with any model | Add the server of `plugin/.mcp.json` to the MCP settings of the program. |
-| ChatGPT (connectors, developer mode) | Start `asfinger-mcp --http`, make the port reachable over HTTPS, and add that address as a connector. |
-| An agent with a shell and no MCP | Give it `plugin/skills/asfinger-design/SKILL.md`. |
+| Program | How to add it | Good to know |
+|---|---|---|
+| Claude Code (terminal, VS Code, the Code tab of the desktop app) | `claude plugin install asfinger-designer --marketplace asEmbodiedAISyst/asFinger`. Inside a session: `/plugin marketplace add asEmbodiedAISyst/asFinger`, then `/plugin install asfinger-designer@asfinger`. | The plugin starts the server with `uvx`, so [uv](https://docs.astral.sh/uv/) must be on the computer. |
+| Claude Desktop | Download `asfinger-designer-<version>.mcpb` from the [release page](https://github.com/asEmbodiedAISyst/asFinger/releases) and open it: double-click it, or drop it on the Claude window. Then choose the folder for the designs. | Claude Desktop installs the Python packages with uv. |
+| Claude, under Customize > Plugins | Add > Add marketplace, and enter `asEmbodiedAISyst/asFinger`. Or Add > Upload plugin, with `asfinger-designer-plugin-<version>.zip` from the [release page](https://github.com/asEmbodiedAISyst/asFinger/releases). | The server runs on your computer. It works in Claude Code and in a Cowork session of the desktop app, not in a chat on the web. |
+| ChatGPT | Start `asfinger-mcp --http --port 8765` on your computer. In ChatGPT open Plugins, select the plus button, then "Add custom MCP server". Enter the HTTPS address of the server, or select Tunnel. Set the authentication to none. | ChatGPT cannot start a program on your computer, so the server must run while you chat. ChatGPT asks before each `build_design`, because that tool writes files. |
+| DeepSeek | The DeepSeek chat has no plugins. Use a DeepSeek model in a program that has them: Claude Code set to the DeepSeek address ([guide of DeepSeek](https://api-docs.deepseek.com/guides/coding_agents)) with the plugin of the first row, or an MCP client of the next row. Without any installation, use the [web page](#on-the-web-page) with the DeepSeek chat. | |
+| Cursor, Cline, Cherry Studio and other MCP clients, with any model | Add the server of `plugin/.mcp.json` to the MCP settings of the program. | |
+| An agent with a shell and no MCP | Give it `plugin/skills/asfinger-design/SKILL.md`. | |
+
+The file for Claude Desktop and the steps for ChatGPT follow the documentation of these programs. The server in the file was tested over the protocol, the way Claude Desktop starts it; the installation inside the two programs was not tested yet.
 
 ## Tool heads
 
