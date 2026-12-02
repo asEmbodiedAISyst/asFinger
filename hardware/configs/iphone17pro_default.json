@@ -600,29 +600,10 @@
                   {
                     "name": "tip",
                     "frame": "T_tip",
-                    "difference": [
-                      {
-                        "sphere": {
-                          "r": "tip_R"
-                        }
-                      },
-                      {
-                        "sim": "none",
-                        "box": {
-                          "size": [
-                            "2*tip_R+2",
-                            "2*tip_R+2",
-                            "tip_R+1"
-                          ]
-                        },
-                        "pos": [
-                          0,
-                          0,
-                          "-(tip_R+1)/2"
-                        ]
-                      }
-                    ],
-                    "desc": "Hemisphere on the rod end face; its apex is T_tcp."
+                    "sphere": {
+                      "r": "tip_R"
+                    },
+                    "desc": "Ball of radius tip_R centred on the rod end face. The half that shows is the hemisphere whose apex is T_tcp; the other half lies inside the rod, so the tip and the rod share volume and print as one solid."
                   },
                   {
                     "name": "beam_mitred",
@@ -738,8 +719,9 @@
                         "pos": [
                           0,
                           0,
-                          -50
-                        ]
+                          "-50 - spine_overlap"
+                        ],
+                        "desc": "Cuts the spine spine_overlap below the mitre plane, so the spine runs that far into the beam and the two share volume. Members of one printed solid that only share a face are joined or not by rounding."
                       }
                     ]
                   },

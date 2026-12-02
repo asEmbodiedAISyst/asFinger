@@ -385,6 +385,35 @@ def test_interference_rules():
     assert I._side(['holder', 'phone'], m.resolve(), 'x') is False
 
 
+def test_joints_tell_shared_volume_from_shared_faces():
+    from asfinger import mesh as MS
+
+    def box(name, lo, hi):
+        size = [b - a for a, b in zip(lo, hi)]
+        return name, MS.mf.Manifold.cube(size, True).translate([(a + b) / 2 for a, b in zip(lo, hi)])
+
+    a, b, c = box('a', (0, 0, 0), (10, 10, 10)), box('b', (0, 0, 10), (10, 10, 20)), box('c', (0, 0, 19), (10, 10, 30))
+    groups, face_only = MS.joints([a, b, c])
+    assert sorted(map(sorted, groups)) == [['a'], ['b', 'c']] and face_only == [['a', 'b']], (groups, face_only)
+    far = box('far', (50, 0, 0), (60, 10, 10))
+    assert MS.joints([a, far]) == ([['a'], ['far']], [])
+
+
+def test_every_print_is_one_solid_by_volume():
+    # A union of two solids that only share a face is one body or two, by rounding: the stored numbers of a config may
+    # give one body and the same config after a new solve two. So every member of a print has to share volume with
+    # the rest, whatever is switched on.
+    cases = [(n, {}, {}) for n in ('iphone17pro_default', 'rebot_rs_flange', 'square_rod', 'pad_finger', 'tool_rod')]
+    cases += [('iphone17pro_default', {'mount_screws': 0}, {}), ('iphone17pro_default', {'rod_tilt': 15}, {})]
+    cases += [('iphone17pro_default', {}, {'g1_adapter': True}), ('pad_finger', {'tip_split': 1}, {})]
+    cases += [('tool_rod', {'head': h}, {}) for h in range(1, 6)]
+    for name, params, options in cases:
+        m = Model.load(os.path.join(ROOT, 'configs', name + '.json')).set(**params).set_options(**options)
+        _, rep = m.build(tempfile.mkdtemp(), resolve=True, mjcf=False, preview=False)
+        for ps in rep['print_sets'].values():
+            assert ps['groups'] == 1 and ps['face_only'] == [] and ps['bodies'] == 1, (name, params, options, ps)
+
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'):

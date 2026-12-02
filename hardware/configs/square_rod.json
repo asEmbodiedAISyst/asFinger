@@ -714,8 +714,9 @@
                         "pos": [
                           0,
                           0,
-                          -50
-                        ]
+                          "-50 - spine_overlap"
+                        ],
+                        "desc": "Cuts the spine spine_overlap below the mitre plane, so the spine runs that far into the beam and the two share volume. Members of one printed solid that only share a face are joined or not by rounding."
                       }
                     ]
                   },

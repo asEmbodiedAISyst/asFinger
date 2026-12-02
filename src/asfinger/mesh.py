@@ -1,4 +1,4 @@
-"""Mesh backend: resolved CSG tree -> triangle mesh with manifold3d (exact, robust booleans), STL I/O.
+"""Mesh backend: resolved CSG tree -> triangle mesh with manifold3d, STL I/O.
 
 Needs numpy + manifold3d (pip install manifold3d). Not used inside Fusion.
 """
@@ -113,6 +113,54 @@ def clean(m, min_vol=1e-3):
         m = m2
     comps = [c for c in m.decompose() if abs(c.volume()) > min_vol]
     return mf.Manifold.compose(comps) if comps else mf.Manifold()
+
+
+def members(rnode, base_dir='.', cuts=()):
+    """The solid leaves of a resolved tree, each less the cuts above it: [(name, Manifold)].
+    A union is its children; a difference is its first child, and the other children cut everything in it."""
+    if rnode is None:
+        return []
+    t = rnode['type']
+    if t == 'union':
+        return [m for c in rnode['children'] for m in members(c, base_dir, cuts)]
+    if t == 'difference':
+        kids = rnode['children']
+        return members(kids[0], base_dir, cuts + tuple(build(c, base_dir) for c in kids[1:]))
+    m = build(rnode, base_dir)
+    for c in cuts:
+        m = m - c
+    return [(rnode['name'], m)] if abs(m.volume()) > 1e-3 else []
+
+
+def joints(mem, min_vol=1e-3, gap=1e-6):
+    """How the members of one printed solid hold together: (groups, face_only).
+    `groups`: lists of member names that share volume, directly or through other members.
+    `face_only`: pairs [a, b] from different groups that touch without sharing volume.
+    A union of two solids that only share a face comes out as one body or as two, by rounding (the faces are
+    computed separately and never coincide to the last bit). One printed solid should therefore be ONE group."""
+    n = len(mem)
+    root = list(range(n))
+
+    def find(i):
+        while root[i] != i:
+            i = root[i]
+        return i
+
+    touching = []
+    boxes = [m.bounding_box() for _, m in mem]
+    for i in range(n):
+        for j in range(i + 1, n):
+            a, b = boxes[i], boxes[j]
+            if any(a[k] > b[k + 3] + gap or b[k] > a[k + 3] + gap for k in range(3)):
+                continue
+            if abs((mem[i][1] ^ mem[j][1]).volume()) > min_vol:
+                root[find(i)] = find(j)
+            elif mem[i][1].min_gap(mem[j][1], 1.0) < gap:
+                touching.append((i, j))
+    groups = {}
+    for i in range(n):
+        groups.setdefault(find(i), []).append(mem[i][0])
+    return list(groups.values()), [[mem[i][0], mem[j][0]] for i, j in touching if find(i) != find(j)]
 
 
 def to_arrays(m):

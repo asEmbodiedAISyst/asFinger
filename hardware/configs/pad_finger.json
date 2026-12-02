@@ -773,10 +773,11 @@
                                         [
                                           "bar_t/2",
                                           "bar_w/2",
-                                          "arc_u - tpu_flat"
+                                          "arc_u - tpu_flat*(tip_split > 0)"
                                         ]
                                       ]
-                                    }
+                                    },
+                                    "desc": "The bar above the neck. With one material (tip_split = 0) it runs on to the start of the arc, through the straight part of the tip, so the bar and the tip share volume; with tip_split = 1 it ends on the seam face."
                                   },
                                   {
                                     "name": "rod_ch_p",
@@ -1380,8 +1381,9 @@
                         "pos": [
                           0,
                           0,
-                          -50
-                        ]
+                          "-50 - spine_overlap"
+                        ],
+                        "desc": "Cuts the spine spine_overlap below the mitre plane, so the spine runs that far into the beam and the two share volume. Members of one printed solid that only share a face are joined or not by rounding."
                       }
                     ]
                   },

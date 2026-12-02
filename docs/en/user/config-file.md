@@ -146,6 +146,8 @@ A print set fuses several printed parts into one STL file:
 
 The file is `print/ipush_print.stl`. It is written in the frame of the first part in the list. `report.json` gives the number of bodies of each print set. A print set that must print as one piece has 1 body. If the number is larger, the parts do not touch.
 
+The members of one printed solid must share volume. Two members that only share a face do not make a reliable solid: each face is computed on its own, the two never agree to the last digit, and the union comes out as one body or as two. The same config can give 1 body with its stored numbers and 2 bodies after a new solve. So let one member run a short way into the other, as the spine does with `spine_overlap`. `report.json` checks this for each print set: `groups` is the number of groups of members that share volume, and it must be 1; `face_only` lists the pairs of members that touch without sharing volume, and it must be empty. `asfinger build` prints a warning for each such pair.
+
 ## Cameras
 
 A camera has the name of a frame. That frame gives its pose.
