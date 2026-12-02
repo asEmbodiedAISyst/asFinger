@@ -236,7 +236,14 @@ export class SceneView {
         // beside the point, on the side away from `from`: the chip's edge just clears the point
         const d = scr(l.at).sub(scr(l.from));
         const hw = l.chip.offsetWidth / 2, hh = l.chip.offsetHeight / 2;
-        if (d.lengthSq() > 1 && l.side) {
+        const e = l.along ? scr(l.along).sub(scr(l.at)) : null;
+        if (d.lengthSq() > 1 && e && e.lengthSq() > 1) {
+          // clear of the whole line: move along its normal (on the side of `from`'s opposite) by the chip's half extent
+          e.normalize();
+          const n = new THREE.Vector2(-e.y, e.x);
+          if (n.dot(d) < 0) n.negate();
+          s.copy(n).multiplyScalar(hw * Math.abs(n.x) + hh * Math.abs(n.y) + 6);
+        } else if (d.lengthSq() > 1 && l.side) {
           if (Math.abs(d.x) > Math.abs(d.y)) s.set(Math.sign(d.x) * (hw + 6), 0); else s.set(0, Math.sign(d.y) * (hh + 6));
         } else if (d.lengthSq() > 1) {
           d.normalize();

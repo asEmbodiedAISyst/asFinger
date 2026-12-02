@@ -72,9 +72,10 @@ export interface DimBuild {
   arrows: THREE.Object3D[];
   materials: LineMaterial[];
   /** label elements by key. The inner chip is moved on screen: `from` set = put it beside its anchor, on the side
-   *  away from `from` (straight along that direction, or with `side` only to the left / right / above / below);
-   *  and away from the other label when the two overlap. */
-  labels: Partial<Record<DimKey, { outer: HTMLElement; chip: HTMLElement; at: THREE.Object3D; from?: THREE.Object3D; side?: boolean }>>;
+   *  away from `from` (with `along`: clear of the line through the point and `along`; with `side`: only to the
+   *  left / right / above / below; else straight along that direction); and away from the other label when the
+   *  two overlap. */
+  labels: Partial<Record<DimKey, { outer: HTMLElement; chip: HTMLElement; at: THREE.Object3D; from?: THREE.Object3D; along?: THREE.Object3D; side?: boolean }>>;
 }
 
 const fmt = (v: number) => (+v.toFixed(1)).toString();
@@ -104,7 +105,7 @@ export function buildDims(R: Resolved, state: DimState, style: DimStyle): DimBui
     out.arrows.push(m);
     out.group.add(m);
   };
-  const label = (k: DimKey, at: THREE.Vector3, value: string, on: boolean, from?: THREE.Vector3, side = false) => {
+  const label = (k: DimKey, at: THREE.Vector3, value: string, on: boolean, from?: THREE.Vector3, side = false, along?: THREE.Vector3) => {
     const outer = document.createElement('div');
     outer.className = 'dim-label' + (on ? ' on' : '');
     const chip = document.createElement('span');
@@ -118,7 +119,9 @@ export function buildDims(R: Resolved, state: DimState, style: DimStyle): DimBui
     out.group.add(o);
     let f: THREE.Object3D | undefined;
     if (from) { f = new THREE.Object3D(); f.position.copy(from); out.group.add(f); }
-    out.labels[k] = { outer, chip, at: o, from: f, side };
+    let g: THREE.Object3D | undefined;
+    if (along) { g = new THREE.Object3D(); g.position.copy(along); out.group.add(g); }
+    out.labels[k] = { outer, chip, at: o, from: f, along: g, side };
   };
   // a dash-dot line (centre line), as segments: long dash, gap, dot, gap
   const dashDot = (a: THREE.Vector3, b: THREE.Vector3, unit: number) => {
@@ -144,7 +147,7 @@ export function buildDims(R: Resolved, state: DimState, style: DimStyle): DimBui
     arrow(at(L.a, off), L.u.clone().negate(), color);
     arrow(at(L.b, off), L.u, color);
     const mid = L.a.clone().add(L.b).multiplyScalar(0.5);
-    label('rod_L', at(mid, off), `${fmt(L.value)} mm`, on, mid);   // beside the dimension line, away from the rod
+    label('rod_L', at(mid, off), `${fmt(L.value)} mm`, on, mid, false, at(L.b, off));   // beside the dimension line, away from the rod
   }
 
   const T = geo.rod_tilt;
