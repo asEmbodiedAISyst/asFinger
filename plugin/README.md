@@ -9,9 +9,14 @@ It has two parts, and a host uses the one it understands:
 
 | Host | How to add it |
 |---|---|
-| Claude Code | `/plugin marketplace add asEmbodiedAISyst/asFinger`, then `/plugin install asfinger-designer@asfinger` |
-| Claude Desktop, Cursor, Cline, Cherry Studio and other MCP clients (with any model, DeepSeek included) | Add the server of `.mcp.json` to the MCP settings of the program |
-| ChatGPT (connectors, developer mode) | Start `asfinger-mcp --http --port 8765`, make the port reachable over HTTPS, and add that URL as a connector |
+| Claude Code | `claude plugin install asfinger-designer --marketplace asEmbodiedAISyst/asFinger` |
+| Claude Desktop | Open `asfinger-designer-<version>.mcpb` from the [release page](https://github.com/asEmbodiedAISyst/asFinger/releases) |
+| Claude, under Customize > Plugins | Add marketplace `asEmbodiedAISyst/asFinger`, or upload `asfinger-designer-plugin-<version>.zip` from the [release page](https://github.com/asEmbodiedAISyst/asFinger/releases) |
+| ChatGPT | Start `asfinger-mcp --http --port 8765`, then Plugins > plus > "Add custom MCP server" with the HTTPS address of the server or a tunnel |
+| DeepSeek models | Claude Code set to the DeepSeek address, with the plugin; or any MCP client |
+| Cursor, Cline, Cherry Studio and other MCP clients | Add the server of `.mcp.json` to the MCP settings of the program |
 | An agent with a shell and no MCP | Give it `skills/asfinger-design/SKILL.md` |
 
-The full description is in the documentation: [Designer](https://asembodiedaisyst.github.io/asFinger/docs/user/designer/).
+The folder `mcpb/` holds what the file for Claude Desktop is made of: `manifest.json`, the `pyproject.toml` that Claude Desktop installs from, and `server.py`. `release/pack.py` adds the package and the tool-rod config.
+
+The full description is in the documentation: [Designer](https://asembodiedaisyst.github.io/asFinger/docs/user/designer/#in-a-chat-program-or-an-agent).

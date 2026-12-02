@@ -42,7 +42,7 @@ This page is for an agent that changes the code, the site or the documentation i
 | `tests/test_default.py` | Tests of the configs in `hardware/configs/`. |
 | `tests/test_docs.py` | Tests of the documentation: same pages in both languages, the example config builds. |
 | `src/asfinger/designer/` | The designer: catalog, tool heads (`heads.py` writes `hardware/configs/tool_rod.json`), brief, rules, loop, models, `asfinger design`, `asfinger-mcp`, and `web.py` for the designer page. See [Architecture](../developer/architecture.md#the-designer). |
-| `plugin/`, `.claude-plugin/marketplace.json` | The designer as a plugin: the MCP server entry and the skill. |
+| `plugin/`, `.claude-plugin/marketplace.json` | The designer as a plugin: the MCP server entry and the skill. `plugin/mcpb/` holds the manifest, the dependency list and the entry point of the file for Claude Desktop. |
 | `tests/test_designer.py` | Tests of the designer. |
 | `tests/test_send.py`, `tests/test_fusion_addin.py` | Tests of `asfinger send`, and of the Fusion add-in with stand-ins for the `adsk` modules. |
 | `tests/test_release.py` | Tests of the release zips: each bundle packs, and the Fusion zip works outside the repository. |
@@ -124,7 +124,7 @@ uv sync --group robot --python 3.12 && uv run --group robot pytest tests/robot
 
 ### Release a version
 
-1. Change `version` in `pyproject.toml`.
+1. Change `version` in `pyproject.toml`, and the same `version` in `plugin/.claude-plugin/plugin.json`, `plugin/mcpb/manifest.json` and `plugin/mcpb/pyproject.toml`. A test compares them.
 2. Run the checks.
 3. Tell the user to create the tag `v<version>`. Do not push tags yourself.
 
@@ -132,7 +132,7 @@ When the tag is pushed, the workflow `release.yml` runs `python release/pack.py 
 
 ### Publish another file with the releases
 
-1. Add a `[[bundle]]` to `release/bundles.toml` with `name`, `title` and `include`, and a README in `release/readme/` if people install the bundle by hand. The keys are described at the top of the file.
+1. Add a `[[bundle]]` to `release/bundles.toml` with `name`, `title` and `include`, and a README in `release/readme/` if people install the bundle by hand. The keys are described at the top of the file. An archive that a program opens, such as the `.mcpb` file for Claude Desktop, also sets `flat`, `top` and `ext`.
 2. Only files tracked by git go into a zip. Do not add files that must not be published (see the rules above).
 3. If the bundle must work on its own, add a test to `tests/test_release.py` that extracts it and uses it.
 4. Run the checks. To add the bundle to a release that exists, ask the user to run the workflow Release by hand with that tag.

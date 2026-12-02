@@ -1,0 +1,15 @@
+# What the Claude Desktop bundle needs to run: the host installs these with uv. The asfinger package itself is in
+# the bundle (src/asfinger), so only its dependencies are listed. Keep them equal to "mcp" in the pyproject.toml of
+# the repository (tests/test_release.py compares).
+[project]
+name = "asfinger-designer-bundle"
+version = "0.1.0"
+description = "The asFinger designer as an MCP server for Claude Desktop."
+requires-python = ">=3.11"
+dependencies = [
+    "manifold3d>=3.0",
+    "numpy>=1.26",
+    "mcp>=1.10",
+    "mujoco>=3.2",
+    "pillow>=10",
+]

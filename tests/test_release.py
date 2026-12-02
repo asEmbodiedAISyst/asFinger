@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import zipfile
 
 import pytest
@@ -46,11 +47,14 @@ def test_every_bundle_packs(pack, tmp_path):
     version = pack.project_version()
     for b in bundles:
         path = pack.pack(b, version, str(tmp_path))
-        assert os.path.basename(path) == f'{b["name"]}-{version}.zip'
+        assert os.path.basename(path) == f'{b["name"]}-{version}.{b.get("ext", "zip")}'
         with zipfile.ZipFile(path) as zf:
             names = zf.namelist()
-        assert all(n.startswith(b['name'] + '/') for n in names), 'a bundle holds one folder named after it'
-        assert f'{b["name"]}/VERSION' in names
+        if b.get('flat'):  # an archive that a program opens: its manifest is at the top
+            assert not [n for n in names if n.startswith(b['name'] + '/')]
+        else:
+            assert all(n.startswith(b['name'] + '/') for n in names), 'a bundle holds one folder named after it'
+            assert f'{b["name"]}/VERSION' in names
         assert not [n for n in names if '__pycache__' in n or n.endswith('.pyc') or n.endswith('settings.json')]
 
 
@@ -68,7 +72,8 @@ def test_tag_must_match_the_version(pack, tmp_path):
     assert pack.main(['--out', str(tmp_path), '--tag', f'v{version}']) == 0
     sums = (tmp_path / 'SHA256SUMS.txt').read_text(encoding='utf-8')
     for b in pack.load_bundles():
-        assert re.search(rf'^[0-9a-f]{{64}}  {re.escape(b["name"])}-{re.escape(version)}\.zip$', sums, re.M)
+        ext = b.get('ext', 'zip')
+        assert re.search(rf'^[0-9a-f]{{64}}  {re.escape(b["name"])}-{re.escape(version)}\.{ext}$', sums, re.M)
     assert f'asFinger {version}' in (tmp_path / 'notes.md').read_text(encoding='utf-8')
 
 
@@ -119,3 +124,91 @@ def test_fusion_bundle_solves_the_default_config_without_numpy(fusion_dir):
     r = subprocess.run([sys.executable, '-I', '-S', '-c', code], capture_output=True, text=True, cwd=fusion_dir)
     assert r.returncode == 0, r.stderr
     assert json.loads(r.stdout) > 0
+
+
+@pytest.fixture(scope='module')
+def designer_dir(pack, tmp_path_factory):
+    """The Claude Desktop bundle of the designer, packed and extracted into a folder outside the repository."""
+    out = tmp_path_factory.mktemp('mcpb')
+    (bundle,) = [b for b in pack.load_bundles() if b['name'] == 'asfinger-designer']
+    path = pack.pack(bundle, pack.project_version(), str(out))
+    assert path.endswith('.mcpb')
+    with zipfile.ZipFile(path) as zf:
+        zf.extractall(out / 'x')
+    return out / 'x'
+
+
+def test_designer_bundles_carry_the_version_and_the_dependencies(pack, designer_dir, tmp_path):
+    import tomllib
+
+    version = pack.project_version()
+    manifest = json.loads((designer_dir / 'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['version'] == version and manifest['server']['type'] == 'uv'
+    for rel in (manifest['server']['entry_point'], manifest['icon'], 'pyproject.toml', 'src/asfinger/__init__.py'):
+        assert (designer_dir / rel).is_file(), rel
+    with open(os.path.join(ROOT, 'pyproject.toml'), 'rb') as f:
+        project = tomllib.load(f)['project']
+    with open(designer_dir / 'pyproject.toml', 'rb') as f:
+        inner = tomllib.load(f)['project']
+    assert inner['version'] == version and inner['requires-python'] == project['requires-python']
+    assert sorted(inner['dependencies']) == sorted(project['dependencies'] + project['optional-dependencies']['mcp'])
+    # the plugin: its manifest at the top of the zip, the same version, and no bundle files in it
+    (bundle,) = [b for b in pack.load_bundles() if b['name'] == 'asfinger-designer-plugin']
+    with zipfile.ZipFile(pack.pack(bundle, version, str(tmp_path))) as zf:
+        names = zf.namelist()
+        plugin = json.loads(zf.read('.claude-plugin/plugin.json'))
+    assert plugin['version'] == version
+    assert '.mcp.json' in names and 'skills/asfinger-design/SKILL.md' in names and 'README.md' in names
+    assert not [n for n in names if n.startswith('mcpb/')]
+
+
+def test_designer_bundle_serves_its_tools_outside_the_repository(designer_dir):
+    """What Claude Desktop does with the bundle: run server.py in its folder and talk MCP over stdio."""
+    pytest.importorskip('mcp')
+    msgs = [
+        {
+            'jsonrpc': '2.0',
+            'id': 1,
+            'method': 'initialize',
+            'params': {
+                'protocolVersion': '2025-06-18',
+                'capabilities': {},
+                'clientInfo': {'name': 't', 'version': '0'},
+            },
+        },
+        {'jsonrpc': '2.0', 'method': 'notifications/initialized'},
+        {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'},
+        {'jsonrpc': '2.0', 'id': 3, 'method': 'tools/call', 'params': {'name': 'design_guide', 'arguments': {}}},
+    ]
+    env = {**os.environ, 'ASFINGER_DESIGNS': str(designer_dir / 'designs')}
+    env.pop('ASFINGER_TOOL_CONFIG', None)
+    proc = subprocess.Popen(
+        [sys.executable, 'server.py'],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        cwd=designer_dir,
+        env=env,
+    )
+    killer = threading.Timer(120, proc.kill)
+    killer.start()
+    try:
+        proc.stdin.write(''.join(json.dumps(m) + '\n' for m in msgs))
+        proc.stdin.flush()
+        replies = {}
+        while set(replies) != {1, 2, 3}:  # the server stops when its input ends, so read before closing it
+            line = proc.stdout.readline()
+            assert line, proc.stderr.read()[-2000:]
+            m = json.loads(line)
+            if 'id' in m:
+                replies[m['id']] = m
+    finally:
+        killer.cancel()
+        proc.kill()
+        proc.communicate()
+    tools = {t['name']: t for t in replies[2]['result']['tools']}
+    assert set(tools) == {'design_guide', 'build_design'}
+    assert tools['design_guide']['annotations']['readOnlyHint'] is True
+    assert tools['build_design']['annotations']['readOnlyHint'] is False
+    assert '## Tool heads' in replies[3]['result']['content'][0]['text']

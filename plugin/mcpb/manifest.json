@@ -1,0 +1,56 @@
+{
+  "manifest_version": "0.4",
+  "name": "asfinger-designer",
+  "display_name": "asFinger designer",
+  "version": "0.1.0",
+  "description": "Design a rigid, 3D-printed end effector for a robot arm from words or a picture, and get the STL, a MuJoCo model and the config.",
+  "long_description": "Say what the tool is for: a spoon, a spatula or scoop, a hook, a fork, a pusher, or a simple custom head on a round rod, with a phone as the wrist camera. Claude writes a short brief; this extension shapes the tool from the working pose and the load, builds the solid, and checks it against rules (collisions, the pose over a table, strength, line of sight of the camera, one printable body, printer size). The files are written into a folder on this computer. Nothing is sent to a server.",
+  "author": {
+    "name": "WEI Jinqi"
+  },
+  "homepage": "https://asembodiedaisyst.github.io/asFinger/",
+  "documentation": "https://asembodiedaisyst.github.io/asFinger/docs/user/designer/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/asEmbodiedAISyst/asFinger"
+  },
+  "icon": "icon.png",
+  "server": {
+    "type": "uv",
+    "entry_point": "server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "server.py"],
+      "env": {
+        "ASFINGER_DESIGNS": "${user_config.designs}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "design_guide",
+      "description": "The robots, adapters, cameras and tool heads to choose from, every parameter with its range, the rules, and the form of the brief."
+    },
+    {
+      "name": "build_design",
+      "description": "Build an end effector from a brief and check it against the rules. Returns errors and warnings, measured numbers, the paths of the files and a sheet of four views."
+    }
+  ],
+  "user_config": {
+    "designs": {
+      "type": "directory",
+      "title": "Folder for the designs",
+      "description": "Every design is written into its own folder below this one: the STL to print, the MuJoCo model, the config and pictures.",
+      "required": false,
+      "default": "${DOCUMENTS}/asfinger-designs"
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "python": ">=3.11"
+    }
+  },
+  "keywords": ["robotics", "end-effector", "3d-printing", "cad", "mujoco"],
+  "license": "MIT"
+}

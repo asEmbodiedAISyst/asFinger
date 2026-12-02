@@ -55,8 +55,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" dist/release/*.zip dist/release/SHA256SUMS.txt --clobber
+            gh release upload "$TAG" dist/release/*.zip dist/release/*.mcpb dist/release/SHA256SUMS.txt --clobber
           else
-            gh release create "$TAG" dist/release/*.zip dist/release/SHA256SUMS.txt \
+            gh release create "$TAG" dist/release/*.zip dist/release/*.mcpb dist/release/SHA256SUMS.txt \
               --title "asFinger ${TAG#v}" --notes-file dist/release/notes.md --verify-tag
           fi
