@@ -42,6 +42,7 @@ This page is for an agent that changes the code, the site or the documentation i
 | `tests/test_default.py` | Tests of the configs in `hardware/configs/`. |
 | `tests/test_docs.py` | Tests of the documentation: same pages in both languages, the example config builds. |
 | `tests/test_send.py`, `tests/test_fusion_addin.py` | Tests of `asfinger send`, and of the Fusion add-in with stand-ins for the `adsk` modules. |
+| `tests/test_release.py` | Tests of the release zips: each bundle packs, and the Fusion zip works outside the repository. |
 | `hardware/configs/`, `hardware/assets/` | Configs and the meshes they import. |
 | `robot/` | Scripts for the real arm. `arm` is the rebot-control wrapper; `arm_*.py` are arm tools and calibration; `teleop*.py` teleoperation; `episode.py`, `record.py`, `to_lerobot.py` data; `snapshot.py`, `tags.py`, `make_tags.py`, `calibrate_color.py` cameras and markers. |
 | `calibration/` | The calibration files that the tools read. `calibration/data/` is local and ignored. |
@@ -54,7 +55,8 @@ This page is for an agent that changes the code, the site or the documentation i
 | `site/src/pages/`, `site/src/components/` | The landing page and the editor page. |
 | `site/astro.config.mjs` | Site address, base path, Starlight sidebar. |
 | `docs/en/`, `docs/zh/` | The documentation source. |
-| `.github/workflows/` | CI and the deployment of the site. |
+| `.github/workflows/` | CI, the deployment of the site, and the release (`release.yml`). |
+| `release/` | The files of a release: `bundles.toml` lists the zips, `pack.py` makes them, `readme/` holds the README of each zip. |
 
 ## Checks
 
@@ -119,4 +121,13 @@ uv sync --group robot --python 3.12 && uv run --group robot pytest tests/robot
 
 1. Change `version` in `pyproject.toml`.
 2. Run the checks.
-3. Tell the user to create the tag. Do not push tags yourself.
+3. Tell the user to create the tag `v<version>`. Do not push tags yourself.
+
+When the tag is pushed, the workflow `release.yml` runs `python release/pack.py --tag v<version>` and puts the zips, `SHA256SUMS.txt` and the notes on the GitHub Release of the tag. It stops when the tag does not match the version in `pyproject.toml`. To look at the zips before a tag, run `python release/pack.py` (they go to `dist/release/`), or run the workflow by hand without a tag.
+
+### Publish another file with the releases
+
+1. Add a `[[bundle]]` to `release/bundles.toml` with `name`, `title` and `include`, and a README in `release/readme/` if people install the bundle by hand. The keys are described at the top of the file.
+2. Only files tracked by git go into a zip. Do not add files that must not be published (see the rules above).
+3. If the bundle must work on its own, add a test to `tests/test_release.py` that extracts it and uses it.
+4. Run the checks. To add the bundle to a release that exists, ask the user to run the workflow Release by hand with that tag.

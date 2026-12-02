@@ -1,0 +1,62 @@
+name: Release
+
+# Packs the bundles listed in release/bundles.toml (python release/pack.py) and publishes them on a GitHub Release.
+# - Push a tag v<version>, with the version of pyproject.toml: the workflow creates the release of that tag with the zips.
+# - Run it by hand with an existing tag: it packs that tag again and replaces the files of its release, for example
+#   after a bundle was added. Run it by hand without a tag: it packs the branch and keeps the zips as a workflow
+#   artifact only, to look at them before a tag is made.
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'An existing tag v<version> whose release gets the files. Empty: only build the zips.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG && format('refs/tags/{0}', env.TAG) || github.ref }}
+
+      - name: Pack the bundles
+        run: |
+          if [ -n "$TAG" ]; then
+            python3 release/pack.py --out dist/release --tag "$TAG"
+          else
+            python3 release/pack.py --out dist/release
+          fi
+
+      - name: Keep the zips as a workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-bundles
+          path: dist/release/
+
+      - name: Publish on the release
+        if: env.TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/release/*.zip dist/release/SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" dist/release/*.zip dist/release/SHA256SUMS.txt \
+              --title "asFinger ${TAG#v}" --notes-file dist/release/notes.md --verify-tag
+          fi
