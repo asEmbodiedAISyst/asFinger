@@ -1,10 +1,11 @@
 // The designer page: a request in words -> a brief from a language model -> a built and checked tool.
 // The loop is the Python of src/asfinger/designer, run by the engine worker (Pyodide + manifold-3d); this file is
-// the conversation with the model and the screen. Two ways to reach a model, both without a server of ours:
-//   chat   the prompt is copied into any chat window, the reply is pasted back
-//   key    the visitor's own API key, sent from this browser straight to the provider
-// A third way (`TRIAL`) appears when the site is built with PUBLIC_DESIGNER_API: an address that takes the same
-// request without a key. That needs a small server, which the static site does not have.
+// the conversation with the model and the screen. The page itself calls no model: the prompt is copied into the
+// visitor's own chat model or agent, and the reply is pasted back (`chat`). Two more ways exist in the code and are
+// off unless the site is built with their variable:
+//   key    PUBLIC_DESIGNER_KEY=1: the visitor's own API key, sent from this browser straight to the provider
+//   trial  PUBLIC_DESIGNER_API=<address>: an address that takes the same request without a key. That needs a small
+//          server, which the static site does not have.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Engine } from '../engine/client';
 import type { SolveResult } from '../engine/types';
@@ -17,6 +18,7 @@ import './designer.css';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 const TRIAL: string = (import.meta.env.PUBLIC_DESIGNER_API as string | undefined) ?? '';
+const OWN_KEY = (import.meta.env.PUBLIC_DESIGNER_KEY as string | undefined) === '1';
 const STORE = 'asfinger.designer';
 
 interface Issue { rule: string; level: 'error' | 'warn' | 'info'; msg: string }
@@ -29,6 +31,7 @@ interface Result {
   issues?: Issue[]; facts?: Record<string, any>; config_json?: any; note?: string;
 }
 type Mode = 'chat' | 'key' | 'trial';
+const MODES = [...(TRIAL ? ['trial'] : []), 'chat', ...(OWN_KEY ? ['key'] : [])] as Mode[];
 type Phase = 'idle' | 'model' | 'build' | 'paste' | 'done';
 
 const S = {
@@ -38,8 +41,9 @@ const S = {
     request: 'What should the tool do?', placeholder: 'a soup spoon for the UR5e, about 5 cm wide',
     examples: ['a soup spoon for the UR5e', 'a spatula to flip pancakes, on a Franka', 'a hook to pull open a drawer', 'a small rake to gather Lego bricks on a table'],
     picture: 'Picture (optional)', pictureChat: 'Attach your picture in the chat window, next to the prompt.', remove: 'Remove',
-    model: 'Language model', chat: 'A chat window', key: 'My API key', trial: 'Free trial',
-    chatHint: 'No key needed: copy the prompt into any chat model (ChatGPT, Claude, DeepSeek, Kimi ...) and paste its reply here.',
+    model: 'Your own model', chat: 'Copy and paste', key: 'My API key', trial: 'Free trial',
+    chatHint: 'This page calls no model. It gives you a prompt: copy it into your own chat model or agent (Claude, ChatGPT, DeepSeek, Kimi ...) and paste the reply here. No key, no account.',
+    agentHint: 'An agent with tools can do the whole loop itself with the plugin.', agentLink: 'How to install it',
     keyHint: 'The key goes from this browser straight to the provider. This site has no server and never sees it.',
     trialHint: 'A few designs per day on a shared key.',
     provider: 'Provider', baseUrl: 'Address', modelId: 'Model', apiKey: 'API key', remember: 'Keep the key in this browser', getKey: 'Get a key',
@@ -70,8 +74,9 @@ const S = {
     request: '这个工具要做什么？', placeholder: '给 UR5e 做一个喝汤的勺子，勺口大约 5 cm',
     examples: ['给 UR5e 做一个喝汤的勺子', '装在 Franka 上翻煎饼的铲子', '一个能拉开抽屉的钩子', '在桌面上拢乐高积木的小耙子'],
     picture: '图片（可选）', pictureChat: '图片请在聊天窗口里和提示词一起发。', remove: '移除',
-    model: '语言模型', chat: '聊天窗口', key: '我的 API key', trial: '免费体验',
-    chatHint: '不需要 key：把提示词复制到任意聊天模型（ChatGPT、Claude、DeepSeek、Kimi 等），再把它的回复粘贴回来。',
+    model: '用你自己的模型', chat: '复制粘贴', key: '我的 API key', trial: '免费体验',
+    chatHint: '本页面不调用任何模型。它给你一段提示词：复制到你自己的聊天模型或智能体（Claude、ChatGPT、DeepSeek、Kimi 等），再把回复粘贴回来。不需要 key，也不需要账号。',
+    agentHint: '带工具的智能体可以装上插件，自己完成整个流程。', agentLink: '安装方法',
     keyHint: 'key 从本浏览器直接发给模型服务商。本站没有服务器，看不到它。',
     trialHint: '共享 key，每天可以生成几次。',
     provider: '服务商', baseUrl: '地址', modelId: '模型', apiKey: 'API key', remember: '把 key 保存在本浏览器', getKey: '获取 key',
@@ -157,7 +162,7 @@ export default function Designer({ lang = 'en' }: { lang?: Lang }) {
   const [ready, setReady] = useState<'loading' | 'ready' | string>('loading');
   const [request, setRequest] = useState('');
   const [image, setImage] = useState<{ name: string; url: string } | null>(null);
-  const [mode, setMode] = useState<Mode>(saved.mode === 'key' ? 'key' : TRIAL ? 'trial' : 'chat');
+  const [mode, setMode] = useState<Mode>(saved.mode === 'key' && OWN_KEY ? 'key' : TRIAL ? 'trial' : 'chat');
   const [provider, setProvider] = useState(saved.provider || 'deepseek');
   const [baseUrl, setBaseUrl] = useState(saved.baseUrl || PROVIDERS[0].baseUrl);
   const [model, setModel] = useState(saved.model ?? PROVIDERS[0].model);
@@ -290,12 +295,15 @@ export default function Designer({ lang = 'en' }: { lang?: Lang }) {
           </div>
 
           <div className="dz-label">{t.model}</div>
-          <div className="dz-seg" role="radiogroup" aria-label={t.model}>
-            {([...(TRIAL ? ['trial'] : []), 'chat', 'key'] as Mode[]).map((m) => (
-              <button key={m} role="radio" aria-checked={mode === m} className={mode === m ? 'on' : ''} disabled={busy || phase === 'paste'} onClick={() => setMode(m)}>{t[m]}</button>
-            ))}
-          </div>
+          {MODES.length > 1 && (
+            <div className="dz-seg" role="radiogroup" aria-label={t.model}>
+              {MODES.map((m) => (
+                <button key={m} role="radio" aria-checked={mode === m} className={mode === m ? 'on' : ''} disabled={busy || phase === 'paste'} onClick={() => setMode(m)}>{t[m]}</button>
+              ))}
+            </div>
+          )}
           <p className="dz-hint">{mode === 'chat' ? t.chatHint : mode === 'key' ? t.keyHint : t.trialHint}</p>
+          {mode === 'chat' && <p className="dz-hint">{t.agentHint} <a href={langPath(lang, 'docs/user/designer/')}>{t.agentLink}</a></p>}
           {mode === 'key' && (
             <div className="dz-key">
               <label>{t.provider}

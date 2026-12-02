@@ -92,7 +92,7 @@ web.py         给网页用的流程：`BrowserSolids` 不用 mesh.py，而是�
 
 模型从不写标准部件的几何。它只说目录里的名字和工作姿态；几何由 `heads.py` 用配置语言写在配置里，所以编辑器、Fusion 插件和各项检查读一个设计的方式和读别的配置一样。
 
-设计器页面（`site/src/designer/`）在和编辑器相同的 worker 里运行 `web.py`。每到模型该说话时 Python 就停下，由页面把回复带回来：回复来自聊天窗口，或来自浏览器用访问者自己的密钥调用的服务商。`worker.ts` 给 Python 一个函数 `kernel`，它返回干涉规则的重叠量，以及打印件的体积、实体数和尺寸。改动 `rules.Solids` 的返回内容时，`web.BrowserSolids` 和 `kernel` 也要一起改。
+设计器页面（`site/src/designer/`）在和编辑器相同的 worker 里运行 `web.py`。每到模型该说话时 Python 就停下，由页面把回复带回来：访问者从自己的聊天模型或智能体里把回复粘贴进来。页面也可以用访问者的密钥直接调用服务商（构建变量 `PUBLIC_DESIGNER_KEY=1`），或者调用体验服务器（`PUBLIC_DESIGNER_API`）；这两种在发布的网站上都是关闭的。`worker.ts` 给 Python 一个函数 `kernel`，它返回干涉规则的重叠量，以及打印件的体积、实体数和尺寸。改动 `rules.Solids` 的返回内容时，`web.BrowserSolids` 和 `kernel` 也要一起改。
 
 ## 文档站
 

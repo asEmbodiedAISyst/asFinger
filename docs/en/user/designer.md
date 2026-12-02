@@ -8,7 +8,7 @@ The feature is a prototype. Check the pictures and the printed part before you u
 
 | Way | For whom | Model | Needs |
 |---|---|---|---|
-| [The web page](#on-the-web-page) | A first try, without an installation | A chat window of your choice, or your own API key | A browser |
+| [The web page](#on-the-web-page) | A first try, without an installation | Your own chat model or agent: you copy the prompt and paste the reply | A browser |
 | [The command `asfinger design`](#on-the-command-line) | Scripts, many designs, pictures from MuJoCo | Your own API key, a local model, or a chat window | The package `asfinger` |
 | [The plugin](#in-a-chat-program-or-an-agent) | Claude, ChatGPT, DeepSeek clients, IDE agents | The model of that program | The package `asfinger[mcp]` |
 
@@ -84,13 +84,16 @@ The numbers of the built tool are in `design.json` under `facts`: the size of th
 Open the [designer page](https://asembodiedaisyst.github.io/asFinger/designer/). It runs the same program in your browser. It has no server: the design stays in the tab, and the page keeps nothing.
 
 1. Write what the tool is for.
-2. Choose how to reach a language model:
-   - **A chat window.** The page shows a prompt. Copy it into any chat model, and paste the reply into the page. If the reply has an error, the page shows a short message for the same chat. No key is necessary.
-   - **My API key.** Select a provider, enter the model and your key. The key goes from your browser to the provider and to no other place. It is stored in the browser only if you select that option. A picture can go with the request if the model reads images. Some providers do not accept calls from a web page; use the chat window then.
+2. The page calls no model. It shows a prompt: copy it into your own chat model or agent (Claude, ChatGPT, DeepSeek, Kimi and others), and paste the reply into the page. If the reply has an error, the page shows a short message for the same chat. No key and no account are necessary. To use a picture, attach it in the chat next to the prompt.
 3. The page shows each round with its errors, then the result: the summary and the assumptions of the model, the warnings that remain, and the measured numbers.
 4. Look at the tool in 3D, in the working pose over a table or on the flange. Download the STL, the config and the brief.
 
-A site that is built with the variable `PUBLIC_DESIGNER_API` shows a third choice, a free trial without a key. The variable is the address of a server that accepts the chat protocol and holds the key. A static site cannot hold a key, so this repository has no such server.
+The page has two more ways to reach a model. Both are off in the published site.
+
+| Build variable | What the page shows |
+|---|---|
+| `PUBLIC_DESIGNER_KEY=1` | **My API key.** The visitor selects a provider and enters a model and a key. The key goes from the browser to the provider and to no other place. Some providers do not accept calls from a web page. |
+| `PUBLIC_DESIGNER_API=<address>` | **Free trial**, without a key. The address is a server that accepts the chat protocol and holds the key. A static site cannot hold a key, so this repository has no such server. |
 
 ## On the command line
 
