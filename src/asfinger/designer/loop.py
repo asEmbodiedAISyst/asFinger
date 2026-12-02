@@ -101,7 +101,7 @@ def _errors(issues, rules=None):
     return [i for i in issues if i['level'] == 'error' and (rules is None or i['rule'] in rules)]
 
 
-def fit(brief, base_cfg, base_dir):
+def fit(brief, base_cfg, base_dir, solids=None):
     """Build the model of a brief, and choose the numbers that a request rarely names and that the rules decide:
     the rod diameter (the thinnest of ROD_D that carries load_N; only when the brief leaves it out), the camera
     distance (so that the phone holder can be solved) and the turn about the flange axis (so that the flange screws
@@ -144,7 +144,7 @@ def fit(brief, base_cfg, base_dir):
             changed('distance', round(best, 1))
             model = make()
     R = model.resolve(resolve=True)
-    issues = RU.config_issues(model, R)
+    issues = RU.config_issues(model, R, solids)
     if _errors(issues, SCREW_RULES):
         rot0 = float(model.cfg['params']['mount_rot'])
         before = dict(fitted), list(notes)
@@ -153,7 +153,7 @@ def fit(brief, base_cfg, base_dir):
             changed('mount_rot', ((rot0 + turn + 180) % 360) - 180)
             m2 = make()
             R2 = m2.resolve(resolve=True)
-            i2 = RU.config_issues(m2, R2)
+            i2 = RU.config_issues(m2, R2, solids)
             if not _errors(i2, SCREW_RULES):
                 return m2, R2, i2 + notes, fitted
         fitted, notes = before
@@ -171,19 +171,20 @@ def fit(brief, base_cfg, base_dir):
     return model, R, issues + notes, fitted
 
 
-def evaluate(brief, base_cfg, base_dir, build_dir):
+def evaluate(brief, base_cfg, base_dir, build_dir, solids=None):
     """Validate a brief and build it into `build_dir` -> (issues, facts, model). The model is None when the brief
-    did not get as far as a build."""
+    did not get as far as a build. `solids` does the work on the solids (default: rules.Solids)."""
+    solids = solids or RU.Solids()
     issues = B.validate(brief)
     if issues or brief.get('match') == 'unsupported':
         return issues, {}, None
     try:
-        model, R, issues, fitted = fit(brief, base_cfg, base_dir)
+        model, R, issues, fitted = fit(brief, base_cfg, base_dir, solids)
         if _errors(issues):
             return issues, {}, None
         shutil.rmtree(build_dir, ignore_errors=True)
-        _, report = model.build(build_dir)
-        facts = RU.measure(model, R, report, build_dir)
+        report, sizes = solids.build(model, R, build_dir)
+        facts = RU.measure(model, R, report, sizes)
         if fitted:
             facts['chosen_by_the_program'] = fitted
         issues += RU.build_issues(brief, report, facts)
@@ -239,7 +240,7 @@ def load_state(out_dir):
         return json.load(f)
 
 
-def step(state, backend, out_dir, views=False):
+def step(state, backend, out_dir, views=False, solids=None):
     """Run the conversation in `state` until it ends or the model has to be waited for. Returns the result."""
     base_cfg, base_dir = _load_base(state)
     build_dir = os.path.join(out_dir, 'designer', 'build')
@@ -264,7 +265,7 @@ def step(state, backend, out_dir, views=False):
             state['status'] = 'ok'
             break
         else:
-            issues, facts, model = evaluate(brief, base_cfg, base_dir, build_dir)
+            issues, facts, model = evaluate(brief, base_cfg, base_dir, build_dir, solids)
             rnd = {'brief': brief, 'issues': issues, 'facts': facts}
         rounds.append(rnd)
         errors = _errors(rnd['issues'])
@@ -344,27 +345,34 @@ def _result(state, out_dir, pending=None):
     return out
 
 
-def design(request, backend, out_dir, images=(), base=None, max_rounds=4, review='warn', views=False):
+def design(request, backend, out_dir, images=(), base=None, max_rounds=4, review='warn', views=False, solids=None):
     """Design a tool for `request` with the model `backend` and build it into `out_dir`. Returns the result (also
     written to design.json). `review`: 'warn' gives the model one look at the built tool when it has warnings,
     'always' in every case, 'never' accepts the first design that builds."""
     os.makedirs(out_dir, exist_ok=True)
-    return step(new_state(request, images, base, max_rounds, review), backend, out_dir, views)
+    return step(new_state(request, images, base, max_rounds, review), backend, out_dir, views, solids)
 
 
-def resume(reply, backend, out_dir, views=False):
+def resume(reply, backend, out_dir, views=False, solids=None):
     """Continue the run waiting in `out_dir` with the text `reply` of the model."""
     state = load_state(out_dir)
     if state['status'] != 'pending':
         raise ValueError(f'The run in {out_dir} does not wait for a reply (status: {state["status"]}).')
     state['messages'].append({'role': 'assistant', 'content': reply})
-    return step(state, backend, out_dir, views)
+    return step(state, backend, out_dir, views, solids)
 
 
-def build_brief(brief, out_dir, base=None, views=False):
+def build_brief(brief, out_dir, base=None, views=False, solids=None):
     """Build a brief without a model: the same checks and outputs, one round."""
     from .llm import Scripted
 
     return design(
-        '(brief given)', Scripted([copy.deepcopy(brief)]), out_dir, base=base, max_rounds=1, review='never', views=views
+        '(brief given)',
+        Scripted([copy.deepcopy(brief)]),
+        out_dir,
+        base=base,
+        max_rounds=1,
+        review='never',
+        views=views,
+        solids=solids,
     )

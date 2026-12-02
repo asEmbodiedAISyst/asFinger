@@ -13,10 +13,32 @@ from .brief import issue
 ASSEMBLY_NOTES = ('screw_driver', 'ring_driver', 'ring_extra')
 
 
-def config_issues(model, R):
+class Solids:
+    """What needs the solids of a design: the overlaps of the interference rules, and the build. This one works
+    with mesh.py (manifold3d); the web page has its own (designer/web.py), which asks the kernel of the browser."""
+
+    def overlaps(self, model, R):
+        """[(rule as interference.jobs gives it, overlap in mm³)] for the rules that fail."""
+        return _interf.run(model, R)
+
+    def build(self, model, R, out_dir):
+        """Write the outputs into `out_dir` -> (report as Model.build gives it, {print set: [x, y, z] in mm})."""
+        import os
+
+        from .. import mesh as MS
+
+        _, report = model.build(out_dir)
+        sizes = {}
+        for name in report.get('print_sets', {}):
+            V, _ = MS.read_stl(os.path.join(out_dir, 'print', f'{name}.stl'))
+            sizes[name] = [float(x) for x in (V.max(0) - V.min(0))]
+        return report, sizes
+
+
+def config_issues(model, R, solids=None):
     """The failed checks and interference rules of the config, in English. Levels: error, warn, info."""
     out = [issue('check', msg) for msg in model.check(R, lang='en')]
-    for job, vol in _interf.run(model, R):
+    for job, vol in (solids or Solids()).overlaps(model, R):
         level = 'info' if job['id'] in ASSEMBLY_NOTES else job['level']
         out.append(issue(job['id'], f'{job.get("msg_en") or job["msg"]} (overlap {vol:.0f} mm³)', level))
     return out
@@ -64,17 +86,14 @@ def build_issues(brief, report, facts):
     return out
 
 
-def measure(model, R, report, out_dir):
-    """Numbers about the built tool, for the report and for the language model: sizes, mass, where the TCP is."""
+def measure(model, R, report, sizes):
+    """Numbers about the built tool, for the report and for the language model: sizes, mass, where the TCP is.
+    `report` and `sizes` are what Solids.build returns."""
     import math
-    import os
-
-    from .. import mesh as MS
 
     facts = {}
     for name in report.get('print_sets', {}):
-        V, _ = MS.read_stl(os.path.join(out_dir, 'print', f'{name}.stl'))
-        facts['print_size_mm'] = [round(float(x), 1) for x in (V.max(0) - V.min(0))]
+        facts['print_size_mm'] = [round(float(x), 1) for x in sizes[name]]
         facts['print_volume_cm3'] = report['print_sets'][name]['volume_cm3']
     if 'total' in report:
         facts['mass_g'] = report['total']['mass_g']
