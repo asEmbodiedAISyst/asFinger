@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "asfinger-designer": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "asfinger[mcp] @ git+https://github.com/asEmbodiedAISyst/asFinger",
+        "asfinger-mcp"
+      ]
+    }
+  }
+}

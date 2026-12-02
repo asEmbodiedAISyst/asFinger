@@ -1,0 +1,13 @@
+{
+  "name": "asfinger-designer",
+  "description": "Design a rigid, 3D-printed end effector for a robot arm from words or a picture: a spoon, a fork, a spatula or scoop, a hook or a simple custom head on a round rod, with a phone as the wrist camera. Builds the STL, a MuJoCo model and the config, and checks them against rules.",
+  "version": "0.1.0",
+  "mcpServers": "./.mcp.json",
+  "author": {
+    "name": "WEI Jinqi"
+  },
+  "homepage": "https://asembodiedaisyst.github.io/asFinger/",
+  "repository": "https://github.com/asEmbodiedAISyst/asFinger",
+  "license": "MIT",
+  "keywords": ["robotics", "end-effector", "3d-printing", "cad", "mujoco", "mcp"]
+}
