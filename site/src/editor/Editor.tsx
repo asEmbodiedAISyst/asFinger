@@ -117,8 +117,10 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
       if (!el) return;
       const box = el.getBoundingClientRect();
       const rect = (q: string) => el.querySelector(q)?.getBoundingClientRect();
-      const L = rect('.left'), R = rect('.right'), T = rect('.topbar'), B = rect('.tour') ?? rect('.vp-bottom');
-      const n = { l: L ? L.right - box.left : 0, r: R ? box.right - R.left : 0, t: T ? T.bottom - box.top : 0, b: B ? box.bottom - B.top : 0 };
+      // the guide card sits in the Config column, under the cards: it counts on the left, like them
+      const L = rect('.left'), C = rect('.tour'), R = rect('.right'), T = rect('.topbar'), B = rect('.vp-bottom');
+      const l = Math.max(L ? L.right - box.left : 0, C ? C.right - box.left : 0);
+      const n = { l, r: R ? box.right - R.left : 0, t: T ? T.bottom - box.top : 0, b: B ? box.bottom - B.top : 0 };
       setInsets((o) => (o.l === n.l && o.r === n.r && o.t === n.t && o.b === n.b ? o : n));
     };
     measure();

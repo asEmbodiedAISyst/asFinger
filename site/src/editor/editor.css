@@ -55,7 +55,8 @@
 .rail-btn:hover { background: var(--surface-2); color: var(--ink); }
 .rail-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .left { position: absolute; z-index: 2; left: calc(var(--rail-w) + 2 * var(--float-gap)); top: calc(var(--header-h) + 2 * var(--float-gap)); width: var(--left-w);
-  max-height: calc(100vh - var(--header-h) - 3 * var(--float-gap) - 44px); display: flex; flex-direction: column; animation: float-in .16s ease-out; }
+  max-height: calc(100vh - var(--header-h) - 3 * var(--float-gap) - 44px - var(--tour-stack, 0px) - var(--alerts-stack, 0px));   /* ends above the guide card and the alerts (stack.ts) */
+  display: flex; flex-direction: column; animation: float-in .16s ease-out; }
 .left-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); }
 .left-head h2 { margin: 0; font-size: var(--fs-md); }
 .cards { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2);
@@ -215,8 +216,10 @@ details.section summary { cursor: pointer; font-size: var(--fs-xs); text-transfo
 /* custom flange: start from a standard */
 .presets { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: var(--fs-sm); }
 
-/* failed checks over the 3D view, above the status line: never moves the parameter column */
-.vp-alerts { position: absolute; z-index: 1; left: var(--float-gap); bottom: calc(var(--float-gap) + 34px); max-width: min(560px, calc(100% - var(--free-r, 0px) - 2 * var(--float-gap)));
+/* failed checks over the 3D view, above the status line and above the guide card when it is open, right of the rail
+   (in line with the Config cards): never moves the parameter column */
+.vp-alerts { position: absolute; z-index: 1; left: calc(var(--rail-w) + 2 * var(--float-gap)); bottom: calc(var(--float-gap) + 34px + var(--tour-stack, 0px));
+  max-width: min(560px, calc(100% - var(--free-r, 0px) - var(--rail-w) - 3 * var(--float-gap)));
   display: flex; flex-direction: column; gap: var(--space-2); pointer-events: none; }
 .vp-alerts .alert { margin: 0; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid currentColor; box-shadow: var(--shadow); }
 
@@ -266,9 +269,10 @@ details.section summary { cursor: pointer; font-size: var(--fs-xs); text-transfo
 .guide-foot .btn.primary { height: 32px; padding: 0 14px; font-weight: 600; }
 .guide-start-hint { max-width: 300px; text-align: right; line-height: 1.35; }
 
-/* interactive guide: a small card at the bottom of the View, and outlines round what the step is about */
-.tour { position: absolute; z-index: 4; bottom: calc(var(--float-gap) + 40px); width: 400px;
-  left: calc(var(--free-l, 0px) + (100% - var(--free-l, 0px) - var(--free-r, 0px)) / 2); transform: translateX(-50%);
+/* interactive guide: a small card at the bottom left, above the bottom line and in the width of the Config column
+   (rail + cards), so the middle of the View stays free; and outlines round what the step is about */
+.tour { position: absolute; z-index: 4; left: var(--float-gap); bottom: calc(var(--float-gap) + 34px);
+  width: calc(var(--rail-w) + var(--float-gap) + var(--left-w));
   padding: 0 var(--space-3) var(--space-2); overflow: hidden; animation: float-in .16s ease-out; }
 .tour-progress { display: flex; gap: 3px; margin: 0 calc(-1 * var(--space-3)) var(--space-2); }
 .tour-progress i { flex: 1; height: 3px; background: var(--surface-2); }

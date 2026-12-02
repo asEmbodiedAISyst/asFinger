@@ -1,13 +1,15 @@
 // The guide (button "Guide" at the bottom left of the View). Two forms of the same seven steps (src/data/guide.ts):
 //   GuidePanel  the large panel: every step listed on the left, the chosen one explained on the right with a
 //               sketch of the layout; "Start the interactive guide" turns it into the small card below
-//   GuideTour   the interactive guide: a small card with the step number and name. It outlines the part of the
-//               editor the step is about (GuideRings) and goes on by itself once the step is done, as told by the
+//   GuideTour   the interactive guide: a small card with the step number and name, at the bottom left above the
+//               Guide button and as wide as the Config column, so the middle of the View stays free. It outlines the part
+//               of the editor the step is about (GuideRings) and goes on by itself once the step is done, as told by the
 //               events the editor sends (`event`). Steps without a `done` have a "Next" button only.
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GUIDE, type GuideEvent, type MapArea } from '../data/guide';
 import { GROUPS } from '../data/catalog';
 import { Ico } from './icons';
+import { useStackHeight } from './stack';
 import { REPO_URL, makeT, useI18n, type Txt } from '../i18n';
 
 export const ISSUES_URL = `${REPO_URL}/issues`;
@@ -161,11 +163,12 @@ const rectOf = (sel: string): Box | null => {
   return r.width && r.height ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
 };
 const first = (...sels: string[]) => { for (const s of sels) { const b = rectOf(s); if (b) return b; } return null; };
-// the free part of the View: between the Config and Inspect panels, the top strip and the bottom line
+// the free part of the View: between the Config column (its cards, or the guide card below them) and Inspect,
+// the top strip and the bottom line
 function viewBox(): Box | null {
   const gap = 12;
-  const L = first('.left', '.rail'), R = first('.right', '.inspect-tab'), T = rectOf('.topbar'), B = first('.tour', '.vp-bottom');
-  const x = (L ? L.x + L.w : 0) + gap, y = (T ? T.y + T.h : 0) + gap;
+  const L = first('.left', '.rail'), C = rectOf('.tour'), R = first('.right', '.inspect-tab'), T = rectOf('.topbar'), B = rectOf('.vp-bottom');
+  const x = Math.max(L ? L.x + L.w : 0, C ? C.x + C.w : 0) + gap, y = (T ? T.y + T.h : 0) + gap;
   const r = (R ? R.x : innerWidth) - gap, b = (B ? B.y : innerHeight) - gap;
   return r - x > 40 && b - y > 40 ? { x, y, w: r - x, h: b - y } : null;
 }
@@ -234,6 +237,8 @@ export function GuideTour(p: TourProps) {
   const [done, setDone] = useState(false);
   const [opened, setOpened] = useState<string[]>([]);    // step "select": the groups opened so far
   const start = useRef(p.signal?.n ?? 0);                  // only what happens after the step starts counts
+  const card = useRef<HTMLElement>(null);
+  useStackHeight(card, '--tour-stack', true);              // the alerts and the Config cards make room for the card
   useEffect(() => { setDone(false); setOpened([]); start.current = p.signal?.n ?? 0; }, [p.step]);
 
   useEffect(() => {
@@ -267,7 +272,7 @@ export function GuideTour(p: TourProps) {
   return (
     <>
       <GuideRings id={s.id} />
-      <section className={'tour float' + (done ? ' done' : '')} role="dialog" aria-label={t('guide')}>
+      <section ref={card} className={'tour float' + (done ? ' done' : '')} role="dialog" aria-label={t('guide')}>
         <div className="tour-progress" aria-hidden="true">
           {GUIDE.map((g, i) => <i key={g.id} className={i < p.step || (i === p.step && done) ? 'past' : i === p.step ? 'now' : ''} />)}
         </div>

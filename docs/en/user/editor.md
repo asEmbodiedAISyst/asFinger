@@ -28,7 +28,7 @@ The top strip also has the switch for light and dark appearance, the language sw
 
 The button "Guide" at the bottom left opens the guide. It has seven steps: what the editor does, the three areas, select the components, look at the result, tune the pusher, export, and explore and share. Each step has a short text and a sketch of the layout with the area of the step highlighted.
 
-"Start the interactive guide" turns the guide into a small card at the bottom of the View. The card shows the number and the name of the step and outlines the part of the editor that the step is about. When you do the step, the card goes on to the next one: open each group in Config, turn or zoom the view, change a parameter, export a file. "Skip" goes on without the step. The arrows button opens the large panel again. The last step has a button that copies the link of the editor and a link to the [issues](https://github.com/asEmbodiedAISyst/asFinger/issues) of the repository.
+"Start the interactive guide" turns the guide into a small card at the bottom left, above the "Guide" button, so the middle of the View stays free. The card shows the number and the name of the step and outlines the part of the editor that the step is about. When you do the step, the card goes on to the next one: open each group in Config, turn or zoom the view, change a parameter, export a file. "Skip" goes on without the step. The arrows button opens the large panel again. The last step has a button that copies the link of the editor and a link to the [issues](https://github.com/asEmbodiedAISyst/asFinger/issues) of the repository.
 
 ## Config: select the components
 
