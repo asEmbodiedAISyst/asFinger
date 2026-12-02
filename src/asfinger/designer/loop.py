@@ -29,11 +29,13 @@ BUILD_FILES = ('print', 'meshes', 'ipush_tool.xml', 'preview.html', 'report.json
 
 
 def find_base(path=None):
-    """The tool-rod config that every design starts from: `path`, $ASFINGER_TOOL_CONFIG, ./hardware/configs/ or the
-    one of this repository."""
+    """The tool-rod config that every design starts from: `path`, $ASFINGER_TOOL_CONFIG, ./hardware/configs/, the one
+    of this repository, or the copy that an installed package carries."""
     here = os.path.dirname(os.path.abspath(__file__))
     repo = os.path.join(here, '..', '..', '..', 'hardware', 'configs', 'tool_rod.json')
-    for p in (path, os.environ.get('ASFINGER_TOOL_CONFIG'), os.path.join('hardware', 'configs', 'tool_rod.json'), repo):
+    packaged = os.path.join(here, 'data', 'configs', 'tool_rod.json')
+    local = os.path.join('hardware', 'configs', 'tool_rod.json')
+    for p in (path, os.environ.get('ASFINGER_TOOL_CONFIG'), local, repo, packaged):
         if p and os.path.isfile(p):
             return os.path.abspath(p)
     raise FileNotFoundError(
@@ -83,6 +85,16 @@ def _load_base(state):
 
 
 SCREW_RULES = ('screw_heads', 'screw_access', 'ring_heads', 'ring_access')
+ROD_D = PR.ROD_D
+ROD_CHECKS = ('rod_defl <= defl_share*tool_reach', 'rod_stress <= mat_stress')
+
+
+def _rod_ok(params, **changed):
+    """True when the rod carries load_N: the two strength checks of the rod, with `changed` written into `params`."""
+    from ..expr import evaluate
+
+    p = {**params, **changed}
+    return all(evaluate(c, p) for c in ROD_CHECKS)
 
 
 def _errors(issues, rules=None):
@@ -90,10 +102,12 @@ def _errors(issues, rules=None):
 
 
 def fit(brief, base_cfg, base_dir):
-    """Build the model of a brief, and choose the two numbers that a request rarely names and that the rules often
-    reject, when the brief leaves them out: the camera distance (so that the phone holder can be solved) and the turn
-    about the flange axis (so that the flange screws can be reached). -> (model, R, issues, fitted)"""
-    given, fitted = brief.get('params', {}), {}
+    """Build the model of a brief, and choose the numbers that a request rarely names and that the rules decide:
+    the rod diameter (the thinnest of ROD_D that carries load_N; only when the brief leaves it out), the camera
+    distance (so that the phone holder can be solved) and the turn about the flange axis (so that the flange screws
+    can be reached). A distance or a turn of the brief is kept when it can be built; when it cannot and another value
+    can, the program takes that value and says so in a warning. -> (model, R, issues, fitted)"""
+    given, fitted, notes = brief.get('params', {}), {}, []
 
     def make():
         b = {**brief, 'params': {**given, **fitted}}
@@ -101,8 +115,24 @@ def fit(brief, base_cfg, base_dir):
         m.cfg['designer'] = {'brief': m.cfg['designer']['brief'] | {'params': dict(given)}, 'fitted': dict(fitted)}
         return m
 
+    def changed(name, value):
+        if name in given:
+            notes.append(
+                B.issue(
+                    'program_changed',
+                    f'"{name}" = {given[name]:g} cannot be built with the rest of this design; the program used {value:g}. Leave "{name}" out, or say in "summary" that the request could not be met in this point.',
+                    'warn',
+                )
+            )
+        fitted[name] = value
+
     model = make()
-    if brief['camera'] != 'none' and 'distance' not in given and not model.feasible():
+    if 'rod_D' not in given:
+        d = next((d for d in ROD_D if _rod_ok(model.cfg['params'], rod_D=d)), None)
+        if d is not None:
+            fitted['rod_D'] = d
+            model = make()
+    if brief['camera'] != 'none' and not model.feasible():
         lo, hi = C.COMMON_PARAMS['distance'][1:3]
         d0, best = float(model.cfg['params']['distance']), None
         for a, b in model.intervals('distance', lo, hi):
@@ -111,21 +141,34 @@ def fit(brief, base_cfg, base_dir):
             if best is None or abs(d - d0) < abs(best - d0):
                 best = d
         if best is not None:
-            fitted['distance'] = round(best, 1)
+            changed('distance', round(best, 1))
             model = make()
     R = model.resolve(resolve=True)
     issues = RU.config_issues(model, R)
-    if 'mount_rot' not in given and _errors(issues, SCREW_RULES):
+    if _errors(issues, SCREW_RULES):
         rot0 = float(model.cfg['params']['mount_rot'])
+        before = dict(fitted), list(notes)
         for turn in (90, -90, 180, 45, -45, 135, -135):
-            fitted['mount_rot'] = ((rot0 + turn + 180) % 360) - 180
+            fitted, notes = dict(before[0]), list(before[1])
+            changed('mount_rot', ((rot0 + turn + 180) % 360) - 180)
             m2 = make()
             R2 = m2.resolve(resolve=True)
             i2 = RU.config_issues(m2, R2)
             if not _errors(i2, SCREW_RULES):
-                return m2, R2, i2, fitted
-        del fitted['mount_rot']
-    return model, R, issues, fitted
+                return m2, R2, i2 + notes, fitted
+        fitted, notes = before
+        model = make()
+        P = R['P']
+        wider = [a for a, s in C.ADAPTERS.items() if brief['carrier'] in s['fits'] and a != B.adapter_of(brief)]
+        hint = (
+            f' The program tried eight turns about the flange axis and none frees the screws: the rod is {P["rod_D"]:g} mm thick'
+            f'{" (chosen for load_N = {:g})".format(P["load_N"]) if "rod_D" in fitted else ""} and leans {P["rod_tilt"]:g} deg over the screw circle of this flange.'
+            f' Lower rod_tilt, or make the rod thinner (a lower load_N or a shorter rod_L), or take another adapter ({", ".join(wider)}).'
+        )
+        for i in issues:
+            if i['level'] == 'error' and i['rule'] in SCREW_RULES:
+                i['msg'] += hint
+    return model, R, issues + notes, fitted
 
 
 def evaluate(brief, base_cfg, base_dir, build_dir):

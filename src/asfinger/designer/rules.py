@@ -66,6 +66,7 @@ def build_issues(brief, report, facts):
 
 def measure(model, R, report, out_dir):
     """Numbers about the built tool, for the report and for the language model: sizes, mass, where the TCP is."""
+    import math
     import os
 
     from .. import mesh as MS
@@ -86,4 +87,35 @@ def measure(model, R, report, out_dir):
     if 'C_main' in w:
         d = [a - b for a, b in zip(w['C_main'].p, w['T_tcp'].p)]
         facts['camera_to_tcp_mm'] = round(sum(x * x for x in d) ** 0.5, 1)
+    P = R['P']
+    if 'W_use' in w and P.get('head', 0) > 0:
+        up = [row[2] for row in w['W_use'].R]  # +Z of the working pose, in the root frame
+
+        def height(frame):
+            return round(sum((a - b) * u for a, b, u in zip(w[frame].p, w['T_tcp'].p, up)), 1)
+
+        hx, hz = ([row[k] for row in w['H_head'].R] for k in (0, 2))
+
+        def angle(axis, sign):
+            return round(math.degrees(math.acos(max(-1.0, min(1.0, sign * sum(a * u for a, u in zip(axis, up)))))), 1)
+
+        facts['working_pose'] = {
+            'flange_axis_from_straight_down_deg': round(P['use_flange'], 1),
+            'rod_below_horizontal_deg': round(P['use_rod'], 1),
+            'head_forward_below_horizontal_deg': round(angle(hz, -1) - 90, 1) * -1,
+            'head_open_side_from_straight_up_deg': angle(hx, 1),
+            'flange_centre_above_tcp_mm': height('F_mount'),
+            **({'camera_above_tcp_mm': height('C_main')} if 'C_main' in w else {}),
+        }
+        facts['neck'] = {'bend_deg': round(P['head_pitch'], 1), 'radius_mm': round(P['neck_R'], 1)}
+    if 'rod_defl' in P:
+        facts['strength'] = {
+            'load_N': round(P['load_N'], 2),
+            'rod_D_mm': round(P['rod_D'], 1),
+            'base_to_tcp_mm': round(P['tool_reach'], 1),
+            'tcp_gives_way_mm': round(P['rod_defl'], 2),
+            'allowed_mm': round(P['defl_share'] * P['tool_reach'], 2),
+            'rod_stress_MPa': round(P['rod_stress'], 1),
+            'allowed_MPa': round(P['mat_stress'], 1),
+        }
     return facts

@@ -10,7 +10,19 @@ The head frame `H_head` (origin = rod end `T_tip`):
     +X  the open side of the head: where the bowl of the spoon opens and the hook bends to. With `head_roll` = 0 it
         is the side of the camera.
     +Y  across the head
-`head_roll` turns the head about the rod axis, `head_pitch` then bends it towards +X.
+`head_roll` turns the head about the rod axis, `head_pitch` then bends it towards +X. The bend is not a kink: the rod
+runs on as an arc of radius `neck_R` (the neck), and `H_head` sits at the end of that arc.
+
+A config with heads also says how the tool is used, and what follows from that:
+    use_flange   the angle of the flange axis from straight down while the tool works (0 = the flange looks down at
+                 the table). The plane of the rod tilt stands upright, so the phone is above the rod when
+                 use_flange > rod_tilt and below it otherwise.
+    use_attack   the angle of the head's +Z below the horizontal while it works (0 = level, 90 = straight down)
+    load_N       the force at the TCP while it works
+From these the config derives `head_roll` (the open side of the head looks up) and `head_pitch` (the head reaches the
+attack angle), unless they are given as numbers. The frame `W_use` (origin at the TCP, +Z up, +X forward) is the working pose:
+rules keep the phone, its holder and the wrist of the robot above the surface under the TCP. Checks on the bending
+of the rod, the tines, the blade and the hook under `load_N` limit how thin they may be.
 
     python -m asfinger.designer.heads hardware/configs/iphone17pro_default.json hardware/configs/tool_rod.json
 writes the config file again after a change here (tests/test_designer.py compares the two).
@@ -28,20 +40,28 @@ CUSTOM = HEADS.index('custom')
 # The same table feeds the config (`params`, `param_notes`), the prompt of the designer and its validation.
 HEAD_PARAMS = {
     'head_roll': (
-        0,
+        None,
         -180,
         180,
         'deg',
-        'Turn of the head about the rod axis. 0 = its open side faces the camera.',
-        '工具头绕杆轴的转角。0 = 开口一侧朝向相机。',
+        'Turn of the head about the rod axis. 0 = its open side faces the camera. Left out, it follows from the working pose: the open side looks up.',
+        '工具头绕杆轴的转角。0 = 开口一侧朝向相机。不填时由工作姿态推出：开口一侧朝上。',
     ),
     'head_pitch': (
-        0,
-        -45,
-        60,
+        None,
+        -90,
+        90,
         'deg',
-        'Bend of the head at the rod end, towards its open side.',
-        '工具头在杆端朝开口一侧弯起的角度。',
+        'Bend of the neck between the rod and the head, towards the open side of the head. Left out, it follows from the working pose: the head reaches use_attack.',
+        '杆和工具头之间颈部的弯角，朝开口一侧弯。不填时由工作姿态推出：让工具头达到 use_attack。',
+    ),
+    'neck_R': (
+        20,
+        6,
+        80,
+        'mm',
+        'Radius of the bend of the neck, to its centre line. The neck is as thick as the rod.',
+        '颈部弯曲的半径（到中心线）。颈部和杆一样粗。',
     ),
     'spoon_w': (42, 20, 90, 'mm', 'Spoon: width of the round bowl at its rim.', '勺子：圆形勺头在口沿处的宽度。'),
     'spoon_depth': (
@@ -115,6 +135,58 @@ HEAD_PARAMS = {
     ),
 }
 
+# How the tool is used. Same columns as HEAD_PARAMS.
+USE_PARAMS = {
+    'use_flange': (
+        75,
+        0,
+        120,
+        'deg',
+        'Working pose: angle of the flange axis from straight down. 0 = the flange looks down at the table, 90 = it is level.',
+        '工作姿态：法兰轴线与竖直向下方向的夹角。0 = 法兰朝下对着桌面，90 = 法兰水平。',
+    ),
+    'use_attack': (
+        0,
+        -30,
+        90,
+        'deg',
+        'Working pose: angle of the forward axis of the head (+Z) below the horizontal. 0 = level, 90 = straight down.',
+        '工作姿态：工具头前进方向（+Z）低于水平面的角度。0 = 水平，90 = 竖直向下。',
+    ),
+    'load_N': (
+        5,
+        0.5,
+        50,
+        'N',
+        'Force at the TCP while the tool works, across the rod. 1 N holds about 100 g.',
+        '工作时作用在 TCP 上、垂直于杆的力。1 N 约等于托住 100 g。',
+    ),
+}
+
+# Fixed numbers of the rules: name -> (value, what it is)
+RULE_PARAMS = {
+    'use_clear': (10, 'Working pose: the least height of the phone, its holder and the wrist above the TCP, in mm.'),
+    'wrist_R': (
+        40,
+        'Radius in mm of the last link of the robot behind the flange, as a cylinder 120 mm long. 0 = no wrist (a hand).',
+    ),
+    'mat_E': (2500, 'Stiffness of the printed material in MPa (PLA, printed).'),
+    'mat_stress': (
+        15,
+        'Bending stress in MPa that the printed material is trusted with (PLA across its layers, with a margin).',
+    ),
+    'defl_share': (
+        0.02,
+        'How far the TCP may give way under load_N, as a share of the length from the base to the TCP.',
+    ),
+}
+
+# The head angles when the config, not a number, decides them. use_w < 0: the phone is above the rod.
+AUTO = {
+    'head_roll': '0 if use_w < 0 else 180',
+    'head_pitch': 'max(-90, min(90, use_rod - use_attack))',
+}
+
 # Parameters that follow from others (expressions). The designer does not set them.
 DERIVED = {
     'spoon_a': 'spoon_w/2',
@@ -126,6 +198,15 @@ DERIVED = {
     'fork_pitch': '(fork_w - fork_tine_w)/(fork_n - 1)',
     'fork_edge': 'min(12, fork_L/3)',
     'head_edge_keep': 0.6,
+    'use_w': 'rod_tilt - use_flange',
+    'use_rod': '90 - abs(use_w)',
+    'neck_on': '(head > 0)*(abs(head_pitch) >= 0.5)',
+    'neck_sgn': '1 if head_pitch >= 0 else -1',
+    'neck_x': 'neck_on*neck_R*2*sind(head_pitch/2)*abs(sind(head_pitch/2))',
+    'neck_z': 'neck_on*neck_R*abs(sind(head_pitch))',
+    'tool_reach': 'rod_L + neck_on*neck_R*abs(head_pitch)*pi/180 + sqrt(tcp_x**2 + tcp_y**2 + tcp_z**2)',
+    'rod_defl': '64*load_N*tool_reach**3/(3*pi*mat_E*rod_D**4)',
+    'rod_stress': '32*load_N*tool_reach/(pi*rod_D**3)',
     'custom_tcp_x': 0,
     'custom_tcp_y': 0,
     'custom_tcp_z': 10,
@@ -172,9 +253,50 @@ CONSTRAINTS = [
         'Hook: the bend is tighter than the hook is thick. Raise hook_R or lower hook_d.',
         '钩子：弯钩半径小于钩身粗细。加大 hook_R 或减小 hook_d。',
     ),
+    (
+        'neck_R >= rod_D/2 + 1',
+        'neck_on',
+        'Neck: the bend is tighter than the rod is thick. Raise neck_R or lower rod_D.',
+        '颈部：弯曲半径小于杆的半径。加大 neck_R 或减小 rod_D。',
+    ),
+]
+
+# What the tool must carry. Checks like CONSTRAINTS; the bar is taken as a beam fixed at one end, loaded at the other.
+STRENGTH = [
+    (
+        'rod_defl <= defl_share*tool_reach',
+        None,
+        'Strength: under load_N the TCP gives way by more than 2 % of the length from the base to the TCP (rod_defl > defl_share*tool_reach). Raise rod_D, shorten rod_L, or lower load_N if the task needs less force.',
+        '强度：在 load_N 作用下，TCP 的挠度超过了底座到 TCP 长度的 2 %（rod_defl > defl_share*tool_reach）。加大 rod_D、缩短 rod_L，或者在任务用不到这么大力时减小 load_N。',
+    ),
+    (
+        'rod_stress <= mat_stress',
+        None,
+        'Strength: load_N bends the rod at its root beyond what printed plastic is trusted with (rod_stress > mat_stress). Raise rod_D, shorten rod_L or lower load_N.',
+        '强度：load_N 在杆根部产生的弯曲应力超过了打印塑料的许用值（rod_stress > mat_stress）。加大 rod_D、缩短 rod_L 或减小 load_N。',
+    ),
+    (
+        '6*load_N*fork_L/(fork_n*fork_tine_w*fork_t**2) <= mat_stress',
+        'head == 2',
+        'Strength: the tines are too thin for load_N at their tips. Raise fork_t or fork_tine_w, shorten fork_L, or lower load_N.',
+        '强度：叉齿太细，齿尖承受不了 load_N。加大 fork_t 或 fork_tine_w、缩短 fork_L，或减小 load_N。',
+    ),
+    (
+        '6*load_N*spat_L/(spat_w*spat_t**2) <= mat_stress',
+        'head == 3',
+        'Strength: the blade is too thin for load_N at its front edge. Raise spat_t, shorten spat_L, or lower load_N.',
+        '强度：铲面太薄，前缘承受不了 load_N。加大 spat_t、缩短 spat_L，或减小 load_N。',
+    ),
+    (
+        '32*load_N*2*hook_R/(pi*hook_d**3) <= mat_stress',
+        'head == 4',
+        'Strength: the hook is too thin for load_N in its bend. Raise hook_d, lower hook_R, or lower load_N.',
+        '强度：钩身太细，弯钩处承受不了 load_N。加大 hook_d、减小 hook_R，或减小 load_N。',
+    ),
 ]
 
 HOOK_SEGMENTS = 14
+NECK_SEGMENTS = 8
 SPOON_PANELS = 10
 BIG = 400  # mm: larger than any head, for the boxes that cut a half space
 
@@ -393,6 +515,22 @@ def hook():
     return csg, csg
 
 
+def neck():
+    """The rod running on from its end to the head along an arc of radius neck_R, in the head frame: the head origin
+    is the far end of the arc, the rod end the near one. Straight pieces with a ball at each joint, like the hook."""
+    n = NECK_SEGMENTS
+
+    def pt(k):
+        a = f'{_n(k / n)}*abs(head_pitch)'
+        return [f'neck_sgn*neck_R*(1 - cosd({a}))', 0, f'-neck_R*sind({a})']
+
+    solid = []
+    for k in range(n):
+        solid.append({'name': f'neck_seg{k}', 'cylinder': {'r': 'rod_D/2', 'from': pt(k), 'to': pt(k + 1)}})
+        solid.append({'name': f'neck_ball{k + 1}', 'sphere': {'r': 'rod_D/2'}, 'pos': pt(k + 1)})
+    return {'name': 'neck', 'union': solid}
+
+
 def ball():
     """The hemisphere of the round rod, as in the default config."""
     csg = {
@@ -440,7 +578,9 @@ def tool_rod_config(base):
     )
     P = cfg['params']
     P['head'] = 1
-    for k, v in HEAD_PARAMS.items():
+    for k, v in {**HEAD_PARAMS, **USE_PARAMS}.items():
+        P[k] = AUTO[k] if v[0] is None else v[0]
+    for k, v in RULE_PARAMS.items():
         P[k] = v[0]
     P.update(DERIVED)
     notes = cfg.setdefault('param_notes', {})
@@ -449,24 +589,39 @@ def tool_rod_config(base):
         + ', '.join(f'{i} = {h}' for i, h in enumerate(HEADS))
         + '. custom = the shapes of the part tool_head named "custom" (see asfinger.designer).'
     )
-    for k, v in HEAD_PARAMS.items():
+    for k, v in {**HEAD_PARAMS, **USE_PARAMS}.items():
         notes[k] = v[4]
+    for k, v in RULE_PARAMS.items():
+        notes[k] = v[1]
 
     F = cfg['frames']
     F['H_head'] = {
         'parent': 'T_tip',
+        'pos': ['neck_x*cosd(180 + head_roll)', 'neck_x*sind(180 + head_roll)', 'neck_z'],
         'rot': [
             {'axis': [0, 0, 1], 'deg': '(180 + head_roll)*(head > 0)'},
             {'axis': [0, 1, 0], 'deg': 'head_pitch*(head > 0)'},
         ],
         'module': 'tip',
-        'desc': 'Tool head frame at the rod end: +Z forward, +X the open side of the head (towards the camera when head_roll = 0), +Y across.',
+        'desc': 'Tool head frame at the end of the neck (at the rod end when head_pitch = 0): +Z forward, +X the open side of the head (towards the camera when head_roll = 0), +Y across.',
     }
     F['T_tcp'] = {
         **{k: v for k, v in F['T_tcp'].items() if k not in ('parent', 'pos', 'rot')},
         'parent': 'H_head',
         'pos': ['tcp_x', 'tcp_y', 'tcp_z'],
         'desc': 'Tool centre point of the head: apex of the ball, inner bottom of the spoon bowl, middle of the tine tips, middle of the front edge of the spatula, inner side of the hook at half its bend.',
+    }
+
+    F['W_use'] = {
+        'parent': 'T_tcp',
+        'rot': [
+            {'axis': [0, 1, 0], 'deg': '-head_pitch*(head > 0)'},
+            {'axis': [0, 0, 1], 'deg': '-(180 + head_roll)*(head > 0)'},
+            {'axis': [0, 1, 0], 'deg': '180 - use_w'},
+            {'axis': [0, 0, 1], 'deg': '180*(use_w > 0)'},
+        ],
+        'module': 'tip',
+        'desc': 'The working pose: origin at the TCP, +Z up, +X the level direction in which the rod points. The flange axis is use_flange away from straight down, in the upright plane of the rod tilt (the X-Z plane of this frame).',
     }
 
     heads = {'ball': ball(), 'spoon': spoon(), 'fork': fork(), 'spatula': spatula(), 'hook': hook()}
@@ -481,6 +636,9 @@ def tool_rod_config(base):
     shapes['head_custom_col'] = {'name': 'custom_col', 'union': [_joint()]}
     csg.append({'name': 'custom', 'use': 'head_custom', 'enabled': f'head == {CUSTOM}'})
     col.append({'name': 'custom_col', 'use': 'head_custom_col', 'enabled': f'head == {CUSTOM}'})
+    shapes['head_neck'] = neck()
+    csg.append({'name': 'neck', 'use': 'head_neck', 'enabled': 'neck_on'})
+    col.append({'name': 'neck_col', 'use': 'head_neck', 'enabled': 'neck_on'})
 
     parts = cfg['parts']
     body = next(p for p in parts if p['name'] == 'tool_body')
@@ -500,7 +658,7 @@ def tool_rod_config(base):
             'material': 'PLA',
             'density': 1.24,
             'color': '#d9822b',
-            'desc': 'The tool head at the rod end (parameter head). A part of its own, so that it can be printed in another material; the print set fuses it with the rod.',
+            'desc': 'The tool head (parameter head) with the neck that carries it from the rod end. A part of its own, so that it can be printed in another material; the print set fuses it with the rod.',
             'csg': {'name': 'head', 'union': csg},
             'collision': col,
         },
@@ -546,9 +704,46 @@ def tool_rod_config(base):
             'msg_en': 'The camera does not see the TCP of the head: the head or the rod is in the way. Turn the head sideways to the camera (head_roll 90 or -90), or change head_pitch',
         }
     )
+    table = {
+        'csg': {'name': 'table', 'sim': 'none', 'box': {'size': [900, 900, 300]}, 'pos': [0, 0, 'use_clear - 150']},
+        'frame': 'W_use',
+    }
+    rules.append(
+        {
+            'id': 'table_vs_camera',
+            'a': table,
+            'b': ['phone', 'holder'],
+            'desc': 'In the working pose (frame W_use) everything lower than use_clear above the TCP is the table. The phone and its holder must stay above it.',
+            'msg': '按工作姿态摆放时，手机或卡扣低于 TCP 所在的桌面：加大 use_flange（让法兰更接近水平，手机转到杆的上方）、加长 rod_L，或加大 distance',
+            'msg_en': 'In the working pose the phone or its holder is lower than the surface under the TCP: raise use_flange (the flange more level, so the phone is above the rod), lengthen rod_L, or raise distance',
+        }
+    )
+    rules.append(
+        {
+            'id': 'table_vs_wrist',
+            'a': table,
+            'b': [
+                {
+                    'csg': {
+                        'name': 'wrist',
+                        'sim': 'none',
+                        'enabled': 'wrist_R > 0',
+                        'cylinder': {'r': 'max(wrist_R, 1)', 'from': [0, 0, -120], 'to': [0, 0, -1]},
+                    },
+                    'frame': 'F_robot',
+                },
+                {'part': 'tool_body', 'only': ['base']},
+                'adapter_a',
+                'adapter_b',
+            ],
+            'desc': 'In the working pose the base of the tool and the last link of the robot (a cylinder of radius wrist_R behind the flange) must stay above the table.',
+            'msg': '按工作姿态摆放时，底座或机器人手腕低于 TCP 所在的桌面：加长 rod_L、减小 use_flange，或调整 rod_tilt',
+            'msg_en': 'In the working pose the base of the tool or the wrist of the robot is lower than the surface under the TCP: lengthen rod_L, lower use_flange, or change rod_tilt',
+        }
+    )
     checks = cfg.setdefault('checks', [])
-    for expr, when, en, zh in CONSTRAINTS:
-        checks.append({'expr': expr, 'enabled': when, 'msg': zh, 'msg_en': en})
+    for expr, when, en, zh in CONSTRAINTS + STRENGTH:
+        checks.append({'expr': expr, **({'enabled': when} if when else {}), 'msg': zh, 'msg_en': en})
     return cfg
 
 
