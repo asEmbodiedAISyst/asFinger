@@ -8,6 +8,7 @@ import { Ico } from './icons';
 import { useI18n, type UIKey } from '../i18n';
 import { onThemeChange } from '../theme';
 import type { GuideEvent } from '../data/guide';
+import type { DimState } from './dims';
 
 const VIEW_NOTE: Record<SceneContent['view'], UIKey> = {
   carrier: 'noteCarrier', adapter: 'noteAdapter', pusher: 'notePusher', tip: 'noteTip', camera: 'noteCamera', overall: 'noteOverall',
@@ -16,7 +17,7 @@ const VIEW_NOTE: Record<SceneContent['view'], UIKey> = {
 /** What the floating pieces cover on each side of the view, px. */
 export interface Insets { l: number; r: number; t: number; b: number }
 
-function Viewport({ content, resetKey, insets }: { content: SceneContent; resetKey: number; insets: Insets }) {
+function Viewport({ content, resetKey, insets, dims }: { content: SceneContent; resetKey: number; insets: Insets; dims: DimState }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<SceneView | null>(null);
   useEffect(() => {
@@ -28,6 +29,7 @@ function Viewport({ content, resetKey, insets }: { content: SceneContent; resetK
   useEffect(() => { view.current?.setInsets(insets.l, insets.r, insets.t, insets.b); view.current?.update(content); }, [content]);
   useEffect(() => { if (resetKey) { view.current?.resetView(); view.current?.update(content); } }, [resetKey]);
   useEffect(() => onThemeChange(() => view.current?.retheme()), []);
+  useEffect(() => { view.current?.setDims(dims); }, [dims.pinned, dims.active]);
   return <div className="viewport-canvas" ref={host} />;
 }
 
@@ -73,6 +75,8 @@ interface Props {
   onGuide: () => void;           // the "Guide" button at the bottom left
   guideOn: boolean;
   onInteract: (k: GuideEvent) => void;   // the user turned or zoomed the view (for the interactive guide)
+  dims: DimState;                // dimension indicators: pinned by the toggle, or the parameter row in use
+  onDims: () => void;            // the "Dimensions" toggle
 }
 
 export function CenterPanel(p: Props) {
@@ -98,7 +102,7 @@ export function CenterPanel(p: Props) {
         el.addEventListener('pointerup', () => el.removeEventListener('pointermove', move), { once: true });
       }}
       onWheel={(e) => { if (e.target instanceof HTMLCanvasElement) p.onInteract('zoom'); }}>
-      <Viewport content={c} resetKey={p.resetKey} insets={p.insets} />
+      <Viewport content={c} resetKey={p.resetKey} insets={p.insets} dims={p.dims} />
       {p.alerts.length > 0 && (
         <div className="vp-alerts" role="status">
           {p.alerts.map((a) => <div key={a.text} className={'alert ' + a.kind}><Ico name="warn" size={16} /><span>{a.text}</span></div>)}
@@ -115,6 +119,9 @@ export function CenterPanel(p: Props) {
           </button>
         )}
         {note ? <span className="vp-note" title={note}>{note}</span> : <span className="spacer" />}
+        {/* drawn in the full assembly and in the pusher view (scene.ts) */}
+        <button className={'btn sm ghost dims-btn' + (p.dims.pinned ? ' on' : '')} aria-pressed={p.dims.pinned} onClick={p.onDims}
+          disabled={c.view !== 'overall' && c.view !== 'pusher'} title={t('dimensionsHint')}><Ico name="dims" size={14} />{t('dimensions')}</button>
         <button className="btn sm ghost" onClick={p.onResetView} title={t('resetView')}><Ico name="reset" size={14} />{t('view')}</button>
         <span className="legend"><i className="x" />X<i className="y" />Y<i className="z" />Z · {t('units')}</span>
       </div>
