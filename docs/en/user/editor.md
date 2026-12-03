@@ -39,7 +39,7 @@ The tool is made of five groups.
 | Carrier | Human hand, custom flange · reBot Arm RS, Franka FR3, UR5e · Unitree G1 | Sets the flange hole pattern and the default mounting angle. |
 | Mount adapter | None, universal flange · Connector A + B, fused connector (reBot) · G1 wrist adapter | Sets the hole pattern, the height and the screw direction of the pusher base. |
 | Pusher | Pad, Round, Square | The rod and the phone holder. Pad: a 22 × 22 square bar whose end is an R15 finger pad (the tactile finger without its sensor), printed in one piece. Round: the Ø15 rod, the one in use. Square: the earlier 10 × 10 rod with a flat end. All three have the same holder support: a 14 mm beam on the flange axis, tied to the rod root by a web between two flange screws, and the spine continued up the back of the holder. |
-| Tip | Standard tip · Soft TPU tip | Standard: the pusher's own end (a hemisphere on Round, the flat end on Square, the finger pad on Pad). Soft TPU tip (Pad only): the fingertip as a second body for TPU, with a switch under the card for the sensor: none or the 48 × 48 e-skin (pad recess, FPC groove, readout PCB pocket and cover). The TCP is defined here. |
+| Tip | Standard tip · Soft TPU tip | Standard: the pusher's own end (a hemisphere on Round, the flat end on Square, the finger pad on Pad). Soft TPU tip (Pad only): the fingertip as a second body for TPU. On the Pad pusher both tips have a switch under the card for the sensor: none or the 48 × 48 e-skin (pad recess, FPC groove, readout PCB pocket and cover). Standard tip with the e-skin: the finger with its sensor, printed in one piece and one material. The TCP is defined here. |
 | Camera | None · iPhone 18 Pro, iPhone 17 Pro, iPhone 17, iPhone 16 Pro, iPhone 15 Pro, iPhone 14 Pro · RealSense D435i | Sets the phone dimensions and the lens positions. "None" builds the pusher without the phone, its holder and the camera solve. |
 
 In the cards, a bar separates the sections of a group (the "·" in the table). Items marked "Planned" are not available yet.
@@ -80,7 +80,7 @@ The editor solves the model again after each change, so the phone pose is always
 | --- | --- | --- |
 | Print STL | `ipush_print_<carrier>_<adapter>.stl` (`_<phone>` is added for a phone other than the iPhone 17 Pro) | The pusher and the phone holder fused into one body. The mounting face is on z = 0. Slice it with this face on the bed. |
 | Config JSON | `ipush_<carrier>_<adapter>.json` | The config with your parameters and the solved frames. Build it later with `asfinger build`. |
-| Part STL | `tool_body_<carrier>_<adapter>.stl`, `holder_<carrier>_<adapter>.stl` | One part alone, in its own frame. |
+| Part STL | `tool_body_<carrier>_<adapter>.stl`, `holder_<carrier>_<adapter>.stl` | One part alone, in its own frame. There is a button for each printed part that the current selection builds, for example `tip_tpu` with the Soft TPU tip and `pcb_cover` with the e-skin. |
 
 While a check or an interference rule with the level "error" fails, only the config can be exported. A warning does not block the export.
 

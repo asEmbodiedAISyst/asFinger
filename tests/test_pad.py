@@ -54,6 +54,23 @@ def test_tpu_tip_and_sensor_switch():
     assert rep['parts']['tool_body']['volume_cm3'] < rep0['parts']['tool_body']['volume_cm3']
 
 
+def test_one_piece_with_the_sensor():
+    """The editor's standard tip with the e-skin: the sensor without the TPU tip. The fingertip stays in the bar."""
+    mono = Model.load(PAD).set_options(tactile=True)
+    assert 'tip_tpu' not in parts(mono) and SENSOR_PARTS <= parts(mono)
+    assert mono.check(mono.resolve()) == []
+    _, rep = mono.build(tempfile.mkdtemp(), mjcf=False, preview=False)
+    _, split = (
+        Model.load(PAD).set(tip_split=1).set_options(tactile=True).build(tempfile.mkdtemp(), mjcf=False, preview=False)
+    )
+    # the same solid as the two-material finger, in one body: bar + TPU tip, with the recess, the groove and the pocket
+    two = split['parts']['tool_body']['volume_cm3'] + split['parts']['tip_tpu']['volume_cm3']
+    assert abs(rep['parts']['tool_body']['volume_cm3'] - two) < 0.01
+    s = rep['print_sets']['ipush_print']
+    assert s['bodies'] == 1 and s['groups'] == 1 and s['face_only'] == [], s
+    assert rep['interference'] == []
+
+
 def test_screw_rules_without_the_sensor():
     # Without the sensor there is no PCB cover. The rules that list it beside the bar still run on the bar.
     from asfinger import interference as I

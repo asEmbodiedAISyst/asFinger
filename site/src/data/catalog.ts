@@ -55,8 +55,9 @@ export interface CatalogItem {
    *  mounting angle (the universal base: one print for several flanges). */
   turnsWithMount?: { at: number; keys: string[] };
   /** a switch shown under the selected card, e.g. the sensor of a tip. Each choice adds its own options and sets;
-   *  the editor keeps the choice in the selection under `<group>.<key>`. */
-  variant?: { key: string; label: Txt; default: string; choices: Variant[] };
+   *  the editor keeps the choice in the selection under `<group>.<key>`. `fits` (tip): the pushers that have the
+   *  switch (ids); with another pusher the card has no switch and none of its choices applies. Missing = all. */
+  variant?: { key: string; label: Txt; default: string; choices: Variant[]; fits?: string[] };
   /** carrier: drawing data for the fallback model (used when no baked GLB exists, see src/data/arms.json) */
   arm?: { reach: number; dof: number };
   /** pusher: the asfinger config it is built from (a path under hardware/, as the site serves it) */
@@ -72,6 +73,13 @@ export interface Group {
   hint: Txt;
   items: CatalogItem[];
 }
+
+/** The sensor switch of the tips of the Pad pusher: the config option `tactile` (see hardware/configs/pad_finger.json). */
+const SENSOR_LABEL: Txt = { en: 'Sensor', zh: '传感器' };
+const SENSOR_CHOICES: Variant[] = [
+  { id: 'none', name: { en: 'None', zh: '无' }, options: { tactile: false } },
+  { id: 'eskin', name: { en: '48 × 48 e-skin', zh: '48 × 48 电子皮肤' }, options: { tactile: true } },
+];
 
 export const GROUPS: Group[] = [
   {
@@ -264,7 +272,7 @@ export const GROUPS: Group[] = [
         info: [
           { label: { en: 'Rod', zh: '杆' }, value: { en: '22 × 22 square bar, 30° to the flange axis, with a 16 mm neck at the base', zh: '22 × 22 方杆，与法兰轴线成 30°，根部有 16 mm 宽的颈部' } },
           { label: { en: 'Fingertip', zh: '指尖' }, value: { en: 'Quarter cylinder R15 from the side face round to the flat end face: the finger pad. T_tcp is the middle of the arc (45°).', zh: '从侧面到平端面的 R15 四分之一圆柱，就是指腹。T_tcp 在圆弧中点（45°）。' } },
-          { label: { en: 'Print', zh: '打印' }, value: { en: 'One piece with the standard tip. With the TPU tip the fingertip is a second body for a second material.', zh: '配标准末端时一体打印。配 TPU 指尖时指尖是第二个实体，用第二种材料打印。' } },
+          { label: { en: 'Print', zh: '打印' }, value: { en: 'One piece with the standard tip, with or without the e-skin. With the TPU tip the fingertip is a second body for a second material.', zh: '配标准末端时一体打印，带不带电子皮肤都可以。配 TPU 指尖时指尖是第二个实体，用第二种材料打印。' } },
           { label: { en: 'Holder support', zh: '支架支撑' }, value: { en: 'Beam on the flange axis, 14 wide, tied to the bar root by a web that passes between two flange screws', zh: '横梁在法兰轴线上，宽 14，用一道腹板连到杆根，腹板从两颗法兰螺钉之间穿过' } },
           { label: 'TCP', value: { en: 'Middle of the tip arc; it follows the bar end when the rod length or tilt changes. As on the round rod, the bar axis passes through the centre of the base mounting face.', zh: '指尖圆弧中点；改杆长或倾角时跟着杆端走。和圆杆推杆一样，杆轴经过底座安装面的中心。' } },
           { label: { en: 'Origin', zh: '来源' }, value: { en: 'The tactile finger of 2026-11-24 without its sensor', zh: '2026-11-24 的触觉指尖去掉传感器' } },
@@ -298,24 +306,20 @@ export const GROUPS: Group[] = [
     items: [
       {
         section: 0, id: 'bare', name: { en: 'Standard tip', zh: '标准末端' }, subtitle: { en: 'The pusher\'s own end, unchanged', zh: '推杆自带的末端，不做调整' }, icon: 'tip-ball',
+        // on the Pad pusher the sensor can be had without the TPU tip: the fingertip stays part of the bar (one print)
+        variant: { key: 'bare_sensor', label: SENSOR_LABEL, default: 'none', fits: ['pad'], choices: SENSOR_CHOICES },
         info: [
           { label: { en: 'Shape', zh: '形状' }, value: { en: 'Round: hemisphere, radius = rod diameter / 2. Square: the flat end face. Pad: the R15 finger pad.', zh: '圆杆：半球，半径 = 杆径 / 2。方杆：平端面。指腹：R15 的指腹圆弧。' } },
           { label: 'TCP', value: { en: 'Apex of the hemisphere, centre of the end face, middle of the pad arc (T_tcp)', zh: '半球顶点、端面中心、指腹圆弧中点（T_tcp）' } },
           { label: { en: 'Material', zh: '材料' }, value: { en: 'Same as the rod (printed)', zh: '与推杆相同（打印件）' } },
           { label: { en: 'Friction coefficient', zh: '摩擦系数' }, value: '—' },
-          { label: { en: 'Sensor', zh: '传感器' }, value: { en: 'none', zh: '无' } },
+          { label: { en: 'Sensor', zh: '传感器' }, value: { en: 'None. On the Pad pusher a switch under the card adds the 48 × 48 e-skin: the pad recess on the arc, the FPC groove under the bar and the readout PCB pocket with its cover. The fingertip stays part of the bar, so the print is still one piece.', zh: '无。配指腹推杆时，卡片下方有开关，可以加上 48 × 48 电子皮肤：圆弧上放皮肤的凹槽、杆下方走 FPC 的槽、读出板的槽和盖板。指尖仍然和杆是一体的，所以还是一体打印。' } },
         ],
       },
       {
         section: 1, id: 'soft_tpu', name: { en: 'Soft TPU tip', zh: 'TPU 软指尖' }, subtitle: { en: 'For the Pad pusher · optional 48 × 48 e-skin', zh: '配指腹推杆 · 可选 48 × 48 电子皮肤' }, icon: 'tip-sensor',
         fits: ['pad'], sets: { tip_split: 1 },
-        variant: {
-          key: 'sensor', label: { en: 'Sensor', zh: '传感器' }, default: 'eskin',
-          choices: [
-            { id: 'none', name: { en: 'None', zh: '无' }, options: { tactile: false } },
-            { id: 'eskin', name: { en: '48 × 48 e-skin', zh: '48 × 48 电子皮肤' }, options: { tactile: true } },
-          ],
-        },
+        variant: { key: 'sensor', label: SENSOR_LABEL, default: 'eskin', choices: SENSOR_CHOICES },
         info: [
           { label: { en: 'Shape', zh: '形状' }, value: { en: 'The last 29 mm of the Pad finger as its own body: the R15 pad and the flat end, meeting the bar on a flat face (14 mm straight part)', zh: '指腹推杆最末端 29 mm 单独成一个实体：R15 指腹和平端面，和杆在一个平面上相接（直段 14 mm）' } },
           { label: { en: 'Material', zh: '材料' }, value: 'TPU 95A' },
@@ -355,9 +359,15 @@ export function fits(it: CatalogItem | undefined, otherId: string): boolean {
   return !!it && !it.disabled && (!it.fits || it.fits.includes(otherId));
 }
 
+/** The switch of an item as a selection has it: none when the item has no switch or the switch is not for the selected pusher. */
+export function variantFor(groupId: string, it: CatalogItem | undefined, selection: Record<string, string>): CatalogItem['variant'] {
+  const v = it?.variant;
+  return v && !(groupId === 'tip' && v.fits && !v.fits.includes(selection.pusher)) ? v : undefined;
+}
+
 /** The variant choice of an item in a selection (its default when none is stored or the stored one is gone). */
 export function variantOf(groupId: string, it: CatalogItem | undefined, selection: Record<string, string>): Variant | undefined {
-  const v = it?.variant;
+  const v = variantFor(groupId, it, selection);
   if (!v) return undefined;
   return v.choices.find((c) => c.id === selection[`${groupId}.${v.key}`]) ?? v.choices.find((c) => c.id === v.default);
 }
