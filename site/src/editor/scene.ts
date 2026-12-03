@@ -27,6 +27,10 @@ export const ARM_MODELS = ARMS as unknown as Record<string, ArmModel>;
 /** No animated camera moves when the system asks for reduced motion. */
 const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Frames drawn after the last frame in which something moved, before the view stops drawing (see SceneView.tick),
+ *  and the number of damping steps of the controls that are then taken at once (0.95 ^ 400 leaves nothing). */
+const SETTLE = 30, DAMP_REST = 400;
+
 const css = (name: string, fallback: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 
@@ -75,7 +79,11 @@ export class SceneView {
   private root = new THREE.Group();
   private grid: THREE.GridHelper;
   private ro: ResizeObserver;
+  // The view is drawn on demand (see invalidate): `raf` is the frame that is asked for (0 = none), `quiet` counts
+  // the frames drawn since the last one in which something still moved.
   private raf = 0;
+  private quiet = 0;
+  private gone = false;
   private lastView = '';            // what the camera was last framed on (see update)
   private lastScene = '';           // the view it was framed in
   private fitted = false;
@@ -113,6 +121,7 @@ export class SceneView {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.addEventListener('start', () => { this.fly = null; });   // the user takes over
+    this.controls.addEventListener('change', this.invalidate);
     this.scene.background = new THREE.Color(css('--viewport-bg', '#f0f0ec'));
     // Light: a soft studio environment (gives the metal and gloss of the arm materials something to reflect), a
     // little sky/ground fill and one key light. Neutral tone mapping keeps the part colours as designed.
@@ -142,9 +151,33 @@ export class SceneView {
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(host);
     this.resize();
-    const loop = () => { this.raf = requestAnimationFrame(loop); this.step(); this.controls.update(); this.render(); };
-    loop();
+    // late changes that no call of this class announces: a web font arrives (the labels change size), the browser
+    // gives a lost WebGL context back
+    document.fonts?.addEventListener('loadingdone', this.invalidate);
+    this.renderer.domElement.addEventListener('webglcontextrestored', this.invalidate);
+    this.invalidate();
   }
+
+  /** Ask for the view to be drawn. Nothing is drawn while nothing changes: every change of the picture (content,
+   *  size, theme, insets, dimensions, a camera move by the user) ends here, and an idle view costs no frames. */
+  private invalidate = () => {
+    this.quiet = 0;
+    if (!this.raf && !this.gone) this.raf = requestAnimationFrame(this.tick);
+  };
+
+  /** One frame. Frames go on while the picture shift or a camera move is eased or the controls are still damping,
+   *  and for SETTLE frames after that: the damping ends below the change threshold of the controls, in steps too
+   *  small to be reported one by one. The last frame takes what is left of the damping at once (far below a pixel),
+   *  so the camera ends where an endless loop would leave it. */
+  private tick = () => {
+    this.raf = 0;
+    const eased = this.step();
+    const damped = this.controls.update();   // true if the camera moved; also reports it as 'change'
+    if (eased || damped) this.quiet = 0; else this.quiet++;
+    if (this.quiet >= SETTLE) for (let i = 0; i < DAMP_REST; i++) this.controls.update();
+    this.render();
+    if (this.quiet < SETTLE && !this.raf && !this.gone) this.raf = requestAnimationFrame(this.tick);
+  };
 
   /** The colour tokens changed (light / dark): take the new background and grid, and draw the parts again. */
   retheme() {
@@ -154,6 +187,7 @@ export class SceneView {
     this.grid = this.makeGrid();
     this.scene.add(this.grid);
     if (this.last) this.update(this.last);   // also puts the grid where it was
+    this.invalidate();
   }
 
   private makeGrid(): THREE.GridHelper {
@@ -163,7 +197,10 @@ export class SceneView {
   }
 
   dispose() {
-    cancelAnimationFrame(this.raf);
+    this.gone = true;
+    cancelAnimationFrame(this.raf); this.raf = 0;
+    document.fonts?.removeEventListener('loadingdone', this.invalidate);
+    this.renderer.domElement.removeEventListener('webglcontextrestored', this.invalidate);
     this.ro.disconnect();
     this.clear();
     disposeDims(this.dimBuild); this.dimBuild = null;
@@ -183,10 +220,11 @@ export class SceneView {
     this.dimBuild?.materials.forEach((m) => m.resolution.set(w, h));
     this.camera.aspect = w / h;
     this.applyShift();
+    this.invalidate();
   }
 
   /** What the floating panels cover on each side of the canvas, in px. */
-  setInsets(l: number, r: number, t: number, b: number) { this.inset = { l, r, t, b }; }
+  setInsets(l: number, r: number, t: number, b: number) { this.inset = { l, r, t, b }; this.invalidate(); }
 
   private applyShift() {
     const w = this.host.clientWidth, h = this.host.clientHeight;
@@ -194,9 +232,10 @@ export class SceneView {
     this.camera.setViewOffset(w, h, -this.shift.x, -this.shift.y, w, h);   // also updates the projection
   }
 
-  /** Per frame: ease the picture shift and a running camera move. */
-  private step() {
+  /** Per frame: ease the picture shift and a running camera move. Returns whether either moved in this frame. */
+  private step(): boolean {
     const goal = new THREE.Vector2((this.inset.l - this.inset.r) / 2, (this.inset.t - this.inset.b) / 2);
+    const moved = this.shift.distanceTo(goal) > 0.25 || !!this.fly;
     if (this.shift.distanceTo(goal) > 0.25) { this.shift.lerp(goal, STILL ? 1 : 0.2); this.applyShift(); }
     if (this.fly) {
       const f = this.fly, k = Math.min(1, (performance.now() - f.t0) / f.ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -204,6 +243,7 @@ export class SceneView {
       this.controls.target.lerpVectors(f.c0, f.c1, e);
       if (k >= 1) this.fly = null;
     }
+    return moved;
   }
 
   private render() {
@@ -268,6 +308,7 @@ export class SceneView {
     if (s.pinned === this.dims.pinned && s.active === this.dims.active) return;
     this.dims = { ...s };
     this.rebuildDims();
+    this.invalidate();
   }
 
   private rebuildDims() {
@@ -641,6 +682,7 @@ export class SceneView {
       this.fit(focus, travel ? undefined : fitDir ?? new THREE.Vector3(1.1, -1.4, 0.8), travel);
       this.lastView = key; this.lastScene = c.view; this.fitted = true;
     }
+    this.invalidate();
   }
 
   /** Frame `box` in the part of the canvas the panels leave free. Without `dir` the camera keeps its direction. */
