@@ -15,6 +15,10 @@ function poseMatrix(p: Pose): THREE.Matrix4 {
 
 export type Pose3 = 'work' | 'mount';
 
+/** Frames drawn after the last frame in which the camera moved, before the view stops drawing (see ToolView.tick),
+ *  and the number of damping steps of the controls that are then taken at once (0.95 ^ 400 leaves nothing). */
+const SETTLE = 30, DAMP_REST = 400;
+
 export class ToolView {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -23,7 +27,11 @@ export class ToolView {
   private tool = new THREE.Group();
   private floor = new THREE.Group();
   private ro: ResizeObserver;
+  // The view is drawn on demand (see invalidate): `raf` is the frame that is asked for (0 = none), `quiet` counts
+  // the frames drawn since the last one in which the camera still moved.
   private raf = 0;
+  private quiet = 0;
+  private gone = false;
   private last: { meshes: PartMesh[]; frames: Resolved['frames']; pose: Pose3 } | null = null;
 
   constructor(private host: HTMLElement) {
@@ -34,6 +42,7 @@ export class ToolView {
     this.camera.up.set(0, 0, 1);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
+    this.controls.addEventListener('change', this.invalidate);
     this.scene.background = new THREE.Color(css('--viewport-bg', '#f0f0ec'));
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -47,15 +56,35 @@ export class ToolView {
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(host);
     this.resize();
-    const loop = () => { this.raf = requestAnimationFrame(loop); this.controls.update(); this.renderer.render(this.scene, this.camera); };
-    loop();
+    this.renderer.domElement.addEventListener('webglcontextrestored', this.invalidate);
+    this.invalidate();
   }
+
+  /** Ask for the view to be drawn. Nothing is drawn while nothing changes, so an idle view costs no frames. */
+  private invalidate = () => {
+    this.quiet = 0;
+    if (!this.raf && !this.gone) this.raf = requestAnimationFrame(this.tick);
+  };
+
+  /** One frame. Frames go on while the controls are still damping, and for SETTLE frames after that: the damping
+   *  ends below the change threshold of the controls, in steps too small to be reported one by one. The last frame
+   *  takes what is left of the damping at once (far below a pixel), so the camera ends where an endless loop would
+   *  leave it. */
+  private tick = () => {
+    this.raf = 0;
+    const damped = this.controls.update();   // true if the camera moved; also reports it as 'change'
+    if (damped) this.quiet = 0; else this.quiet++;
+    if (this.quiet >= SETTLE) for (let i = 0; i < DAMP_REST; i++) this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+    if (this.quiet < SETTLE && !this.raf && !this.gone) this.raf = requestAnimationFrame(this.tick);
+  };
 
   private resize() {
     const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1;
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    this.invalidate();
   }
 
   private empty(g: THREE.Group) {
@@ -67,6 +96,7 @@ export class ToolView {
 
   /** Draw the parts (root frame, mm). `pose` 'work' turns them into the frame W_use and puts a table under them. */
   show(meshes: PartMesh[], frames: Resolved['frames'], pose: Pose3, reframe = true) {
+    this.invalidate();
     this.last = { meshes, frames, pose };
     this.empty(this.tool); this.empty(this.floor);
     for (const m of meshes) {
@@ -111,12 +141,15 @@ export class ToolView {
   retheme() {
     (this.scene.background as THREE.Color).set(css('--viewport-bg', '#f0f0ec'));
     if (this.last) this.show(this.last.meshes, this.last.frames, this.last.pose, false);
+    this.invalidate();
   }
 
-  clear() { this.last = null; this.empty(this.tool); this.empty(this.floor); }
+  clear() { this.last = null; this.empty(this.tool); this.empty(this.floor); this.invalidate(); }
 
   dispose() {
-    cancelAnimationFrame(this.raf);
+    this.gone = true;
+    cancelAnimationFrame(this.raf); this.raf = 0;
+    this.renderer.domElement.removeEventListener('webglcontextrestored', this.invalidate);
     this.ro.disconnect();
     this.clear();
     this.renderer.dispose();
