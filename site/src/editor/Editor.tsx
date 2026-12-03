@@ -275,9 +275,12 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
     const ex: Exporter[] = [];
     for (const name of Object.keys(config.print_sets ?? {})) ex.push({ kind: 'set', name, label: t('exPrint', { name }), hint: t('exPrintHint') });
     ex.push({ kind: 'config', name: 'config', label: t('exConfig'), hint: t('exConfigHint') });
-    for (const p of config.parts ?? []) if (p.role === 'printed') ex.push({ kind: 'part', name: p.name, label: t('exPart', { name: p.name }), hint: t('exPartHint') });
+    // only the parts the current choices build: no button for the TPU tip of a one-piece finger, the PCB cover
+    // without the sensor or the holder without a phone
+    const built = result ? new Set(result.meshes.map((m) => m.name)) : null;
+    for (const p of config.parts ?? []) if (p.role === 'printed' && (!built || built.has(p.name))) ex.push({ kind: 'part', name: p.name, label: t('exPart', { name: p.name }), hint: t('exPartHint') });
     return ex;
-  }, [config, t]);
+  }, [config, result, t]);
 
   const onExport = useCallback(async (e: Exporter) => {
     if (!result || !engine.current) return;

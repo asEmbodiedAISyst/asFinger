@@ -1,7 +1,7 @@
 // Config: a rail with one button per catalog group, always visible, and a panel beside it with the cards of the
 // group being configured. The panel is closed until a rail button is clicked.
 import { Fragment } from 'react';
-import { GROUPS, item, fits, variantOf } from '../data/catalog';
+import { GROUPS, item, fits, variantFor, variantOf } from '../data/catalog';
 import { Ico } from './icons';
 import { useI18n } from '../i18n';
 
@@ -43,7 +43,7 @@ export function LeftPanel(p: Props) {
               const unfit = !it.disabled && ((g.id === 'adapter' && !fits(it, p.selection.carrier)) || (g.id === 'tip' && !fits(it, p.selection.pusher)));
               const why = it.disabled ? t('planned') : unfit ? t(g.id === 'tip' ? 'notForPusher' : 'notForCarrier') : '';
               const selected = p.selection[g.id] === it.id;
-              const v = selected && it.variant ? it.variant : undefined;
+              const v = selected ? variantFor(g.id, it, p.selection) : undefined;
               const choice = v ? variantOf(g.id, it, p.selection) : undefined;
               // a divider where a new section starts (sections are given in the catalog, the order is the catalog's)
               const prev = g.items[i - 1];
