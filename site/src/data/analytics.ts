@@ -3,7 +3,7 @@
 // The token is public by design: the beacon puts it in every page, and Cloudflare counts a visit only for the
 // hostname that the token is registered for. An empty string switches the statistics off. Builds in `astro dev`
 // never add the beacon.
-export const CLOUDFLARE_ANALYTICS_TOKEN = '';
+export const CLOUDFLARE_ANALYTICS_TOKEN = '47f9d4bfa1584f2b8e712f3abd6552d5';
 
 /**
  * The attributes of the <script> element of Cloudflare's beacon, or null when there is no token.
@@ -13,7 +13,7 @@ export const CLOUDFLARE_ANALYTICS_TOKEN = '';
 export function analyticsBeacon(token: string = CLOUDFLARE_ANALYTICS_TOKEN): Record<string, string | boolean> | null {
   if (!token) return null;
   return {
-    defer: true,
+    type: 'module',   // as in Cloudflare's snippet; a module script runs after parsing, like defer
     src: 'https://static.cloudflareinsights.com/beacon.min.js',
     'data-cf-beacon': JSON.stringify({ token }),
   };
