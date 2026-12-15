@@ -3,11 +3,15 @@
 // Pictures are in public/home: real photos and renders of the generated models (how they are made: scripts/home/README.md).
 import Base from '../layouts/Base.astro';
 import logo from './logo.svg?raw';
-import { LANGS, LANG_LABEL, PRODUCT, REPO_URL, langPath, tx, type Lang } from '../i18n';
+import { Ico } from '../editor/icons';
+import { LANGS, LANG_LABEL, PRODUCT, REPO_URL, langPath, makeT, tx, type Lang } from '../i18n';
+import { THEMES } from '../theme';
 import { PAPER, arxivUrl, paperPdfUrl } from '../data/paper';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const name = PRODUCT[lang];
+const t = makeT(lang);
+const themeLabel = { system: t('themeSystem'), light: t('themeLight'), dark: t('themeDark') };
 const img = (f: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/home/${f}`;
 const arxiv = arxivUrl(PAPER);
 const pdf = paperPdfUrl(PAPER);
@@ -149,6 +153,11 @@ const T = {
       <a class="home-brand" href={langPath(lang)}><span class="home-logo" set:html={logo} />{name}</a>
       <nav>
         <a href={langPath(lang, 'editor')}>{T.editor}</a><a href={langPath(lang, 'designer')}>{T.designer}</a><a href={langPath(lang, 'docs/')}>{T.docs}</a><a href="#paper">{T.paper}</a>
+        <!-- the same three-way switch as in the editor; the script at the end of this file wires it to src/theme.ts -->
+        <span class="theme-switch" role="radiogroup" aria-label={t('theme')}>
+          {THEMES.map((th) => <button class="theme-btn" type="button" role="radio" aria-checked={th === 'system' ? 'true' : 'false'} data-theme-pick={th}
+            aria-label={themeLabel[th]} title={`${t('theme')}: ${themeLabel[th]}`}><Ico name={`theme-${th}`} size={18} /></button>)}
+        </span>
         <span class="langs">{LANGS.map((l) => l === lang
           ? <span class="on" aria-current="true">{LANG_LABEL[l]}</span>
           : <a href={langPath(l)} hreflang={l} lang={l}>{LANG_LABEL[l]}</a>)}</span>
@@ -277,6 +286,14 @@ const T = {
   </div>
 </Base>
 
+<script>
+  import { getTheme, setTheme, type Theme } from '../theme';
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-pick]')];
+  const mark = (now: Theme) => buttons.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.themePick === now)));
+  mark(getTheme());
+  buttons.forEach((b) => b.addEventListener('click', () => { const th = b.dataset.themePick as Theme; setTheme(th); mark(th); }));
+</script>
+
 <style>
   .home { max-width: 1040px; margin: 0 auto; padding: 0 16px; min-height: 100vh; display: flex; flex-direction: column; }
   .home-top { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
@@ -284,6 +301,11 @@ const T = {
   .home-brand:hover { text-decoration: none; }
   .home-logo :global(svg) { width: 26px; height: 26px; display: block; }
   nav { display: flex; gap: 16px; align-items: center; font-size: var(--fs-md); flex-wrap: wrap; justify-content: flex-end; }
+  .theme-switch { display: flex; gap: 2px; padding-left: 16px; border-left: 1px solid var(--line); }
+  .theme-btn { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-2); cursor: pointer; }
+  .theme-btn:hover { background: var(--surface-2); color: var(--ink); }
+  .theme-btn[aria-checked="true"] { background: var(--accent-soft); color: var(--accent); }
+  .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .langs { display: flex; gap: 8px; padding-left: 16px; border-left: 1px solid var(--line); }
   .langs .on { color: var(--ink); font-weight: 600; }
   main { flex: 1; }
