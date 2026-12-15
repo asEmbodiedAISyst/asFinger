@@ -3,7 +3,7 @@
 # Run on the Mac side (Linux shell of the connected folder). Every output is stripped of metadata.
 set -e
 A="$1"   # .../projects/asfinger/assets
-O="$2"   # output folder (goes to site/public/home)
+O="$2"   # output folder: site/public/home
 J="-strip -interlace Plane -sampling-factor 4:2:0 -quality 82"
 mkdir -p "$O/use" "$O/family"
 # real photos
@@ -33,8 +33,6 @@ for f in B1_round B2_square B3_pad_bare B4_pad_tpu B5_pad_eskin D1_rebot D2_fran
 convert "$A/fig3_tiles/extra_handheld_grip.png" -trim +repage -resize 640x640 -strip -quality 84 "$O/family/D0_handheld.webp"
 for f in "$A"/tool_heads_8kinds/H*.png; do
   convert "$f" -resize 480x480 -strip -quality 84 "$O/family/$(basename "${f%.png}").webp"; done
-# one recorded flip: top camera, wrist camera, fingertip pressure
-convert "$A/261204-figures/4-flip_data_v3.png" -resize 1400x $J "$O/flip-data.jpg"
 # two figures of the paper: the overview and what happened in each attempt on the real arm
 convert "$A/261204-figures/1-d2l_v2.png" -resize 2000x $J "$O/paper-overview.jpg"
 convert "$A/261204-figures/5-flip_result_v2.png" -resize 1600x -strip "$O/paper-outcomes.png"
