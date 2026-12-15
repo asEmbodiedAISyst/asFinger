@@ -5,7 +5,7 @@
 set -euo pipefail
 V="$1"; O="$2"; SS="${3:-14.5}"; T="${4:-16}"
 ffmpeg -v error -y -ss "$SS" -t "$T" -i "$V" -an \
-  -vf "zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable,zscale=t=bt709:m=bt709:r=tv,scale=1280:720:flags=lanczos,format=yuv420p" \
+  -vf "zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable,zscale=t=bt709:m=bt709:r=tv,scale=1280:720:flags=lanczos,format=yuv420p" \
   -c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
   -movflags +faststart -map_metadata -1 -map_chapters -1 -fflags +bitexact -flags:v +bitexact "$O/policy-flip.mp4"
 # the poster: the frame 3.5 s into the clip
