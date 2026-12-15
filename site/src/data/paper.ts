@@ -12,7 +12,7 @@ export interface Paper {
   venue: Txt;                  // e.g. 'arXiv preprint, 2027'
   arxiv: string;               // arXiv id; '' = not public yet
   pdf: string;                 // a direct PDF link, if it is not the arXiv one
-  video: string;               // a link to the video, if there is one
+  video: Txt;                  // a link to the long video per language (en: YouTube, zh: Bilibili); '' = no button
   abstract: string[];          // paragraphs
   bibtex: string;
 }
@@ -36,7 +36,7 @@ export const PAPER: Paper = {
   venue: { en: 'Preprint, 2026 · * corresponding authors', zh: '预印本，2026 · * 通讯作者' },
   arxiv: '',
   pdf: '',
-  video: '',
+  video: { en: '', zh: '' },
   // the abstract as in the paper (English on both pages)
   abstract: [
     'Robots are usually developed in a line, which we call Build-then-Learning: a mechanism is designed, it is fabricated, a simulation model of it is made by hand, and only then are policies learned. We propose Design-to-Learning (D2L). The system is designed once, as a parametric description. From this description we generate, within seconds, three consistent assets: a mesh that is both printed and simulated, an MJCF model for learning, and an editable CAD model with its full edit history for manufacturing. Learning and fabrication then run at the same time, and both send their results back to the description. The description, its generators, its rules and these feedback loops form a harness for the design: with an idea in hand, we design the system, specify the intent and build feedback loops, and the idea is tested within hours.',

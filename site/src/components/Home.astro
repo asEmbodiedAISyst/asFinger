@@ -15,6 +15,7 @@ const themeLabel = { system: t('themeSystem'), light: t('themeLight'), dark: t('
 const img = (f: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/home/${f}`;
 const arxiv = arxivUrl(PAPER);
 const pdf = paperPdfUrl(PAPER);
+const video = tx(PAPER.video, lang);
 const two = (n: number) => String(n).padStart(2, '0');
 // file names in public/home/family
 const TIPS = ['B1_round', 'B2_square', 'B3_pad_bare', 'B4_pad_tpu', 'B5_pad_eskin'];
@@ -28,8 +29,6 @@ const T = {
     editor: 'Editor', designer: 'Designer', docs: 'Docs', paper: 'Paper', code: 'Code',
     lead: ['A push rod that mounts on a robot arm or in your hand, with a phone as the wrist camera.', 'Every dimension is a parameter, every frame is written down.'],
     open: 'Open the editor', desktop: 'The editor needs a desktop browser', soon: 'coming soon',
-    heroAlt: 'A red printed finger with a phone, bolted to the flange of a small robot arm, touching a cube with markers',
-    heroCap: 'A printed finger on a reBot Arm RS. The phone above the rod is the wrist camera.',
     features: [
       ['Configure by component', 'Pick a carrier (reBot, Franka, UR5e, human hand), mount adapter, pusher, tip and camera. The hole pattern of the pusher base follows the adapter.'],
       ['Frames are the interface', 'Flange, TCP, phone and camera are explicit frames. The camera is solved to look at the TCP, and where the TCP sits in the image is a parameter.'],
@@ -41,7 +40,7 @@ const T = {
       ['Describe', 'Parameters, frames, solids and checks are in one JSON file. The editor changes it in the browser and redraws the finger.', 'The editor with a pad finger on the wrist of the arm'],
       ['Generate', 'The same file gives the mesh, a MuJoCo model and a Fusion project that keeps its features.', 'The generated mesh and the Fusion model of the same finger, seen from the same side'],
       ['Print', 'Pusher and phone holder come out of the printer as one part. The tip can be a second, softer material.', 'The finger in the slicer and on the print bed'],
-      ['Mount', 'Bolt it to the flange and clip the phone in. The arm in the picture is the one in the editor.', 'The printed finger on the arm inside a light box'],
+      ['Mount', 'Bolt it to the flange and clip the phone in. The arm in the picture is the one in the editor.', 'A red printed finger with a phone, bolted to the flange of a small robot arm, touching a cube with markers'],
     ],
     familyH: 'A family of fingers',
     familyP: 'The rod, its tip and what carries it are separate choices. Length and tilt are numbers, so one design covers many fingers.',
@@ -67,8 +66,10 @@ const T = {
     paperSoon: 'The preprint is being prepared. Its arXiv link will be here.',
     arxivBtn: 'arXiv', pdfBtn: 'PDF', videoBtn: 'Video', bibH: 'BibTeX', abstractH: 'Abstract',
     overviewAlt: 'Two ways to develop a robot. A, Build-then-Learning: mechanical design, fabrication, simulation design, learning, deployment, one after the other. B, Design-to-Learning: one parametric description gives the MJCF model, the mesh and the CAD model, learning and fabrication run side by side and feed back into the description',
-    overviewCap: 'Build-then-Learning (A) and Design-to-Learning (B). In B the design is one description; the simulation model, the mesh and the CAD model are generated from it, and learning and fabrication run side by side.',
+    overviewCap: 'Fig. 1 of the paper: Build-then-Learning (A) and Design-to-Learning (B). In B the design is one description; the simulation model, the mesh and the CAD model are generated from it, and learning and fabrication run side by side.',
     resultsH: 'First results',
+    policyAlt: 'Video from the side: the arm in the light box lowers the finger onto the marked cube and flips it, twice',
+    policyCap: 'A learned policy on the real arm: two flips in a row, at real speed and without cuts.',
     facts: [
       'Generating the mesh and the MuJoCo model and checking the rules takes 0.6 to 0.7 s on a 4-core CPU. The CAD project with its edit history takes a few seconds.',
       'The lens of the phone was chosen in simulation before anything was printed: over nine fingers, policies with the ultra-wide lens succeed in 93.0% of the runs on new tables, with the wide lens in 86.7%.',
@@ -89,8 +90,6 @@ const T = {
     editor: '编辑器', designer: '设计器', docs: '文档', paper: '论文', code: '代码',
     lead: ['一根装在机械臂或人手上的推杆，加一部手机当腕部相机。', '所有尺寸都是参数，所有坐标系都写明白。'],
     open: '打开编辑器', desktop: '编辑器需要桌面浏览器', soon: '即将发布',
-    heroAlt: '红色打印手指带着手机，装在小型机械臂的法兰上，指尖碰着一个贴有标记的方块',
-    heroCap: '装在 reBot Arm RS 上的打印手指，杆上方的手机就是腕部相机。',
     features: [
       ['按组件配置', '选载体（reBot、Franka、UR5e、人手）、安装转接件、推杆、末端和相机，推杆底座孔位自动跟着转接件变。'],
       ['坐标系是接口', '法兰、TCP、手机、相机都是明确的坐标系。相机自动求解成看向 TCP，位置在画面里可调。'],
@@ -102,7 +101,7 @@ const T = {
       ['描述', '参数、坐标系、实体和检查都写在一个 JSON 文件里。编辑器在浏览器里改它，并重画手指。', '编辑器里装在机械臂手腕上的指腹手指'],
       ['生成', '同一个文件输出网格、MuJoCo 模型，以及保留特征的 Fusion 工程。', '同一根手指的生成网格和 Fusion 模型，同一侧视角'],
       ['打印', '推杆和手机支架打印出来是一个零件。末端可以换成第二种更软的材料。', '切片软件里和打印平台上的手指'],
-      ['安装', '用螺钉装到法兰上，卡上手机。照片里的机械臂就是编辑器里的那台。', '灯箱里装在机械臂上的打印手指'],
+      ['安装', '用螺钉装到法兰上，卡上手机。照片里的机械臂就是编辑器里的那台。', '红色打印手指带着手机，装在小型机械臂的法兰上，指尖碰着一个贴有标记的方块'],
     ],
     familyH: '手指家族',
     familyP: '杆、末端和载体分开选。长度和倾角是数字，所以一份设计能覆盖很多根手指。',
@@ -128,8 +127,10 @@ const T = {
     paperSoon: '预印本正在整理，arXiv 链接出来后放在这里。',
     arxivBtn: 'arXiv', pdfBtn: 'PDF', videoBtn: '视频', bibH: 'BibTeX', abstractH: '摘要（英文原文）',
     overviewAlt: '两种开发机器人的方式。A，先造后学：机械设计、制造、仿真建模、学习、部署，依次进行。B，从设计到学习：一份参数化描述生成 MJCF 模型、网格和 CAD 模型，学习和制造并行，结果都回到这份描述',
-    overviewCap: '先造后学（A）与从设计到学习（B）。B 里设计只有一份描述，仿真模型、网格和 CAD 模型都由它生成，学习和制造同时进行。',
+    overviewCap: '论文图 1：先造后学（A）与从设计到学习（B）。B 里设计只有一份描述，仿真模型、网格和 CAD 模型都由它生成，学习和制造同时进行。图中文字为英文。',
     resultsH: '初步结果',
+    policyAlt: '侧面拍摄的视频：灯箱里的机械臂把手指压到贴有标记的方块上并把它翻过去，连续两次',
+    policyCap: '学到的策略在真机上连续翻两次方块，原速播放，中间没有剪辑。',
     facts: [
       '生成网格和 MuJoCo 模型并做完规则检查要 0.6 到 0.7 秒（4 核 CPU），带编辑历史的 CAD 工程要几秒。',
       '手机用哪颗镜头是打印之前在仿真里定的：九根手指上，用超广角镜头的策略在新桌面上成功率 93.0%，用广角镜头是 86.7%。',
@@ -181,8 +182,8 @@ const T = {
           <span class="mute small">{T.desktop}</span>
         </div>
         <figure class="hero-shot">
-          <img src={img('hero.jpg')} alt={T.heroAlt} width="1600" height="1200" />
-          <figcaption class="mute small">{T.heroCap}</figcaption>
+          <div class="paperwhite"><img src={img('paper-overview.jpg')} alt={T.overviewAlt} width="2000" height="985" /></div>
+          <figcaption class="mute small">{T.overviewCap}</figcaption>
         </figure>
       </section>
       <section class="features">
@@ -196,7 +197,7 @@ const T = {
           <li><div class="shot cover"><img src={img('step-editor.jpg')} alt={T.steps[0][2]} loading="lazy" /></div><h3><b>1</b>{T.steps[0][0]}</h3><p>{T.steps[0][1]}</p></li>
           <li><div class="shot stage pair"><img src={img('step-mesh.webp')} alt={T.steps[1][2]} loading="lazy" /><img src={img('step-cad.webp')} alt="" loading="lazy" /></div><h3><b>2</b>{T.steps[1][0]}</h3><p>{T.steps[1][1]}</p></li>
           <li><div class="shot pair cover"><img src={img('step-slice.jpg')} alt={T.steps[2][2]} loading="lazy" /><img src={img('step-print.jpg')} alt="" loading="lazy" /></div><h3><b>3</b>{T.steps[2][0]}</h3><p>{T.steps[2][1]}</p></li>
-          <li><div class="shot cover"><img src={img('real-arm.jpg')} alt={T.steps[3][2]} loading="lazy" /></div><h3><b>4</b>{T.steps[3][0]}</h3><p>{T.steps[3][1]}</p></li>
+          <li><div class="shot cover"><img src={img('real-mount.jpg')} alt={T.steps[3][2]} loading="lazy" /></div><h3><b>4</b>{T.steps[3][0]}</h3><p>{T.steps[3][1]}</p></li>
         </ol>
       </section>
 
@@ -230,7 +231,7 @@ const T = {
         <h2>{T.dataH}</h2>
         <p class="sub">{T.dataP}</p>
         <figure class="flip">
-          <div class="paperwhite"><video src={img('flip-sync.mp4')} poster={img('flip-sync-poster.jpg')} width="1348" height="648" autoplay muted loop playsinline controls preload="metadata" aria-label={T.flipAlt}></video></div>
+          <div class="paperwhite"><video src={img('flip-sync.mp4')} poster={img('flip-sync-poster.jpg')} width="1348" height="648" data-inview muted loop playsinline controls preload="none" aria-label={T.flipAlt}></video></div>
           <figcaption class="mute small">{T.flipCap}</figcaption>
         </figure>
         <ul class="data-photos">
@@ -252,15 +253,11 @@ const T = {
           <div class="paper-links">
             {arxiv ? <a class="btn" href={arxiv}>{T.arxivBtn}</a> : <span class="btn off" aria-disabled="true">{T.arxivBtn}<span>{T.soon}</span></span>}
             {pdf && <a class="btn" href={pdf}>{T.pdfBtn}</a>}
-            {PAPER.video && <a class="btn" href={PAPER.video}>{T.videoBtn}</a>}
+            {video && <a class="btn" href={video}>{T.videoBtn}</a>}
             <a class="btn" href={REPO_URL}>{T.code}</a>
             <a class="btn" href={langPath(lang, 'docs/')}>{T.docs}</a>
           </div>
           {PAPER.title && <>
-            <figure class="overview">
-              <div class="paperwhite"><img src={img('paper-overview.jpg')} alt={T.overviewAlt} width="2000" height="985" loading="lazy" /></div>
-              <figcaption class="mute small">{T.overviewCap}</figcaption>
-            </figure>
             {PAPER.abstract.length > 0 && <div class="abstract" lang="en"><h4 lang={lang === 'zh' ? 'zh-CN' : 'en'}>{T.abstractH}</h4>{PAPER.abstract.map((p) => <p>{p}</p>)}</div>}
             <h4>{T.resultsH}</h4>
             <ul class="facts">
@@ -273,6 +270,10 @@ const T = {
                 <tbody>{T.rows.map((r) => <tr>{r.map((c, i) => i === 0 ? <th scope="row">{c}</th> : <td>{c}</td>)}</tr>)}</tbody>
               </table>
             </div>
+            <figure class="policy">
+              <video src={img('policy-flip.mp4')} poster={img('policy-flip-poster.jpg')} width="1280" height="720" data-inview muted loop playsinline controls preload="none" aria-label={T.policyAlt}></video>
+              <figcaption class="mute small">{T.policyCap}</figcaption>
+            </figure>
             <figure class="outcomes">
               <div class="paperwhite"><img src={img('paper-outcomes.png')} alt={T.outcomesAlt} width="1600" height="418" loading="lazy" /></div>
               <figcaption class="mute small">{T.outcomesCap}</figcaption>
@@ -292,6 +293,16 @@ const T = {
   const mark = (now: Theme) => buttons.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.themePick === now)));
   mark(getTheme());
   buttons.forEach((b) => b.addEventListener('click', () => { const th = b.dataset.themePick as Theme; setTheme(th); mark(th); }));
+
+  // the videos load and play only while they are on screen
+  const videos = [...document.querySelectorAll<HTMLVideoElement>('video[data-inview]')];
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver((seen) => seen.forEach((e) => {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting) void v.play().catch(() => {}); else v.pause();
+    }), { threshold: 0.35 });
+    videos.forEach((v) => io.observe(v));
+  }
 </script>
 
 <style>
@@ -322,8 +333,7 @@ const T = {
   .btn-lg.primary { background: var(--accent); color: var(--accent-ink); }
   .btn-lg:hover { text-decoration: none; filter: brightness(1.05); }
   .hero-shot { margin: 40px 0 0; }
-  .hero-shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 60%; border-radius: var(--radius-lg); border: 1px solid var(--line); }
-  .hero-shot figcaption { margin-top: 8px; }
+  .hero-shot figcaption { margin-top: 8px; text-align: left; }
   .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding: 24px 0 8px; }
   .features article { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
   .features h2 { font-size: var(--fs-lg); margin: 0 0 8px; }
@@ -377,9 +387,10 @@ const T = {
   .authors { margin: 0 0 4px; font-size: var(--fs-lg); }
   .paper h4 { font-size: var(--fs-lg); margin: 24px 0 8px; }
   .abstract p { color: var(--ink-2); max-width: 64em; margin: 0 0 8px; }
-  .overview, .outcomes { margin: 24px 0 0; }
-  .overview figcaption, .outcomes figcaption { margin-top: 8px; }
-  .outcomes { max-width: 760px; }
+  .policy, .outcomes { margin: 24px 0 0; }
+  .policy figcaption, .outcomes figcaption { margin-top: 8px; }
+  .policy video { display: block; width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); }
+  .policy, .outcomes { max-width: 760px; }
   .facts { list-style: disc; padding-left: 1.3em; color: var(--ink-2); max-width: 64em; }
   .facts li { margin: 0 0 4px; }
   .tablewrap { overflow-x: auto; margin-top: 12px; }

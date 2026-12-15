@@ -7,7 +7,7 @@ O="$2"   # output folder: site/public/home
 J="-strip -interlace Plane -sampling-factor 4:2:0 -quality 82"
 mkdir -p "$O/use" "$O/family"
 # real photos
-convert "$A/pictures/IMG_2815.HEIC" -auto-orient -resize 1600x $J "$O/hero.jpg"
+convert "$A/pictures/IMG_2815.HEIC" -auto-orient -resize 1600x $J "$O/real-mount.jpg"
 convert "$A/pictures/IMG_2813.HEIC" -auto-orient -resize 1200x $J "$O/real-arm.jpg"
 convert "$A/pictures/IMG_2834.HEIC" -auto-orient -resize 1200x $J "$O/real-handheld.jpg"
 convert "$A/pictures/IMG_2807.HEIC" -auto-orient -resize 1200x $J "$O/real-cube.jpg"
