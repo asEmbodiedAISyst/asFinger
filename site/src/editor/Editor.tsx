@@ -103,7 +103,15 @@ export default function Editor({ lang = 'en' }: { lang?: Lang }) {
   const pickTheme = useCallback((th: Theme) => { setTheme(th); setThemeState(th); }, []);
   const engine = useRef<Engine | null>(null);
   // the guide: closed, the large panel, or the interactive card; `signal` tells the card what the user just did
-  const [guide, setGuide] = useState<'closed' | 'panel' | 'tour'>('closed');
+  // `?guide` in the address opens the large panel at once (the landing page links here like that); the address is then
+  // cleaned, so a reload does not open it again
+  const [guide, setGuide] = useState<'closed' | 'panel' | 'tour'>(() => (new URLSearchParams(location.search).has('guide') ? 'panel' : 'closed'));
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    if (!q.has('guide')) return;
+    q.delete('guide');
+    history.replaceState(history.state, '', location.pathname + (q.size ? `?${q}` : '') + location.hash);
+  }, []);
   const [guideStep, setGuideStep] = useState(0);
   const [signal, setSignal] = useState<GuideSignal | null>(null);
   const emit = useCallback((kind: GuideEvent, detail?: string) => setSignal((e) => ({ n: (e?.n ?? 0) + 1, kind, detail })), []);

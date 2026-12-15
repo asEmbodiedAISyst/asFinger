@@ -30,11 +30,19 @@ const HEADS = [['H1a_press_button', 'H1b_press_holddown'], ['H2a_push_sweeper', 
   ['H4a_scoop_scoop', 'H4b_scoop_granule_scoop'], ['H5a_carry_tray', 'H5b_carry_ladle'], ['H6a_slide_under_turner', 'H6b_slide_under_peel'],
   ['H7a_pound_mallet', 'H7b_pound_tapper'], ['H8a_wipe_scraper', 'H8b_wipe_squeegee']];
 const CARRIERS = ['D0_handheld', 'D1_rebot', 'D2_franka', 'D3_ur5e', 'D4_g1'];
-// recorded demonstrations shown as videos (public/home/flips/<episode>.mp4 and .jpg): episode, direction, cube mass in g, flipped
-const FLIPS: [string, 'right' | 'away', number, boolean][] = [
-  ['20261203-012748', 'right', 123, true], ['20261203-002103', 'right', 37, true], ['20261202-233353', 'away', 37, true],
-  ['20261202-233830', 'away', 37, false], ['20261203-012854', 'right', 123, true], ['20261203-002241', 'right', 37, true],
-  ['20261202-233522', 'away', 37, true], ['20261203-002245', 'right', 37, true], ['20261203-002339', 'right', 37, true],
+// recorded episodes shown as videos (public/home/flips/<episode>.mp4 and .jpg): episode, direction, cube mass in g, flipped
+type Flip = [string, 'right' | 'left' | 'toward' | 'away', number, boolean];
+// demonstrations by teleoperation
+const DEMOS: Flip[] = [
+  ['20261203-012748', 'right', 123, true], ['20261202-235900', 'left', 37, true], ['20261202-233830', 'away', 37, false],
+  ['20261202-234614', 'toward', 37, true], ['20261203-013518', 'left', 123, true], ['20261202-233353', 'away', 37, true],
+  ['20261202-234644', 'toward', 37, false], ['20261203-020100', 'toward', 123, true],
+];
+// runs of the policy that reads the wrist image, the tool pose and the fingertip pressure
+const RUNS: Flip[] = [
+  ['20261203-195601', 'right', 37, true], ['20261203-204345', 'left', 123, true], ['20261203-195709', 'right', 37, false],
+  ['20261203-200245', 'toward', 37, true], ['20261203-205238', 'away', 123, true], ['20261203-195626', 'away', 37, true],
+  ['20261203-205304', 'toward', 123, false], ['20261203-204359', 'right', 123, true],
 ];
 const T = {
   en: {
@@ -53,7 +61,7 @@ const T = {
       ['Describe', 'Parameters, frames, solids and checks are in one JSON file. The editor changes it in the browser and redraws the finger.', 'The editor with a pad finger on the wrist of the arm'],
       ['Generate', 'The same file gives the mesh, a MuJoCo model and a Fusion project that keeps its features.', 'The generated mesh and the Fusion model of the same finger, seen from the same side'],
       ['Print', 'Pusher and phone holder come out of the printer as one part. The tip can be a second, softer material.', 'The finger in the slicer and on the print bed'],
-      ['Mount', 'Bolt it to the flange and clip the phone in. The arm in the picture is the one in the editor.', 'A red printed finger with a phone, bolted to the flange of a small robot arm, touching a cube with markers'],
+      ['Mount', 'Bolt it to the flange and clip the phone in. The arm in the picture is the one in the editor.', 'A small robot arm in a light box: the red finger with its phone presses on an edge of the marked cube and tips it'],
     ],
     familyH: 'A family of fingers',
     familyP: 'The rod, its tip and what carries it are separate choices. Length and tilt are numbers, so one design covers many fingers.',
@@ -65,6 +73,18 @@ const T = {
     useH: 'In use',
     useP: 'In the hand and on robots: keys and buttons, a ball, a plate to wipe, a box lifted between two fingers.',
     useAlt: 'The finger in use, photo',
+    tryBtn: 'Open the editor with its guide', tryNote: 'Seven short steps. Later the guide is the button at the bottom left of the editor.',
+    setupH: 'The setup',
+    setupP: 'A six-axis desktop arm carries the finger inside a cage: a box of 80 cm, closed on five sides, with its own lights. The operator stands in front of it and moves an identical finger by hand; the arm follows. A second phone above the cage films the table.',
+    setupAlt: 'Six pictures of the setup, marked A to F: the arm in a lit box with the operator beside it, a close view of the finger, cube and mat, the hand-held finger, the tip, its layers, and the open cube',
+    setupItems: [
+      ['A', 'Teleoperation: the arm (1) in the cage, the operator (2) with the hand-held finger.'],
+      ['B', 'On the arm: the finger with its phone (1), the cube (2) and the tactile mat under it (3).'],
+      ['C', 'The hand-held finger: the same pusher, phone and flange, on a printed grip.'],
+      ['D', 'The tip: a rigid body (red, PETG) and a soft tip (white, TPU), printed as one piece.'],
+      ['E', 'Layers of the tip: soft tip (1), tactile skin with 48 × 48 sensing units (2), high-friction outer skin (3).'],
+      ['F', 'The cube, with a marker on each face. Trays of steel balls inside set its weight: 37 g empty, 123 g with 32 balls on one side.'],
+    ],
     dataH: 'Recording data',
     dataP: 'The same finger records in the hand and on the arm. Each recording has the top camera and the wrist camera; with the e-skin tip it also has a 48 × 48 pressure image of the fingertip.',
     dataItems: [
@@ -74,8 +94,10 @@ const T = {
       ['real-cube.jpg', 'An open 50 mm cube with steel balls inside', 'The cube opens: steel balls set its weight.'],
     ],
     flipAlt: 'Video of one recorded demonstration: top camera, wrist camera and fingertip pressure side by side, with contact area and peak pressure over time below',
-    flipCap: 'Nine recorded demonstrations, at a quarter of the speed. Top camera, wrist camera and fingertip pressure are on one clock. When the fingertip is on the cube, the finger covers the contact in the wrist image, and the pressure image shows it. In one of the nine the operator presses and the cube does not turn.',
-    flipPick: 'Recorded demonstration', flipPrev: 'Previous recording', flipNext: 'Next recording', flipDir: { right: 'to the right', away: 'away from the arm' }, flipOk: ['flipped', 'not flipped'],
+    flipCap: 'Sixteen recordings at a quarter of the speed: eight demonstrations by teleoperation, and eight runs of the policy that reads the fingertip pressure. Top camera, wrist camera and fingertip pressure are on one clock. When the fingertip is on the cube, the finger covers the contact in the wrist image, and the pressure image shows it. In two of each eight the cube does not turn.',
+    flipPick: 'Recording', flipPrev: 'Previous recording', flipNext: 'Next recording', flipOk: ['flipped', 'not flipped'],
+    flipDir: { right: 'to the right', left: 'to the left', toward: 'toward the arm', away: 'away from the arm' },
+    flipKindLabel: 'Kind of recording', flipKind: { demo: 'Demonstrations', policy: 'Policy runs' },
     paperH: 'Paper',
     paperSoon: 'The preprint is being prepared. Its arXiv link will be here.',
     arxivBtn: 'arXiv', pdfBtn: 'PDF', videoBtn: 'Video', bibH: 'BibTeX', abstractH: 'Abstract',
@@ -116,7 +138,7 @@ const T = {
       ['描述', '参数、坐标系、实体和检查都写在一个 JSON 文件里。编辑器在浏览器里改它，并重画手指。', '编辑器里装在机械臂手腕上的指腹手指'],
       ['生成', '同一个文件输出网格、MuJoCo 模型，以及保留特征的 Fusion 工程。', '同一根手指的生成网格和 Fusion 模型，同一侧视角'],
       ['打印', '推杆和手机支架打印出来是一个零件。末端可以换成第二种更软的材料。', '切片软件里和打印平台上的手指'],
-      ['安装', '用螺钉装到法兰上，卡上手机。照片里的机械臂就是编辑器里的那台。', '红色打印手指带着手机，装在小型机械臂的法兰上，指尖碰着一个贴有标记的方块'],
+      ['安装', '用螺钉装到法兰上，卡上手机。照片里的机械臂就是编辑器里的那台。', '灯箱里的小型机械臂：带手机的红色手指压在标记方块的一条棱上，把它撬起来'],
     ],
     familyH: '手指家族',
     familyP: '杆、末端和载体分开选。长度和倾角是数字，所以一份设计能覆盖很多根手指。',
@@ -128,6 +150,18 @@ const T = {
     useH: '真实使用',
     useP: '手持，或者装在机器人上：按键和按钮、推球、擦盘子、两根手指夹起盒子。',
     useAlt: '手指的使用照片',
+    tryBtn: '打开编辑器和使用指南', tryNote: '一共七步，很短。以后在编辑器左下角的按钮里也能打开指南。',
+    setupH: '实验环境',
+    setupP: '一台六轴桌面机械臂带着手指，放在一个笼子里：边长 80 cm 的箱子，五面封闭，自带灯光。操作者站在箱子前面，手里拿一根同样的手指，机械臂跟着它动。箱子上方还有一部手机俯拍桌面。',
+    setupAlt: '实验环境的六张图，标着 A 到 F：亮着灯的箱子里的机械臂和旁边的操作者，手指、方块和触觉垫的近景，手持手指，末端，末端的分层，打开的方块',
+    setupItems: [
+      ['A', '遥操作：笼子里的机械臂（1），和拿着手持手指的操作者（2）。'],
+      ['B', '机械臂上：带手机的手指（1）、方块（2）和方块下面的触觉垫（3）。'],
+      ['C', '手持手指：推杆、手机和法兰都一样，装在打印的握把上。'],
+      ['D', '末端：硬质杆身（红色，PETG）和软末端（白色，TPU）一次打印成一个零件。'],
+      ['E', '末端的分层：软末端（1）、48 × 48 个感应单元的触觉皮肤（2）、高摩擦外皮（3）。'],
+      ['F', '方块：六个面各有一个标记。里面的钢珠托盘用来调重量，空的 37 g，一侧放 32 颗钢珠是 123 g。'],
+    ],
     dataH: '采集数据',
     dataP: '同一根手指，手持和装在机械臂上都能采集。每条记录有顶视相机和腕部相机；用电子皮肤末端时，还有一张 48 × 48 的指尖压力图。',
     dataItems: [
@@ -137,8 +171,10 @@ const T = {
       ['real-cube.jpg', '打开的 50 mm 方块，里面有钢珠', '方块可以打开，用钢珠调重量。'],
     ],
     flipAlt: '一条示教记录的视频：顶视相机、腕部相机和指尖压力并排，下方是接触面积和峰值压力随时间的曲线',
-    flipCap: '九条示教记录，四分之一速度播放，顶视相机、腕部相机和指尖压力按同一个时钟对齐。指尖压在方块上时，腕部画面里的接触点被手指挡住，压力图能看到。其中一条操作者按下去了，方块没有翻。',
-    flipPick: '示教记录', flipPrev: '上一条', flipNext: '下一条', flipDir: { right: '向右', away: '向外' }, flipOk: ['翻过去了', '没翻过去'],
+    flipCap: '十六条记录，四分之一速度播放：八条遥操作示教，八条策略执行（用了指尖压力的那个策略）。顶视相机、腕部相机和指尖压力按同一个时钟对齐。指尖压在方块上时，腕部画面里的接触点被手指挡住，压力图能看到。两组里各有两条方块没有翻过去。',
+    flipPick: '记录', flipPrev: '上一条', flipNext: '下一条', flipOk: ['翻过去了', '没翻过去'],
+    flipDir: { right: '向右', left: '向左', toward: '向内', away: '向外' },
+    flipKindLabel: '记录的种类', flipKind: { demo: '示教', policy: '策略执行' },
     paperH: '论文',
     paperSoon: '预印本正在整理，arXiv 链接出来后放在这里。',
     arxivBtn: 'arXiv', pdfBtn: 'PDF', videoBtn: '视频', bibH: 'BibTeX', abstractH: '摘要（英文原文）',
@@ -164,7 +200,8 @@ const T = {
     outcomesCap: '真机 278 次尝试各自的结果，两种方块合计。V：腕部图像；P：工具位姿；T：指尖压力图。图中文字为英文。',
   },
 }[lang];
-const flipList = FLIPS.map(([ep, dir, g, ok]) => ({ base: img(`flips/${ep}`), label: `${T.flipDir[dir]} · ${g} g · ${T.flipOk[ok ? 0 : 1]}` }));
+const flipItems = (list: Flip[]) => list.map(([ep, dir, g, ok]) => ({ base: img(`flips/${ep}`), label: `${T.flipDir[dir]} · ${g} g · ${T.flipOk[ok ? 0 : 1]}` }));
+const flipSets = { demo: flipItems(DEMOS), policy: flipItems(RUNS) };
 ---
 <Base title={name} description={T.description} lang={lang} path="">
   {FONT_CSS.map((href) => <link rel="stylesheet" href={href} media="print" onload="this.media='all'" />)}
@@ -217,8 +254,9 @@ const flipList = FLIPS.map(([ep, dir, g, ok]) => ({ base: img(`flips/${ep}`), la
           <li><div class="shot cover"><img src={img('step-editor.jpg')} alt={T.steps[0][2]} loading="lazy" /></div><h3><b>1</b>{T.steps[0][0]}</h3><p>{T.steps[0][1]}</p></li>
           <li><div class="shot stage pair"><img src={img('step-mesh.webp')} alt={T.steps[1][2]} loading="lazy" /><img src={img('step-cad.webp')} alt="" loading="lazy" /></div><h3><b>2</b>{T.steps[1][0]}</h3><p>{T.steps[1][1]}</p></li>
           <li><div class="shot stagger"><img src={img('step-print.jpg')} alt={T.steps[2][2]} width="900" height="600" loading="lazy" /><img src={img('step-slice.jpg')} alt="" width="900" height="600" loading="lazy" /></div><h3><b>3</b>{T.steps[2][0]}</h3><p>{T.steps[2][1]}</p></li>
-          <li><div class="shot cover"><img src={img('real-mount.jpg')} alt={T.steps[3][2]} loading="lazy" /></div><h3><b>4</b>{T.steps[3][0]}</h3><p>{T.steps[3][1]}</p></li>
+          <li><div class="shot cover"><img src={img('step-mount.jpg')} alt={T.steps[3][2]} loading="lazy" /></div><h3><b>4</b>{T.steps[3][0]}</h3><p>{T.steps[3][1]}</p></li>
         </ol>
+        <p class="try"><a class="btn" href={`${langPath(lang, 'editor')}/?guide`}>{T.tryBtn}</a><span class="mute small">{T.tryNote}</span></p>
       </section>
 
       <section class="block" id="family">
@@ -239,16 +277,31 @@ const flipList = FLIPS.map(([ep, dir, g, ok]) => ({ base: img(`flips/${ep}`), la
         <p class="mute small note">{T.headsP} {T.render}</p>
       </section>
 
+      <section class="block" id="setup">
+        <h2>{T.setupH}</h2>
+        <p class="sub">{T.setupP}</p>
+        <div class="setup">
+          <div class="paperwhite"><img src={img('paper-setup.jpg')} alt={T.setupAlt} width="1800" height="1306" loading="lazy" /></div>
+          <dl>{T.setupItems.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+        </div>
+      </section>
+
       <section class="block" id="data">
         <h2>{T.dataH}</h2>
         <p class="sub">{T.dataP}</p>
         <figure class="flip">
-          <div class="flip-nav" role="group" aria-label={T.flipPick} data-flips={JSON.stringify(flipList)}>
-            <button type="button" class="prev" aria-label={T.flipPrev}><Ico name="chevron" size={22} /></button>
-            <p aria-live="polite"><b>1 / {flipList.length}</b><span>{flipList[0].label}</span></p>
-            <button type="button" class="next" aria-label={T.flipNext}><Ico name="chevron" size={22} /></button>
+          <div class="flip-bar">
+            <div class="flip-kind" role="group" aria-label={T.flipKindLabel}>
+              <button type="button" data-kind="demo" aria-pressed="true">{T.flipKind.demo}</button>
+              <button type="button" data-kind="policy" aria-pressed="false">{T.flipKind.policy}</button>
+            </div>
+            <div class="flip-nav" role="group" aria-label={T.flipPick} data-flips={JSON.stringify(flipSets)}>
+              <button type="button" class="prev" aria-label={T.flipPrev}><Ico name="chevron" size={22} /></button>
+              <p aria-live="polite"><b>1 / {flipSets.demo.length}</b><span>{flipSets.demo[0].label}</span></p>
+              <button type="button" class="next" aria-label={T.flipNext}><Ico name="chevron" size={22} /></button>
+            </div>
           </div>
-          <div class="paperwhite"><video id="flip-video" src={img(`flips/${FLIPS[0][0]}.mp4`)} poster={img(`flips/${FLIPS[0][0]}.jpg`)} width="1348" height="648" data-inview muted loop playsinline controls preload="none" aria-label={T.flipAlt}></video></div>
+          <div class="paperwhite"><video id="flip-video" src={`${flipSets.demo[0].base}.mp4`} poster={`${flipSets.demo[0].base}.jpg`} width="1348" height="648" data-inview muted loop playsinline controls preload="none" aria-label={T.flipAlt}></video></div>
           <figcaption class="mute small">{T.flipCap}</figcaption>
         </figure>
         <ul class="data-photos">
@@ -328,13 +381,14 @@ const flipList = FLIPS.map(([ep, dir, g, ok]) => ({ base: img(`flips/${ep}`), la
     videos.forEach((v) => io.observe(v));
   }
 
-  // the recorded demonstrations: the two arrows step through the list, in the one player
+  // the recordings: two buttons choose demonstrations or policy runs, the two arrows step through that list, in the one player
   const flip = document.querySelector<HTMLVideoElement>('#flip-video');
   const nav = document.querySelector<HTMLElement>('.flip-nav');
   if (flip && nav) {
-    const list = JSON.parse(nav.dataset.flips ?? '[]') as { base: string; label: string }[];
+    const sets = JSON.parse(nav.dataset.flips ?? '{}') as Record<string, { base: string; label: string }[]>;
+    const kinds = document.querySelectorAll<HTMLButtonElement>('.flip-kind button');
     const count = nav.querySelector('b')!, label = nav.querySelector('span')!;
-    let at = 0;
+    let list = sets.demo, at = 0;
     const show = (k: number) => {
       at = (k + list.length) % list.length;
       count.textContent = `${at + 1} / ${list.length}`; label.textContent = list[at].label;
@@ -343,6 +397,11 @@ const flipList = FLIPS.map(([ep, dir, g, ok]) => ({ base: img(`flips/${ep}`), la
     };
     nav.querySelector('.prev')!.addEventListener('click', () => show(at - 1));
     nav.querySelector('.next')!.addEventListener('click', () => show(at + 1));
+    kinds.forEach((b) => b.addEventListener('click', () => {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      kinds.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      list = sets[b.dataset.kind!]; show(0);
+    }));
   }
 </script>
 
@@ -428,8 +487,18 @@ const flipList = FLIPS.map(([ep, dir, g, ok]) => ({ base: img(`flips/${ep}`), la
   .data-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
   .data-photos li { display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); }
   .data-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); }
+  .try { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 20px 0 0; }
+  .setup { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
+  .setup dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; margin: 0; color: var(--ink-2); }
+  .setup dt { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: var(--fs-sm); font-weight: 600; }
+  .setup dd { margin: 0; }
   .flip { margin: 0; }
-  .flip-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; }
+  .flip-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 12px; }
+  .flip-kind { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+  .flip-kind button { padding: 5px 14px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: inherit; font-size: 0.92em; cursor: pointer; }
+  .flip-kind button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .flip-kind button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .flip-nav { display: flex; align-items: center; justify-content: center; gap: 12px; }
   .flip-nav button { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink-2); cursor: pointer; }
   .flip-nav button:hover { color: var(--ink); border-color: var(--ink-3); }
   .flip-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -468,12 +537,15 @@ const flipList = FLIPS.map(([ep, dir, g, ok]) => ({ base: img(`flips/${ep}`), la
   .bib pre { margin: 8px 0 0; padding: 12px; background: var(--surface-2); border-radius: var(--radius-sm); overflow-x: auto; font-size: var(--fs-sm); }
 
   @media (max-width: 860px) {
+    .setup { grid-template-columns: 1fr; }
     .steps { grid-template-columns: repeat(2, 1fr); }
     .tiles.eight { grid-template-columns: repeat(4, 1fr); }
     .wall { grid-template-columns: repeat(3, 1fr); }
     .data-photos { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 520px) {
+    .flip-bar { justify-content: center; }
+    .flip-nav { width: 100%; }
     .flip-nav p { min-width: 0; flex: 1; }
     .flip-nav p b { display: block; margin: 0; }
     .steps { grid-template-columns: 1fr; }
