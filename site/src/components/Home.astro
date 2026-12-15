@@ -30,6 +30,12 @@ const HEADS = [['H1a_press_button', 'H1b_press_holddown'], ['H2a_push_sweeper', 
   ['H4a_scoop_scoop', 'H4b_scoop_granule_scoop'], ['H5a_carry_tray', 'H5b_carry_ladle'], ['H6a_slide_under_turner', 'H6b_slide_under_peel'],
   ['H7a_pound_mallet', 'H7b_pound_tapper'], ['H8a_wipe_scraper', 'H8b_wipe_squeegee']];
 const CARRIERS = ['D0_handheld', 'D1_rebot', 'D2_franka', 'D3_ur5e', 'D4_g1'];
+// recorded demonstrations shown as videos (public/home/flips/<episode>.mp4 and .jpg): episode, direction, cube mass in g, flipped
+const FLIPS: [string, 'right' | 'away', number, boolean][] = [
+  ['20261203-012748', 'right', 123, true], ['20261203-002103', 'right', 37, true], ['20261202-233353', 'away', 37, true],
+  ['20261202-233830', 'away', 37, false], ['20261203-012854', 'right', 123, true], ['20261203-002241', 'right', 37, true],
+  ['20261202-233522', 'away', 37, true], ['20261203-002245', 'right', 37, true], ['20261203-002339', 'right', 37, true],
+];
 const T = {
   en: {
     description: `${name}: a push rod with a phone camera for a robot arm or a human hand. Parametric, printable and ready for simulation.`,
@@ -67,8 +73,9 @@ const T = {
       ['real-tip-skin.jpg', 'Close view of the fingertip with a dark fabric cover', 'The tip with the e-skin under its cover.'],
       ['real-cube.jpg', 'An open 50 mm cube with steel balls inside', 'The cube opens: steel balls set its weight.'],
     ],
-    flipAlt: 'Video of one flip of the cube: top camera, wrist camera and fingertip pressure side by side, with contact area and peak pressure over time below',
-    flipCap: 'One recorded flip of the 123 g cube to the right, at a quarter of the speed. The three streams are on one clock. When the fingertip is on the cube, the finger covers the contact in the wrist image, and the pressure image shows it.',
+    flipAlt: 'Video of one recorded demonstration: top camera, wrist camera and fingertip pressure side by side, with contact area and peak pressure over time below',
+    flipCap: 'Nine recorded demonstrations, at a quarter of the speed. Top camera, wrist camera and fingertip pressure are on one clock. When the fingertip is on the cube, the finger covers the contact in the wrist image, and the pressure image shows it. In one of the nine the operator presses and the cube does not turn.',
+    flipPick: 'Recorded demonstration', flipDir: { right: 'to the right', away: 'away from the arm' }, flipOk: ['flipped', 'not flipped'],
     paperH: 'Paper',
     paperSoon: 'The preprint is being prepared. Its arXiv link will be here.',
     arxivBtn: 'arXiv', pdfBtn: 'PDF', videoBtn: 'Video', bibH: 'BibTeX', abstractH: 'Abstract',
@@ -129,8 +136,9 @@ const T = {
       ['real-tip-skin.jpg', '套着深色布套的指尖近照', '电子皮肤末端，外面是布套。'],
       ['real-cube.jpg', '打开的 50 mm 方块，里面有钢珠', '方块可以打开，用钢珠调重量。'],
     ],
-    flipAlt: '一次翻方块的视频：顶视相机、腕部相机和指尖压力并排，下方是接触面积和峰值压力随时间的曲线',
-    flipCap: '把 123 g 方块向右翻的一条记录，四分之一速度播放，三路数据按同一个时钟对齐。指尖压在方块上时，腕部画面里的接触点被手指挡住，压力图能看到。',
+    flipAlt: '一条示教记录的视频：顶视相机、腕部相机和指尖压力并排，下方是接触面积和峰值压力随时间的曲线',
+    flipCap: '九条示教记录，四分之一速度播放，顶视相机、腕部相机和指尖压力按同一个时钟对齐。指尖压在方块上时，腕部画面里的接触点被手指挡住，压力图能看到。其中一条操作者按下去了，方块没有翻。',
+    flipPick: '示教记录', flipDir: { right: '向右', away: '向外' }, flipOk: ['翻过去了', '没翻过去'],
     paperH: '论文',
     paperSoon: '预印本正在整理，arXiv 链接出来后放在这里。',
     arxivBtn: 'arXiv', pdfBtn: 'PDF', videoBtn: '视频', bibH: 'BibTeX', abstractH: '摘要（英文原文）',
@@ -230,19 +238,15 @@ const T = {
         <p class="mute small note">{T.headsP} {T.render}</p>
       </section>
 
-      <section class="block" id="in-use">
-        <h2>{T.useH}</h2>
-        <p class="sub">{T.useP}</p>
-        <ul class="wall">
-          {Array.from({ length: 18 }, (_, i) => <li><img src={img(`use/${two(i + 1)}.jpg`)} alt={`${T.useAlt} ${i + 1}`} width="720" height="720" loading="lazy" /></li>)}
-        </ul>
-      </section>
-
       <section class="block" id="data">
         <h2>{T.dataH}</h2>
         <p class="sub">{T.dataP}</p>
         <figure class="flip">
-          <div class="paperwhite"><video src={img('flip-sync.mp4')} poster={img('flip-sync-poster.jpg')} width="1348" height="648" data-inview muted loop playsinline controls preload="none" aria-label={T.flipAlt}></video></div>
+          <div class="flip-pick" role="group" aria-label={T.flipPick}>
+            {FLIPS.map(([ep, dir, g, ok], i) => <button type="button" class:list={[{ miss: !ok }]} aria-pressed={i === 0 ? 'true' : 'false'} data-flip={img(`flips/${ep}`)}>
+              <b>{i + 1}</b><span>{T.flipDir[dir]} · {g} g · {T.flipOk[ok ? 0 : 1]}</span></button>)}
+          </div>
+          <div class="paperwhite"><video id="flip-video" src={img(`flips/${FLIPS[0][0]}.mp4`)} poster={img(`flips/${FLIPS[0][0]}.jpg`)} width="1348" height="648" data-inview muted loop playsinline controls preload="none" aria-label={T.flipAlt}></video></div>
           <figcaption class="mute small">{T.flipCap}</figcaption>
         </figure>
         <ul class="data-photos">
@@ -293,6 +297,13 @@ const T = {
           {PAPER.bibtex && <details class="bib"><summary>{T.bibH}</summary><pre class="mono">{PAPER.bibtex}</pre></details>}
         </div>
       </section>
+      <section class="block" id="in-use">
+        <h2>{T.useH}</h2>
+        <p class="sub">{T.useP}</p>
+        <ul class="wall">
+          {Array.from({ length: 18 }, (_, i) => <li><img src={img(`use/${two(i + 1)}.jpg`)} alt={`${T.useAlt} ${i + 1}`} width="720" height="720" loading="lazy" /></li>)}
+        </ul>
+      </section>
     </main>
     <footer class="mute small"><a href={REPO_URL}>GitHub</a> · <a href={langPath(lang, 'docs/')}>{T.docs}</a> · <a href="https://hyperos.mi.com/font/">{T.fontCredit}</a></footer>
   </div>
@@ -314,6 +325,17 @@ const T = {
     }), { threshold: 0.35 });
     videos.forEach((v) => io.observe(v));
   }
+
+  // the recorded demonstrations: a button puts its episode into the one player
+  const flip = document.querySelector<HTMLVideoElement>('#flip-video');
+  const picks = [...document.querySelectorAll<HTMLButtonElement>('[data-flip]')];
+  picks.forEach((b) => b.addEventListener('click', () => {
+    if (!flip) return;
+    picks.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    flip.poster = `${b.dataset.flip}.jpg`;
+    flip.src = `${b.dataset.flip}.mp4`;
+    void flip.play().catch(() => {});
+  }));
 </script>
 
 <style is:global>
@@ -394,6 +416,13 @@ const T = {
   .data-photos li { display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); }
   .data-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); }
   .flip { margin: 0; }
+  .flip-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .flip-pick button { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink-2); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+  .flip-pick button b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); color: var(--ink); font-weight: 600; }
+  .flip-pick button.miss b { background: transparent; box-shadow: inset 0 0 0 1px var(--warn); color: var(--warn); }
+  .flip-pick button:hover { color: var(--ink); }
+  .flip-pick button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+  .flip-pick button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .paperwhite { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
   .paperwhite img, .paperwhite video { display: block; width: 100%; height: auto; }
   .flip figcaption { margin-top: 8px; }
@@ -431,6 +460,8 @@ const T = {
     .data-photos { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 520px) {
+    .flip-pick button:not([aria-pressed="true"]) { padding-right: 6px; }
+    .flip-pick button:not([aria-pressed="true"]) span { display: none; }
     .steps { grid-template-columns: 1fr; }
     .tiles.five { grid-template-columns: repeat(3, 1fr); }
   }
