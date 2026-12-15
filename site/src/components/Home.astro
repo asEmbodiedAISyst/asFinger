@@ -75,7 +75,7 @@ const T = {
     ],
     flipAlt: 'Video of one recorded demonstration: top camera, wrist camera and fingertip pressure side by side, with contact area and peak pressure over time below',
     flipCap: 'Nine recorded demonstrations, at a quarter of the speed. Top camera, wrist camera and fingertip pressure are on one clock. When the fingertip is on the cube, the finger covers the contact in the wrist image, and the pressure image shows it. In one of the nine the operator presses and the cube does not turn.',
-    flipPick: 'Recorded demonstration', flipDir: { right: 'to the right', away: 'away from the arm' }, flipOk: ['flipped', 'not flipped'],
+    flipPick: 'Recorded demonstration', flipPrev: 'Previous recording', flipNext: 'Next recording', flipDir: { right: 'to the right', away: 'away from the arm' }, flipOk: ['flipped', 'not flipped'],
     paperH: 'Paper',
     paperSoon: 'The preprint is being prepared. Its arXiv link will be here.',
     arxivBtn: 'arXiv', pdfBtn: 'PDF', videoBtn: 'Video', bibH: 'BibTeX', abstractH: 'Abstract',
@@ -138,7 +138,7 @@ const T = {
     ],
     flipAlt: '一条示教记录的视频：顶视相机、腕部相机和指尖压力并排，下方是接触面积和峰值压力随时间的曲线',
     flipCap: '九条示教记录，四分之一速度播放，顶视相机、腕部相机和指尖压力按同一个时钟对齐。指尖压在方块上时，腕部画面里的接触点被手指挡住，压力图能看到。其中一条操作者按下去了，方块没有翻。',
-    flipPick: '示教记录', flipDir: { right: '向右', away: '向外' }, flipOk: ['翻过去了', '没翻过去'],
+    flipPick: '示教记录', flipPrev: '上一条', flipNext: '下一条', flipDir: { right: '向右', away: '向外' }, flipOk: ['翻过去了', '没翻过去'],
     paperH: '论文',
     paperSoon: '预印本正在整理，arXiv 链接出来后放在这里。',
     arxivBtn: 'arXiv', pdfBtn: 'PDF', videoBtn: '视频', bibH: 'BibTeX', abstractH: '摘要（英文原文）',
@@ -164,6 +164,7 @@ const T = {
     outcomesCap: '真机 278 次尝试各自的结果，两种方块合计。V：腕部图像；P：工具位姿；T：指尖压力图。图中文字为英文。',
   },
 }[lang];
+const flipList = FLIPS.map(([ep, dir, g, ok]) => ({ base: img(`flips/${ep}`), label: `${T.flipDir[dir]} · ${g} g · ${T.flipOk[ok ? 0 : 1]}` }));
 ---
 <Base title={name} description={T.description} lang={lang} path="">
   {FONT_CSS.map((href) => <link rel="stylesheet" href={href} media="print" onload="this.media='all'" />)}
@@ -215,7 +216,7 @@ const T = {
         <ol class="steps">
           <li><div class="shot cover"><img src={img('step-editor.jpg')} alt={T.steps[0][2]} loading="lazy" /></div><h3><b>1</b>{T.steps[0][0]}</h3><p>{T.steps[0][1]}</p></li>
           <li><div class="shot stage pair"><img src={img('step-mesh.webp')} alt={T.steps[1][2]} loading="lazy" /><img src={img('step-cad.webp')} alt="" loading="lazy" /></div><h3><b>2</b>{T.steps[1][0]}</h3><p>{T.steps[1][1]}</p></li>
-          <li><div class="shot pair cover"><img src={img('step-slice.jpg')} alt={T.steps[2][2]} loading="lazy" /><img src={img('step-print.jpg')} alt="" loading="lazy" /></div><h3><b>3</b>{T.steps[2][0]}</h3><p>{T.steps[2][1]}</p></li>
+          <li><div class="shot stagger"><img src={img('step-print.jpg')} alt={T.steps[2][2]} width="900" height="600" loading="lazy" /><img src={img('step-slice.jpg')} alt="" width="900" height="600" loading="lazy" /></div><h3><b>3</b>{T.steps[2][0]}</h3><p>{T.steps[2][1]}</p></li>
           <li><div class="shot cover"><img src={img('real-mount.jpg')} alt={T.steps[3][2]} loading="lazy" /></div><h3><b>4</b>{T.steps[3][0]}</h3><p>{T.steps[3][1]}</p></li>
         </ol>
       </section>
@@ -242,9 +243,10 @@ const T = {
         <h2>{T.dataH}</h2>
         <p class="sub">{T.dataP}</p>
         <figure class="flip">
-          <div class="flip-pick" role="group" aria-label={T.flipPick}>
-            {FLIPS.map(([ep, dir, g, ok], i) => <button type="button" class:list={[{ miss: !ok }]} aria-pressed={i === 0 ? 'true' : 'false'} data-flip={img(`flips/${ep}`)}>
-              <b>{i + 1}</b><span>{T.flipDir[dir]} · {g} g · {T.flipOk[ok ? 0 : 1]}</span></button>)}
+          <div class="flip-nav" role="group" aria-label={T.flipPick} data-flips={JSON.stringify(flipList)}>
+            <button type="button" class="prev" aria-label={T.flipPrev}><Ico name="chevron" size={22} /></button>
+            <p aria-live="polite"><b>1 / {flipList.length}</b><span>{flipList[0].label}</span></p>
+            <button type="button" class="next" aria-label={T.flipNext}><Ico name="chevron" size={22} /></button>
           </div>
           <div class="paperwhite"><video id="flip-video" src={img(`flips/${FLIPS[0][0]}.mp4`)} poster={img(`flips/${FLIPS[0][0]}.jpg`)} width="1348" height="648" data-inview muted loop playsinline controls preload="none" aria-label={T.flipAlt}></video></div>
           <figcaption class="mute small">{T.flipCap}</figcaption>
@@ -326,16 +328,22 @@ const T = {
     videos.forEach((v) => io.observe(v));
   }
 
-  // the recorded demonstrations: a button puts its episode into the one player
+  // the recorded demonstrations: the two arrows step through the list, in the one player
   const flip = document.querySelector<HTMLVideoElement>('#flip-video');
-  const picks = [...document.querySelectorAll<HTMLButtonElement>('[data-flip]')];
-  picks.forEach((b) => b.addEventListener('click', () => {
-    if (!flip) return;
-    picks.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-    flip.poster = `${b.dataset.flip}.jpg`;
-    flip.src = `${b.dataset.flip}.mp4`;
-    void flip.play().catch(() => {});
-  }));
+  const nav = document.querySelector<HTMLElement>('.flip-nav');
+  if (flip && nav) {
+    const list = JSON.parse(nav.dataset.flips ?? '[]') as { base: string; label: string }[];
+    const count = nav.querySelector('b')!, label = nav.querySelector('span')!;
+    let at = 0;
+    const show = (k: number) => {
+      at = (k + list.length) % list.length;
+      count.textContent = `${at + 1} / ${list.length}`; label.textContent = list[at].label;
+      flip.poster = `${list[at].base}.jpg`; flip.src = `${list[at].base}.mp4`;
+      void flip.play().catch(() => {});
+    };
+    nav.querySelector('.prev')!.addEventListener('click', () => show(at - 1));
+    nav.querySelector('.next')!.addEventListener('click', () => show(at + 1));
+  }
 </script>
 
 <style is:global>
@@ -395,6 +403,11 @@ const T = {
   .shot.cover img { object-fit: cover; }
   .shot.pair img { width: 50%; }
   .shot.stage.pair { padding: 12px; gap: 8px; }
+  /* two pictures, each whole: the print at the bottom right, the slicer view over its empty corner at the top left */
+  .shot.stagger { position: relative; display: block; }
+  .shot.stagger img { position: absolute; width: 62%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .shot.stagger img:first-child { right: 4%; bottom: 5%; }
+  .shot.stagger img:last-child { left: 4%; top: 5%; }
   .steps h3 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-lg); margin: 14px 16px 4px; }
   .steps h3 b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: var(--fs-sm); font-family: var(--font-mono); }
   .steps p { margin: 0 16px 16px; color: var(--ink-2); }
@@ -416,13 +429,14 @@ const T = {
   .data-photos li { display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); }
   .data-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); }
   .flip { margin: 0; }
-  .flip-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .flip-pick button { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink-2); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
-  .flip-pick button b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); color: var(--ink); font-weight: 600; }
-  .flip-pick button.miss b { background: transparent; box-shadow: inset 0 0 0 1px var(--warn); color: var(--warn); }
-  .flip-pick button:hover { color: var(--ink); }
-  .flip-pick button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
-  .flip-pick button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .flip-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; }
+  .flip-nav button { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .flip-nav button:hover { color: var(--ink); border-color: var(--ink-3); }
+  .flip-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .flip-nav .prev :global(svg) { transform: rotate(90deg); }
+  .flip-nav .next :global(svg) { transform: rotate(-90deg); }
+  .flip-nav p { margin: 0; min-width: 19em; text-align: center; color: var(--ink-2); }
+  .flip-nav p b { margin-right: 10px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
   .paperwhite { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
   .paperwhite img, .paperwhite video { display: block; width: 100%; height: auto; }
   .flip figcaption { margin-top: 8px; }
@@ -460,8 +474,8 @@ const T = {
     .data-photos { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 520px) {
-    .flip-pick button:not([aria-pressed="true"]) { padding-right: 6px; }
-    .flip-pick button:not([aria-pressed="true"]) span { display: none; }
+    .flip-nav p { min-width: 0; flex: 1; }
+    .flip-nav p b { display: block; margin: 0; }
     .steps { grid-template-columns: 1fr; }
     .tiles.five { grid-template-columns: repeat(3, 1fr); }
   }
