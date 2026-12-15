@@ -1,6 +1,6 @@
 ---
 // Landing page, shared by every language (pages/index.astro, pages/zh/index.astro).
-// Pictures are in public/home: real photos and renders of the generated models (how they are made: public/home/README.md).
+// Pictures are in public/home: real photos and renders of the generated models (how they are made: scripts/home/README.md).
 import Base from '../layouts/Base.astro';
 import logo from './logo.svg?raw';
 import { LANGS, LANG_LABEL, PRODUCT, REPO_URL, langPath, tx, type Lang } from '../i18n';
@@ -57,8 +57,8 @@ const T = {
       ['real-tip-skin.jpg', 'Close view of the fingertip with a dark fabric cover', 'The tip with the e-skin under its cover.'],
       ['real-cube.jpg', 'An open 50 mm cube with steel balls inside', 'The cube opens: steel balls set its weight.'],
     ],
-    flipAlt: 'Three moments of one flip of the cube: top camera, wrist camera and fingertip pressure, with contact area and peak pressure over time',
-    flipCap: 'One recorded flip of the cube at three moments: top camera, wrist camera, fingertip pressure.',
+    flipAlt: 'Video of one flip of the cube: top camera, wrist camera and fingertip pressure side by side, with contact area and peak pressure over time below',
+    flipCap: 'One recorded flip of the 123 g cube to the right, at a quarter of the speed. The three streams are on one clock. When the fingertip is on the cube, the finger covers the contact in the wrist image, and the pressure image shows it.',
     paperH: 'Paper',
     paperSoon: 'The preprint is being prepared. Its arXiv link will be here.',
     arxivBtn: 'arXiv', pdfBtn: 'PDF', videoBtn: 'Video', bibH: 'BibTeX', abstractH: 'Abstract',
@@ -118,8 +118,8 @@ const T = {
       ['real-tip-skin.jpg', '套着深色布套的指尖近照', '电子皮肤末端，外面是布套。'],
       ['real-cube.jpg', '打开的 50 mm 方块，里面有钢珠', '方块可以打开，用钢珠调重量。'],
     ],
-    flipAlt: '一次翻方块的三个时刻：顶视相机、腕部相机和指尖压力，下方是接触面积和峰值压力随时间的曲线',
-    flipCap: '一次翻方块记录里的三个时刻：顶视相机、腕部相机、指尖压力。',
+    flipAlt: '一次翻方块的视频：顶视相机、腕部相机和指尖压力并排，下方是接触面积和峰值压力随时间的曲线',
+    flipCap: '把 123 g 方块向右翻的一条记录，四分之一速度播放，三路数据按同一个时钟对齐。指尖压在方块上时，腕部画面里的接触点被手指挡住，压力图能看到。',
     paperH: '论文',
     paperSoon: '预印本正在整理，arXiv 链接出来后放在这里。',
     arxivBtn: 'arXiv', pdfBtn: 'PDF', videoBtn: '视频', bibH: 'BibTeX', abstractH: '摘要（英文原文）',
@@ -220,15 +220,13 @@ const T = {
       <section class="block" id="data">
         <h2>{T.dataH}</h2>
         <p class="sub">{T.dataP}</p>
-        <div class="data">
-          <ul class="data-photos">
-            {T.dataItems.map(([f, alt, cap]) => <li><img src={img(f)} alt={alt} loading="lazy" /><span class="small">{cap}</span></li>)}
-          </ul>
-          <figure class="flip">
-            <div class="paperwhite"><img src={img('flip-data.jpg')} alt={T.flipAlt} loading="lazy" /></div>
-            <figcaption class="mute small">{T.flipCap}</figcaption>
-          </figure>
-        </div>
+        <figure class="flip">
+          <div class="paperwhite"><video src={img('flip-sync.mp4')} poster={img('flip-sync-poster.jpg')} width="1348" height="648" autoplay muted loop playsinline controls preload="metadata" aria-label={T.flipAlt}></video></div>
+          <figcaption class="mute small">{T.flipCap}</figcaption>
+        </figure>
+        <ul class="data-photos">
+          {T.dataItems.map(([f, alt, cap]) => <li><img src={img(f)} alt={alt} loading="lazy" /><span class="small">{cap}</span></li>)}
+        </ul>
       </section>
 
       <section class="block" id="paper">
@@ -344,13 +342,12 @@ const T = {
   .wall { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
   .wall img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-sm); }
 
-  .data { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-  .data-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .data-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
   .data-photos li { display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); }
   .data-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); }
   .flip { margin: 0; }
   .paperwhite { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
-  .paperwhite img { display: block; width: 100%; height: auto; }
+  .paperwhite img, .paperwhite video { display: block; width: 100%; height: auto; }
   .flip figcaption { margin-top: 8px; }
 
   .paper { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; margin-top: 16px; }
@@ -382,7 +379,7 @@ const T = {
     .steps { grid-template-columns: repeat(2, 1fr); }
     .tiles.eight { grid-template-columns: repeat(4, 1fr); }
     .wall { grid-template-columns: repeat(3, 1fr); }
-    .data { grid-template-columns: 1fr; }
+    .data-photos { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 520px) {
     .steps { grid-template-columns: 1fr; }
