@@ -13,8 +13,9 @@ convert "$A/pictures/IMG_2834.HEIC" -auto-orient -resize 1200x $J "$O/real-handh
 convert "$A/pictures/IMG_2807.HEIC" -auto-orient -resize 1200x $J "$O/real-cube.jpg"
 convert "$A/pictures/IMG_2827.HEIC" -auto-orient -resize 900x $J "$O/real-tip-skin.jpg"
 convert "$A/pictures/IMG_2829.HEIC" -auto-orient -resize 900x $J "$O/real-eskin.jpg"
-convert "$A/打印-真机.png" $J "$O/step-print.jpg"
-convert "$A/切片-pad.png" $J "$O/step-slice.jpg"
+# step 3: both cropped 3:2 around the two parts, so that the page can show each picture whole
+convert "$A/打印-真机-1215.png" -crop 600x400+110+120 +repage -resize 900x600 $J "$O/step-print.jpg"
+convert "$A/切片-pad-1215.png" -crop 640x427+30+70 +repage -resize 900x600! $J "$O/step-slice.jpg"
 # editor and generated models
 convert "$A/editor_ui_lensside_wrist_clean_800x800_v8.png" -resize 1200x $J "$O/step-editor.jpg"
 convert "$A/asset_view_same_angle_v9.png" -trim +repage -resize 900x900 -strip -quality 84 "$O/step-mesh.webp"
