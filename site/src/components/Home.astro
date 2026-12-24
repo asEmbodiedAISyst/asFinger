@@ -7,6 +7,7 @@ import { Ico } from '../editor/icons';
 import { LANGS, LANG_LABEL, PRODUCT, REPO_URL, langPath, makeT, tx, type Lang } from '../i18n';
 import { THEMES } from '../theme';
 import { PAPER, arxivUrl, paperPdfUrl } from '../data/paper';
+import { COURSE, galleryUrl } from '../data/showcase';
 // MiSans (Xiaomi) for this page, from the npm package `misans`: WOFF2 slices by unicode range, so a visitor downloads
 // only the slices with the characters on the page. The three style sheets (80 KB each, mostly unicode ranges) are linked
 // so that they do not hold back the first paint. The font's licence asks to say that it is used (footer).
@@ -107,6 +108,16 @@ const T = {
     policyAlt: 'Video from the side: the arm in the light box lowers the finger onto the marked cube and flips it, twice',
     policyCap: 'A learned policy on the real arm: two flips in a row, at real speed and without cuts.',
     fontCredit: 'Set in MiSans',
+    showcase: 'Showcase',
+    showcaseH: 'User showcase',
+    teams: [
+      'The phone on the wrist is a camera that moves with the arm. The arm turns it to keep a face or a cup in the middle of the image.',
+      'A diffusion policy with one wrist camera pushes a T-shaped block onto its printed outline. On the real bench, 18 of 20 placements were accepted.',
+      'A SmolVLA policy trained on simulated demonstrations pushes the red or the blue cube onto the target, whichever the instruction names. On the real arm, 26 of 32 trials succeeded.',
+    ],
+    galleryBtn: `Final project gallery of ${COURSE.code}`, galleryNote: 'Posters and videos of all eight projects of the course.',
+    ackH: 'Acknowledgements',
+    ackP: `Thanks to everyone who took part in ${COURSE.code} ${COURSE.name} at MBZUAI, autumn 2026.`,
     facts: [
       'Generating the mesh and the MuJoCo model and checking the rules takes 0.6 to 0.7 s on a 4-core CPU. The CAD project with its edit history takes a few seconds.',
       'The lens of the phone was chosen in simulation before anything was printed: over nine fingers, policies with the ultra-wide lens succeed in 93.0% of the runs on new tables, with the wide lens in 86.7%.',
@@ -184,6 +195,16 @@ const T = {
     policyAlt: '侧面拍摄的视频：灯箱里的机械臂把手指压到贴有标记的方块上并把它翻过去，连续两次',
     policyCap: '学到的策略在真机上连续翻两次方块，原速播放，中间没有剪辑。',
     fontCredit: '字体：MiSans',
+    showcase: '用户展示',
+    showcaseH: '用户作品展示',
+    teams: [
+      '腕上的手机是一台跟着机械臂动的相机。机械臂转动它，让人脸或杯子留在画面中间。',
+      '扩散策略只用一台腕部相机，把 T 形块推到打印的轮廓上。真机上 20 次摆放有 18 次合格。',
+      'SmolVLA 策略只用仿真示教训练，指令说红色还是蓝色，就把那个方块推到目标上。真机 32 次试验成功 26 次。',
+    ],
+    galleryBtn: `${COURSE.code} 期末项目展示页`, galleryNote: '课程八个项目的海报和视频。',
+    ackH: '致谢',
+    ackP: `感谢 MBZUAI ${COURSE.code} ${COURSE.name} 课程（2026 年秋季）的所有参与者。`,
     facts: [
       '生成网格和 MuJoCo 模型并做完规则检查要 0.6 到 0.7 秒（4 核 CPU），带编辑历史的 CAD 工程要几秒。',
       '手机用哪颗镜头是打印之前在仿真里定的：九根手指上，用超广角镜头的策略在新桌面上成功率 93.0%，用广角镜头是 86.7%。',
@@ -210,7 +231,7 @@ const flipSets = { demo: flipItems(DEMOS), policy: flipItems(RUNS) };
     <header class="home-top">
       <a class="home-brand" href={langPath(lang)}><span class="home-logo" set:html={logo} />{name}</a>
       <nav>
-        <a href={langPath(lang, 'editor')}>{T.editor}</a><a href={langPath(lang, 'designer')}>{T.designer}</a><a href={langPath(lang, 'docs/')}>{T.docs}</a><a href="#paper">{T.paper}</a>
+        <a href={langPath(lang, 'editor')}>{T.editor}</a><a href={langPath(lang, 'designer')}>{T.designer}</a><a href={langPath(lang, 'docs/')}>{T.docs}</a><a href="#paper">{T.paper}</a><a class="nav-showcase" href="#showcase">{T.showcase}</a>
         <!-- the same three-way switch as in the editor; the script at the end of this file wires it to src/theme.ts -->
         <span class="theme-switch" role="radiogroup" aria-label={t('theme')}>
           {THEMES.map((th) => <button class="theme-btn" type="button" role="radio" aria-checked={th === 'system' ? 'true' : 'false'} data-theme-pick={th}
@@ -230,11 +251,13 @@ const flipSets = { demo: flipItems(DEMOS), policy: flipItems(RUNS) };
           <div class="cta-row">
             <a class="btn-lg primary" href={langPath(lang, 'editor')}>{T.open}</a>
             {arxiv
-              ? <a class="btn-lg" href={arxiv}>{T.paper}</a>
+              ? <><a class="btn-lg" href={arxiv}>{T.arxivBtn}</a>{pdf && <a class="btn-lg" href={pdf}>{T.pdfBtn}</a>}</>
               : PAPER.title
                 ? <a class="btn-lg" href="#paper">{T.paper}</a>
                 : <a class="btn-lg soon" href="#paper">{T.paper}<span>{T.soon}</span></a>}
+            {video && <a class="btn-lg" href={video}>{T.videoBtn}</a>}
             <a class="btn-lg" href={REPO_URL}>{T.code}</a>
+            <a class="btn-lg" href={langPath(lang, 'docs/')}>{T.docs}</a>
           </div>
           <span class="mute small">{T.desktop}</span>
         </div>
@@ -358,6 +381,16 @@ const flipSets = { demo: flipItems(DEMOS), policy: flipItems(RUNS) };
         <ul class="wall">
           {Array.from({ length: 18 }, (_, i) => <li><img src={img(`use/${two(i + 1)}.jpg`)} alt={`${T.useAlt} ${i + 1}`} width="720" height="720" loading="lazy" /></li>)}
         </ul>
+      </section>
+
+      <section class="block" id="showcase">
+        <h2>{T.showcaseH}</h2>
+        <ul class="teams">
+          {COURSE.teams.map((tm, i) => <li><h3 lang="en"><a href={galleryUrl(tm.anchor)}><span>{tm.id}</span>{tm.title}</a></h3><p>{T.teams[i]}</p></li>)}
+        </ul>
+        <p class="try"><a class="btn" href={galleryUrl(COURSE.entry)}>{T.galleryBtn}</a><span class="mute small">{T.galleryNote}</span></p>
+        <h3 class="row-h" id="acknowledgements">{T.ackH}</h3>
+        <p class="ack">{T.ackP}</p>
       </section>
     </main>
     <footer class="mute small"><a href={REPO_URL}>GitHub</a> · <a href={langPath(lang, 'docs/')}>{T.docs}</a> · <a href="https://hyperos.mi.com/font/">{T.fontCredit}</a></footer>
@@ -487,6 +520,13 @@ const flipSets = { demo: flipItems(DEMOS), policy: flipItems(RUNS) };
   .data-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
   .data-photos li { display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); }
   .data-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); }
+  .teams { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .teams li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px 18px; }
+  .teams h3 { font-size: var(--fs-lg); margin: 0 0 8px; }
+  .teams h3 a { color: var(--ink); }
+  .teams h3 span { display: block; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-3); font-family: var(--font-mono); margin-bottom: 2px; }
+  .teams p { margin: 0; color: var(--ink-2); }
+  .ack { margin: 0; color: var(--ink-2); max-width: 46em; }
   .try { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 20px 0 0; }
   .setup { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
   .setup dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; margin: 0; color: var(--ink-2); }
@@ -539,6 +579,7 @@ const flipSets = { demo: flipItems(DEMOS), policy: flipItems(RUNS) };
   @media (max-width: 860px) {
     .setup { grid-template-columns: 1fr; }
     .steps { grid-template-columns: repeat(2, 1fr); }
+    .teams { grid-template-columns: 1fr; }
     .tiles.eight { grid-template-columns: repeat(4, 1fr); }
     .wall { grid-template-columns: repeat(3, 1fr); }
     .data-photos { grid-template-columns: repeat(2, 1fr); }
@@ -550,6 +591,7 @@ const flipSets = { demo: flipItems(DEMOS), policy: flipItems(RUNS) };
     .flip-nav p b { display: block; margin: 0; }
     .steps { grid-template-columns: 1fr; }
     .tiles.five { grid-template-columns: repeat(3, 1fr); }
+    .nav-showcase { display: none; }
   }
   footer { padding: 24px 0; border-top: 1px solid var(--line); }
   .mute { color: var(--ink-3); }
