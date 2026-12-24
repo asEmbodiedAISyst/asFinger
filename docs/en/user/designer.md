@@ -81,7 +81,7 @@ The numbers of the built tool are in `design.json` under `facts`: the size of th
 
 ## On the web page
 
-Open the [designer page](https://asembodiedaisyst.github.io/asFinger/designer/). It runs the same program in your browser. It has no server: the design stays in the tab, and the page keeps nothing.
+Open the [designer page](https://asfinger.projects.weijinqi.com/designer/). It runs the same program in your browser. It has no server: the design stays in the tab, and the page keeps nothing.
 
 1. Write what the tool is for.
 2. The page calls no model. It shows a prompt: copy it into your own chat model or agent (Claude, ChatGPT, DeepSeek, Kimi and others), and paste the reply into the page. If the reply has an error, the page shows a short message for the same chat. No key and no account are necessary. To use a picture, attach it in the chat next to the prompt.

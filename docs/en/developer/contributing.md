@@ -61,7 +61,7 @@ Every config in `hardware/configs/` is published with the site, and so is each m
 The site address and the base path come from two environment variables. The deployment sets them. To test the published layout on your computer:
 
 ```bash
-SITE_URL=https://asembodiedaisyst.github.io BASE_PATH=/asFinger/ npm run build
+SITE_URL=https://asfinger.projects.weijinqi.com BASE_PATH=/ npm run build
 ```
 
 The published site counts visits with Cloudflare Web Analytics. It uses no cookies and keeps no personal data. The token is in `site/src/data/analytics.ts`. An empty token switches the statistics off. Only a production build (`npm run build`) adds the script, so `npm run dev` never counts.

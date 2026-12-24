@@ -7,6 +7,7 @@
 //   docs/assets/<file>    -> public/docs-assets/<file>       pictures that a page shows (linked as ../../assets/<file>)
 //   public/llms.txt       index of every page, linking to the Markdown originals (https://llmstxt.org)
 //   public/llms-full.txt  every page in one file
+//   public/robots.txt     allows every crawler and names the sitemap (it counts only at the root of a domain)
 //
 // A page's title is its first `# heading`; its description is the first paragraph after it. Links between pages
 // are written as relative links to the .md files (so they also work on GitHub) and are rewritten to site paths.
@@ -21,7 +22,7 @@ const docs = join(repo, 'docs');
 const content = join(site, 'src', 'content', 'docs');
 const pub = join(site, 'public');
 
-const SITE_URL = (process.env.SITE_URL || 'https://asembodiedaisyst.github.io').replace(/\/$/, '');
+const SITE_URL = (process.env.SITE_URL || 'https://asfinger.projects.weijinqi.com').replace(/\/$/, '');
 const BASE = ('/' + (process.env.BASE_PATH || '/').replace(/^\/|\/$/g, '') + '/').replace('//', '/');   // '/' or '/asFinger/'
 const REPO_URL = 'https://github.com/asEmbodiedAISyst/asFinger';
 
@@ -167,4 +168,7 @@ for (const loc of LOCALES) {
 }
 writeFileSync(join(pub, 'llms-full.txt'), full.join('\n\n---\n\n') + '\n');
 
-console.log(`[sync-docs] ${pages.length} pages (${LOCALES.map((l) => l.dir).join(', ')}), llms.txt, llms-full.txt -> src/content/docs, public/`);
+// Starlight writes sitemap-index.xml when the site address is set (astro.config.mjs).
+writeFileSync(join(pub, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${abs('sitemap-index.xml')}\n`);
+
+console.log(`[sync-docs] ${pages.length} pages (${LOCALES.map((l) => l.dir).join(', ')}), llms.txt, llms-full.txt, robots.txt -> src/content/docs, public/`);

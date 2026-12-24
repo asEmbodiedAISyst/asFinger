@@ -4,11 +4,12 @@ import react from '@astrojs/react';
 import starlight from '@astrojs/starlight';
 import { analyticsBeacon } from './src/data/analytics.ts';
 
-// Where the site is served. The defaults serve it at the root, which suits `npm run dev`. A GitHub Pages project
-// site (https://<owner>.github.io/<repo>/) sets both: SITE_URL=https://<owner>.github.io BASE_PATH=/<repo>/
-// (.github/workflows/pages.yml takes them from the repository's Pages settings).
+// Where the site is served. The defaults are the published site, at the root of its own domain
+// (https://asfinger.projects.weijinqi.com/), which also suits `npm run dev`. .github/workflows/pages.yml takes both values from the
+// repository's Pages settings. A copy published as a GitHub Pages project site without a custom domain
+// (https://<owner>.github.io/<repo>/) gets SITE_URL=https://<owner>.github.io BASE_PATH=/<repo>/.
 const env = /** @type {any} */ (globalThis).process?.env ?? {};
-const site = env.SITE_URL || 'https://asembodiedaisyst.github.io';
+const site = env.SITE_URL || 'https://asfinger.projects.weijinqi.com';
 const base = env.BASE_PATH || '/';
 
 // Visit statistics (src/data/analytics.ts): the beacon goes only into production builds (`astro build` sets

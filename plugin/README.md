@@ -19,4 +19,4 @@ It has two parts, and a host uses the one it understands:
 
 The folder `mcpb/` holds what the file for Claude Desktop is made of: `manifest.json`, the `pyproject.toml` that Claude Desktop installs from, and `server.py`. `release/pack.py` adds the package and the tool-rod config.
 
-The full description is in the documentation: [Designer](https://asembodiedaisyst.github.io/asFinger/docs/user/designer/#in-a-chat-program-or-an-agent).
+The full description is in the documentation: [Designer](https://asfinger.projects.weijinqi.com/docs/user/designer/#in-a-chat-program-or-an-agent).

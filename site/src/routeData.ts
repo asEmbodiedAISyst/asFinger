@@ -7,7 +7,7 @@ export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute;
   const card = socialCard(route.lang?.startsWith('zh') ? 'zh' : 'en');
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  const image = new URL(`${base}/${card.image}`, context.site ?? 'https://asembodiedaisyst.github.io').href;
+  const image = new URL(`${base}/${card.image}`, context.site ?? 'https://asfinger.projects.weijinqi.com').href;
   const meta = (attrs: Record<string, string>) => route.head.push({ tag: 'meta', attrs, content: '' });
   meta({ property: 'og:image', content: image });
   meta({ property: 'og:image:type', content: 'image/png' });
