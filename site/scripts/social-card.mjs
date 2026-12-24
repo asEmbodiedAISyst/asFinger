@@ -65,7 +65,7 @@ function card(lang, img) {
     <span class="tag">${t.tag}</span>
     <p class="lead">${t.lead}</p>
     <p class="sub">${t.sub}</p>
-    <p class="url">asembodiedaisyst.github.io/asFinger</p>
+    <p class="url">asfinger.projects.weijinqi.com</p>
   </div>
   <div class="win"><img src="data:image/png;base64,${img}"></div>
   </body></html>`;

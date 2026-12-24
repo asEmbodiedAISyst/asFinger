@@ -61,7 +61,7 @@ npm run preview    # 预览 site/dist
 网站地址和基础路径由两个环境变量决定，部署时会设置好。想在本机按发布后的路径测试：
 
 ```bash
-SITE_URL=https://asembodiedaisyst.github.io BASE_PATH=/asFinger/ npm run build
+SITE_URL=https://asfinger.projects.weijinqi.com BASE_PATH=/ npm run build
 ```
 
 发布的网站用 Cloudflare Web Analytics 统计访问量，不用 cookie，也不保存个人数据。token 写在 `site/src/data/analytics.ts` 里，留空就关闭统计。只有正式构建（`npm run build`）才会加上统计脚本，`npm run dev` 不会计数。

@@ -7,7 +7,7 @@ import { analyticsBeacon } from '../data/analytics';
 interface Props { title: string; description?: string; bodyClass?: string; lang?: Lang; path?: string }
 const { title, description = '', bodyClass, lang = DEFAULT_LANG, path = '' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const abs = (p: string) => new URL(p, Astro.site ?? 'https://asembodiedaisyst.github.io').href;
+const abs = (p: string) => new URL(p, Astro.site ?? 'https://asfinger.projects.weijinqi.com').href;
 // Social card: what a link preview shows (Open Graph for most apps, the twitter: tags for X). The image is made by
 // scripts/social-card.mjs; one per language.
 const card = socialCard(lang);

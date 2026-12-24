@@ -14,4 +14,4 @@ A printed 50 mm cube for pushing and flipping tasks. It opens, so what you put i
 
 `FACES` in `flip_cube_markers.py` is the only place where the layout is defined. After a change, run `uv run --group robot python hardware/objects/flip_cube/flip_cube_markers.py write` and `uv run python hardware/objects/flip_cube/flip_cube_tags.py`, and commit the files they write. The tests compare them.
 
-The guide is in [`docs/en/user/flip-cube.md`](../../../docs/en/user/flip-cube.md) ([website](https://asembodiedaisyst.github.io/asFinger/docs/user/flip-cube/), [中文](https://asembodiedaisyst.github.io/asFinger/zh/docs/user/flip-cube/)).
+The guide is in [`docs/en/user/flip-cube.md`](../../../docs/en/user/flip-cube.md) ([website](https://asfinger.projects.weijinqi.com/docs/user/flip-cube/), [中文](https://asfinger.projects.weijinqi.com/zh/docs/user/flip-cube/)).

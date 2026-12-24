@@ -6,7 +6,7 @@ A push rod with a phone as the wrist camera, for a robot arm or a human hand.
 
 The tool is parametric. One JSON config holds the parameters, the coordinate frames and the solid shapes. The
 `asfinger` Python package turns it into printable STL files and a MuJoCo model, and the
-[asFinger editor](https://asembodiedaisyst.github.io/asFinger/editor/) runs the same code in the browser.
+[asFinger editor](https://asfinger.projects.weijinqi.com/editor/) runs the same code in the browser.
 
 ## Install
 
@@ -33,11 +33,11 @@ m = Model.load('hardware/configs/iphone17pro_default.json')
 print(m.root_to('T_tcp').p)  # TCP position in the robot flange frame, mm
 ```
 
-To design a pusher without an installation, open the [editor](https://asembodiedaisyst.github.io/asFinger/editor/).
+To design a pusher without an installation, open the [editor](https://asfinger.projects.weijinqi.com/editor/).
 
 To edit the tool as a parametric design in Autodesk Fusion, use the add-in in `hardware/cad/fusion/`, or download it as
 `asfinger-fusion-<version>.zip` from the [release page](https://github.com/asEmbodiedAISyst/asFinger/releases/latest)
-([guide](https://asembodiedaisyst.github.io/asFinger/docs/user/fusion/)).
+([guide](https://asfinger.projects.weijinqi.com/docs/user/fusion/)).
 
 ## On a real arm
 
@@ -49,18 +49,18 @@ uv sync --group robot --python 3.12
 uv run python robot/arm_move.py --waypoints "0,15,20,=,0,0" --sim
 ```
 
-Read [the robot setup](https://asembodiedaisyst.github.io/asFinger/docs/user/robot-setup/) and the
-[safety rules](https://asembodiedaisyst.github.io/asFinger/docs/user/robot-arm-tools/) before you use the real arm.
+Read [the robot setup](https://asfinger.projects.weijinqi.com/docs/user/robot-setup/) and the
+[safety rules](https://asfinger.projects.weijinqi.com/docs/user/robot-arm-tools/) before you use the real arm.
 
 ## Documentation
 
-Website: <https://asembodiedaisyst.github.io/asFinger/docs/>
+Website: <https://asfinger.projects.weijinqi.com/docs/>
 
 | Reader | Start here |
 | --- | --- |
-| Users | [User guide](https://asembodiedaisyst.github.io/asFinger/docs/user/): installation, quick start, the config file, frames, checks, the editor |
-| Developers | [Developer guide](https://asembodiedaisyst.github.io/asFinger/docs/developer/): architecture, design decisions, how to build and test |
-| AI agents | [AGENTS.md](https://github.com/asEmbodiedAISyst/asFinger/blob/main/AGENTS.md), [agent guides](https://asembodiedaisyst.github.io/asFinger/docs/agents/), [llms.txt](https://asembodiedaisyst.github.io/asFinger/llms.txt), [llms-full.txt](https://asembodiedaisyst.github.io/asFinger/llms-full.txt) |
+| Users | [User guide](https://asfinger.projects.weijinqi.com/docs/user/): installation, quick start, the config file, frames, checks, the editor |
+| Developers | [Developer guide](https://asfinger.projects.weijinqi.com/docs/developer/): architecture, design decisions, how to build and test |
+| AI agents | [AGENTS.md](https://github.com/asEmbodiedAISyst/asFinger/blob/main/AGENTS.md), [agent guides](https://asfinger.projects.weijinqi.com/docs/agents/), [llms.txt](https://asfinger.projects.weijinqi.com/llms.txt), [llms-full.txt](https://asfinger.projects.weijinqi.com/llms-full.txt) |
 
 ## License
 

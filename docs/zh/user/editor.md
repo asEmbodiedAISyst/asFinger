@@ -1,6 +1,6 @@
 # 网页编辑器
 
-[asFinger 编辑器](https://asembodiedaisyst.github.io/asFinger/zh/editor/)在浏览器里搭出一根推杆：选组件，调参数，在三维视图里查看结果，然后导出配置和 STL 文件。不用安装，也不用注册。
+[asFinger 编辑器](https://asfinger.projects.weijinqi.com/zh/editor/)在浏览器里搭出一根推杆：选组件，调参数，在三维视图里查看结果，然后导出配置和 STL 文件。不用安装，也不用注册。
 
 编辑器要在桌面浏览器里使用，窗口宽度不小于 1100 px。
 

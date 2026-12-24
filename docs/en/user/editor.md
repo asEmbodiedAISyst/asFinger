@@ -1,6 +1,6 @@
 # The web editor
 
-The [asFinger editor](https://asembodiedaisyst.github.io/asFinger/editor/) builds a pusher in the browser. You select the components, change the parameters, examine the result in 3D, and export the config and the STL files. No installation and no account are necessary.
+The [asFinger editor](https://asfinger.projects.weijinqi.com/editor/) builds a pusher in the browser. You select the components, change the parameters, examine the result in 3D, and export the config and the STL files. No installation and no account are necessary.
 
 The editor needs a desktop browser with a window at least 1100 px wide.
 

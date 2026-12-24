@@ -21,7 +21,7 @@ To update to a new version, stop the add-in, replace this folder with the folder
 - To send a config from the command line, run in this folder `python -m asfinger send hardware/configs/iphone17pro_default.json --set rod_L=150` with `src` on the Python path (macOS: `PYTHONPATH=src python3 -m asfinger send ...`; Windows: `set PYTHONPATH=src` first). Python 3.11 or later; `send` needs no other packages.
 - The script `hardware/cad/fusion/asFingerFromJSON` builds a `resolved.json` into a new document. Add it in Scripts and Add-Ins in the same way.
 
-Guide: https://asembodiedaisyst.github.io/asFinger/docs/user/fusion/
+Guide: https://asfinger.projects.weijinqi.com/docs/user/fusion/
 
 ---
 
@@ -46,4 +46,4 @@ Guide: https://asembodiedaisyst.github.io/asFinger/docs/user/fusion/
 - 想从命令行发配置，就在本目录里把 `src` 加到 Python 路径上，运行 `python -m asfinger send hardware/configs/iphone17pro_default.json --set rod_L=150`（macOS：`PYTHONPATH=src python3 -m asfinger send ...`；Windows：先 `set PYTHONPATH=src`）。需要 Python 3.11 或更新的版本，`send` 不需要别的包。
 - 脚本 `hardware/cad/fusion/asFingerFromJSON` 把一份 `resolved.json` 生成到新文档里，在“脚本和附加模块”里用同样的办法添加。
 
-使用说明：https://asembodiedaisyst.github.io/asFinger/zh/docs/user/fusion/
+使用说明：https://asfinger.projects.weijinqi.com/zh/docs/user/fusion/

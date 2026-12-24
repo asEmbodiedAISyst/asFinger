@@ -19,8 +19,8 @@ asfinger = "asfinger.__main__:main"
 asfinger-mcp = "asfinger.designer.mcp_server:main"
 
 [project.urls]
-Homepage = "https://asembodiedaisyst.github.io/asFinger/"
-Documentation = "https://asembodiedaisyst.github.io/asFinger/docs/"
+Homepage = "https://asfinger.projects.weijinqi.com/"
+Documentation = "https://asfinger.projects.weijinqi.com/docs/"
 Repository = "https://github.com/asEmbodiedAISyst/asFinger"
 
 [project.optional-dependencies]

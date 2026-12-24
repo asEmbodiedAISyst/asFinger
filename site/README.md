@@ -150,10 +150,14 @@ Logo: `src/components/logo.svg` (also `public/favicon.svg`).
 so build from a checkout of the whole repo.
 
 Where the site is served is set at build time (`astro.config.mjs`): `SITE_URL` (default
-`https://asembodiedaisyst.github.io`) and `BASE_PATH` (default `/`). Every link and every file the editor loads
+`https://asfinger.projects.weijinqi.com`) and `BASE_PATH` (default `/`). Every link and every file the editor loads
 goes through the base path, so the site also works under a sub-path. The published site is built with
 
-    SITE_URL=https://asembodiedaisyst.github.io BASE_PATH=/asFinger/ npm run build
+    SITE_URL=https://asfinger.projects.weijinqi.com BASE_PATH=/ npm run build
+
+and a copy under a sub-path, for example a GitHub Pages project site without a custom domain, with
+
+    SITE_URL=https://<owner>.github.io BASE_PATH=/<repo>/ npm run build
 
 **GitHub Pages**: `.github/workflows/pages.yml` in the repo root builds and publishes on every push to `main` that
 touches the site, the docs, `src/asfinger` or the hardware inputs (or by hand: Actions > "Deploy site to GitHub
